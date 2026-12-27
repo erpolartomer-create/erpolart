@@ -1,19 +1,25 @@
 // Denizdeki ekranların içi (tuval).
 // Ziyaretçi ad yazmadıysa ekranlarda çizim değil, kendi yaptığımız sitelerin gerçek ekran görüntüleri durur (REAL).
 // Ad yazınca aynı ekranlar o adla çizilen örneğe döner; sayfada o zaman "Örnek görünüm" yazar.
-// Gerçek karşılığı olmayan ekranlar (yönetim paneli, mağaza) her zaman örnektir; markası sözlükteki örnek addır.
+// Gerçek karşılığı olmayan ekranlar (mağaza gibi) her zaman örnektir; markası sözlükteki örnek addır.
 // Çizimlerdeki fotoğraflar public/ai-ads/sector/ altındaki AI ile üretilmiş kendi karelerimizdir.
 // Yazılar sayfanın dilinden gelir (locales/homeSea.js → preview); burada yalnızca görünüm durur.
+
+import { getLocale } from '../../lib/locale';
 
 // host: tarayıcı çubuğundaki adres · name: sayfadaki "Yaptığımız site: …" notunda geçen ad
 const ELIXIR = { host: 'elixirhotelkalkan.com', name: 'Elixir Hotel & Spa' };
 const K360 = { host: 'kalkan360.com', name: 'Kalkan360' };
+// Yönetim paneli: kendi yaptığımız Villa Yönetim Sistemi'nin gerçek takvim ekranı (Türkçe dışındaki dillerde İngilizce arayüz)
+const VYS = { host: 'Villa Yönetim Sistemi', name: 'Villa Yönetim Sistemi', system: true };
 export const REAL = {
   site: { src: '/deniz/elixir-ekran.webp', ...ELIXIR },
   phone: { src: '/deniz/elixir-m.webp', ...ELIXIR },
   grid: { src: '/deniz/kalkan360-liste.webp', ...K360 },
   booking: { src: '/deniz/kalkan360-takvim.webp', ...K360 },
+  panel: { src: '/deniz/vys-panel.webp', other: '/deniz/vys-panel-en.webp', ...VYS },
 };
+const srcOf = (r) => (r.other && getLocale() !== 'tr' ? r.other : r.src);
 // O ekranda gerçek site mi duruyor? Gerçek görüntüler otel ve kiralama işleridir; başka sektör seçilince örnek çizilir.
 export const realOf = (kind, name = '', sector = 'otel') => (name.trim() || sector !== 'otel' ? null : REAL[kind] || null);
 export const SECTORS = [
@@ -218,7 +224,7 @@ export const paint = async (canvases, sectorId, rawName, t, kinds = ['site', 'bo
   const typed = rawName.trim();
   const s = { ...look, ...t.sectors[look.id], t, typed: Boolean(typed) };
   const name = typed || s.brand || t.empty;
-  const shots = await Promise.all(kinds.map((k) => (real && realOf(k, typed, look.id) ? loadPhoto(REAL[k].src) : null)));
+  const shots = await Promise.all(kinds.map((k) => (real && realOf(k, typed, look.id) ? loadPhoto(srcOf(REAL[k])) : null)));
   const img = await loadPhoto(s.photo);
   const pics = kinds.some((k) => ['grid', 'split', 'mosaic', 'shop', 'board'].includes(k)) ? await Promise.all(SHOTS.map(loadPhoto)) : [];
   await Promise.all([`${s.font.replace('{}', 80)}`, UI(700, 30), UI(500, 30)].map((f) => document.fonts?.load(f, `${name}ışğİ`).catch(() => {})));

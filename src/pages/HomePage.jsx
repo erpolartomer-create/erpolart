@@ -148,7 +148,7 @@ const HomePage = () => {
   // Ad yazılmadıysa ekranlarda kendi yaptığımız gerçek siteler durur; işletme türü ancak ad yazılınca seçilir
   const own = name.trim();
   const kind = own ? sector : SECTORS[0].id;
-  const note = (screen) => { const r = realOf(screen, own, kind); return r ? c.shot.replace('{name}', r.name) : c.sample; };
+  const note = (screen) => { const r = realOf(screen, own, kind); return r ? ((r.system && c.system) || c.shot).replace('{name}', r.name) : c.sample; };
 
   // Yazılan ad, kısa bir beklemeyle denizdeki ekranlara işlenir
   useEffect(() => {

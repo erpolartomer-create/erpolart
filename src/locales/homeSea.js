@@ -7,7 +7,7 @@ const tr = {
   seoTitle: 'Antalya Web Tasarım ve Rezervasyon Sistemi | ErpolArt',
   seoDesc: 'Otel, villa, restoran ve klinikler için web sitesi, rezervasyon sistemi ve yapay zekâyla reklam filmi. Sabit fiyat, 48 saatte ücretsiz ana sayfa tasarımı.',
   bar: { label: 'Ana menü', top: 'ErpolArt, sayfanın başı', sites: 'Web siteleri', films: 'Reklam filmleri', prices: 'Fiyatlar', cta: 'Ücretsiz tasarım', signIn: 'Giriş yap', account: 'Hesabım', open: 'Menüyü aç', close: 'Menüyü kapat', lang: 'Dil' },
-  sample: 'Örnek görünüm', shot: 'Yaptığımız site: {name}',
+  sample: 'Örnek görünüm', shot: 'Yaptığımız site: {name}', system: 'Yaptığımız sistem: {name}',
   hero: {
     title: 'Web sitesi ve reklam filmi, tek\u00a0elden.',
     lead: 'Otel, villa, restoran, klinik ve mağazalar için. Fiyatı baştan bilirsiniz, ilk tasarım ücretsizdir.',

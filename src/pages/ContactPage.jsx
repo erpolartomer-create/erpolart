@@ -111,7 +111,7 @@ const ContactPage = () => {
                 <a href={PHONE_HREF} className="dz-link dz-tel"><Phone size={19} aria-hidden /> {PHONE}</a>
                 <a href={`mailto:${EMAIL}`} className="dz-link"><Mail size={19} aria-hidden /> {EMAIL}</a>
               </div>
-              <p className="dz-note">{shot ? homeCopy[locale].shot.replace('{name}', shot.name) : homeCopy[locale].sample}</p>
+              <p className="dz-note">{shot ? ((shot.system && homeCopy[locale].system) || homeCopy[locale].shot).replace('{name}', shot.name) : homeCopy[locale].sample}</p>
             </section>
             <section data-act="sirket" data-veil="wash" className="dz-act dz-flow sp-short sp-side">
               <h2>{c.company}</h2>
