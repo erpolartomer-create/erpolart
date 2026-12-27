@@ -2,23 +2,28 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { supabase } from '../config/supabase.js';
 import sendEmail from '../utils/sendEmail.js';
-import { statusUpdateEmail } from '../templates/notifyEmails.js';
+import { mailOwner, notifyPanel } from '../utils/notifyOwner.js';
+import { customerProductName } from '../utils/orderNames.js';
+import { adminCustomerRequestEmail, statusUpdateEmail } from '../templates/notifyEmails.js';
 import { isAdminUser } from '../middleware/authMiddleware.js';
+import { offerPaid } from '../controllers/paymentController.js';
+import { isEmail } from '../utils/validate.js';
 
 const router = express.Router();
 
 // Admin sipariş durumunu değiştirince müşteriye bilgi maili (çok dilli).
 const notifyOrderStatus = async (order, status) => {
-  let productName = 'Dijital Mimari';
-  if (order.template_id) {
-    const { data: tpl } = await supabase.from('templates').select('name').eq('id', order.template_id).single();
-    if (tpl?.name) productName = tpl.name;
-  }
+  const lang = order.lang || 'tr';
+  const { data: templates } = order.template_id
+    ? await supabase.from('templates').select('name').eq('id', order.template_id).single()
+    : {};
   const mail = statusUpdateEmail({
-    lang: order.lang || 'tr',
+    lang,
     status,
     orderId: String(order.id || '').slice(0, 8).toUpperCase(),
-    productName,
+    productName: customerProductName({ ...order, templates }, lang),
+    // Film ve özel işte "Siteniz yayında" yerine "teslim edildi" yazar
+    kind: ['film', 'custom'].includes(order.order_details?.kind) ? order.order_details.kind : undefined,
   });
   await sendEmail({ email: order.email, subject: mail.subject, html: mail.html });
 };
@@ -46,7 +51,6 @@ router.use(dbLimiter);
 
 const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const COLUMN_RX = /^[a-z_][a-z0-9_]*$/;
-const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -109,6 +113,19 @@ const pickFields = (body, allowed, maxLen = 2000) => {
   return out;
 };
 
+// Form alanları yalnızca metindir. Dizi ya da nesne alınmaz: e-posta alanına konan çok uzun bir dizi
+// metne çevrilip desenle sınanıyor, tek istek sunucuyu dakikalarca kilitleyebiliyordu.
+const pickText = (body, allowed, maxLen) => {
+  const out = {};
+  for (const key of allowed) {
+    const v = body[key];
+    if (typeof v === 'string') out[key] = v.slice(0, maxLen);
+    else if (typeof v === 'number' && Number.isFinite(v)) out[key] = String(v);
+    else if (v === null) out[key] = null;
+  }
+  return out;
+};
+
 // Admin olmayanın orders üzerinde güncelleyebileceği alanlar (kişiselleştirme formu / workspace).
 // edit_count istemciden alınmaz; aşağıda sunucu tarafından artırılır.
 const ORDER_PATCH_FIELDS = [
@@ -118,14 +135,36 @@ const ORDER_PATCH_FIELDS = [
 const REVISION_FIELDS = ['brand_name', 'brand_colors', 'logo_url', 'project_notes', 'addon_configs'];
 const MAX_REVISIONS = 5;
 
+// Müşterinin gönderdiği iç içe alanlar biçime sokulur. Serbest nesne kabul edilirse kayda ve size giden
+// e-postaya istenen her şey (ve yüzlerce KB veri) yazılabilir.
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const pickColors = (v) => (isPlainObject(v)
+  ? Object.fromEntries(['primary', 'secondary'].filter((k) => typeof v[k] === 'string' && HEX_COLOR.test(v[k])).map((k) => [k, v[k].toLowerCase()]))
+  : {});
+// Ek hizmet yanıtları (src/pages/OrderSuccessPage.jsx): yalnızca bilinen alanlar, sınırlı boyda
+const ANSWER_LIMITS = { chatbotContext: 2000, targetLanguages: 200, liveChat: 300 };
+const pickAnswers = (v) => (isPlainObject(v)
+  ? Object.fromEntries(Object.entries(ANSWER_LIMITS).filter(([k]) => typeof v[k] === 'string').map(([k, max]) => [k, v[k].slice(0, max)]))
+  : {});
+
 // Admin olmayan hiç kimseye dönmeyen dahili alanlar
-const ORDER_INTERNAL_FIELDS = ['admin_notes', 'iyzico_payment_id'];
+const ORDER_INTERNAL_FIELDS = ['admin_notes', 'iyzico_payment_id', 'paytr_merchant_oid'];
 // Sipariş sahibi olmayan (guest siparişi ID ile açan) istemciye dönmeyen kişisel veriler
-const ORDER_PII_FIELDS = ['email', 'full_name', 'customer_phone', 'phone', 'address', 'tax_id', 'company', 'user_id'];
+// (order_details firma adını içerir)
+const ORDER_PII_FIELDS = ['email', 'full_name', 'customer_phone', 'phone', 'address', 'tax_id', 'company', 'user_id', 'order_details'];
 
 // logo_url yalnızca kendi Storage bucket'ımızdan olabilir (admin panelde <img> ile açılıyor)
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const isOwnLogoUrl = (v) => v === null || (typeof v === 'string' && v.startsWith(`${SUPABASE_URL}/storage/v1/object/public/logos/orders/`) && v.length < 600);
+
+// Bir isteğin filtre, `or` koşulu ve sıralamada andığı sütunlar. Yanıttan silinen bir sütun
+// filtrede kullanılabilirse, satırın gelip gelmemesi o sütunun değerini ele verir.
+const referencedColumns = (filters, order) => [
+  ...filters.flatMap((f) => (f.type === 'eq'
+    ? [String(f.column).toLowerCase()]
+    : String(f.value).split(',').map((seg) => seg.split('.')[0].toLowerCase()))),
+  ...(order ? [String(order.column).toLowerCase()] : []),
+];
 
 const sanitizeOrderRows = (data, user) => {
   const clean = (row) => {
@@ -140,6 +179,36 @@ const sanitizeOrderRows = (data, user) => {
 };
 
 const LEAD_FIELDS = ['name', 'email', 'phone', 'company', 'message', 'service_type', 'budget', 'timeline', 'project_code'];
+
+// Müşteri sipariş bilgisi gönderince ya da teklifinde değişiklik isteyince size giden e-posta
+const notifyRequest = async (table, sent, row) => {
+  if (table === 'orders' && REVISION_FIELDS.some((k) => k in sent)) {
+    await mailOwner(adminCustomerRequestEmail({
+      title: 'Sipariş Bilgisi Geldi',
+      name:  row.full_name || row.email,
+      rows:  [
+        ['Sipariş No', String(row.id).slice(0, 8).toUpperCase()],
+        ['Marka', sent.brand_name],
+        ['Not', sent.project_notes],
+        ['Renkler', Object.values(sent.brand_colors || {}).join(', ')],
+        ['Logo', sent.logo_url && 'Gönderdi'],
+        ['Sitenin dilleri', sent.addon_configs?.targetLanguages],
+        ['Canlı destek', sent.addon_configs?.liveChat],
+        ['Sohbet asistanı', sent.addon_configs?.chatbotContext],
+      ],
+      path:  `/admin/orders?siparis=${row.id}`,
+    }));
+  } else if (table === 'leads' && sent.service_type === 'revision_request') {
+    // Metnin başındaki etiketi ProposalPage.jsx yazar (src/data/crm.js → readLead aynı biçimi okur)
+    const [, offer, text] = /^\[Teklif: ([\s\S]*?) \| ID: [0-9a-f-]{36}\]\s*([\s\S]*)$/i.exec(sent.message) || [null, '', sent.message];
+    await mailOwner(adminCustomerRequestEmail({
+      title: 'Teklifte Değişiklik İsteği',
+      name:  sent.name || sent.email,
+      rows:  [['E-posta', sent.email], ['Teklif', offer], ['İstek', text]],
+      path:  `/admin/messages?talep=${row.id}`,
+    }));
+  }
+};
 
 // Helper function to extract user and check if they are admin
 const getRequestUser = async (req) => {
@@ -210,8 +279,8 @@ router.post('/:table/query', leadsWriteLimiter, async (req, res) => {
       else if (table === 'leads') {
         // Herkes lead ekler (iletişim/teklif formları); okuma/düzenleme yok
         if (method !== 'POST') return deny(res, 'Access denied: Admin only');
-        body = pickFields(body, LEAD_FIELDS, 4000);
-        if (body.email !== undefined && body.email !== null && !EMAIL_RX.test(String(body.email))) {
+        body = pickText(body, LEAD_FIELDS, 4000);
+        if (body.email !== undefined && body.email !== null && !isEmail(body.email)) {
           return res.status(400).json({ error: 'Invalid email' });
         }
         if (!body.message && !body.email) return res.status(400).json({ error: 'Bad request' });
@@ -224,6 +293,8 @@ router.post('/:table/query', leadsWriteLimiter, async (req, res) => {
       }
       else if (table === 'orders') {
         if (method === 'GET') {
+          // Yanıttan silinen sütunlar filtrede/sıralamada da kullanılamaz (aksi halde değer sızar).
+          let hidden = ORDER_INTERNAL_FIELDS;
           if (hasValidUuidId(filters)) {
             // Gizli UUID ile tek sipariş — guest siparişler için gerekli; sahiplik ayrıca
             // frontend'de gösterilir. Sahipli siparişi başkası okuyamasın:
@@ -231,11 +302,16 @@ router.post('/:table/query', leadsWriteLimiter, async (req, res) => {
             const idFilter = findIdFilter(filters);
             const { data: own } = await supabase.from('orders').select('user_id').eq('id', idFilter.value).single();
             if (own?.user_id && (!user || own.user_id !== user.id)) return deny(res, 'Access denied: Order does not belong to you');
+            // Sahipsiz (misafir) ya da bilinmeyen sipariş: ID'yi bilen kişi sahibi değildir.
+            if (!own?.user_id) hidden = [...ORDER_INTERNAL_FIELDS, ...ORDER_PII_FIELDS.filter((c) => c !== 'user_id')];
           } else if (user) {
             // Listeleme: yalnızca kendi siparişleri (or filtresi varsa AND ile daraltılır)
             filters.push({ type: 'eq', column: 'user_id', value: user.id });
           } else {
             return deny(res, 'Access denied: Unauthenticated users can only query specific orders by ID');
+          }
+          if (referencedColumns(filters, order).some((c) => hidden.includes(c))) {
+            return deny(res, 'Access denied: filter column');
           }
         }
         else if (method === 'POST') {
@@ -260,6 +336,8 @@ router.post('/:table/query', leadsWriteLimiter, async (req, res) => {
           body = pickFields(body, ORDER_PATCH_FIELDS);
           if (Object.keys(body).length === 0) return res.status(400).json({ error: 'Bad request' });
           if ('logo_url' in body && !isOwnLogoUrl(body.logo_url)) return res.status(400).json({ error: 'Invalid logo_url' });
+          if ('brand_colors' in body) body.brand_colors = pickColors(body.brand_colors);
+          if ('addon_configs' in body) body.addon_configs = pickAnswers(body.addon_configs);
           // Revizyon hakkı sunucuda sayılır; istemci sayacı sıfırlayamaz
           if (REVISION_FIELDS.some((k) => k in body)) {
             const current = Number(checkOrder.edit_count || 0);
@@ -268,6 +346,13 @@ router.post('/:table/query', leadsWriteLimiter, async (req, res) => {
           }
           // PATCH filtresi yalnızca id (+ project_code) olabilir
           if (filters.some((f) => !['id', 'project_code'].includes(f.column))) return deny(res);
+          // Aynı anda gelen iki istek aynı hakkı iki kez harcayamasın: sayaç, okunduğu değerdeyse yazılır
+          // (bu koşul istekten gelmez; yukarıdaki denetimden SONRA eklenir)
+          if ('edit_count' in body) {
+            filters.push(checkOrder.edit_count == null
+              ? { type: 'is', column: 'edit_count', value: null }
+              : { type: 'eq', column: 'edit_count', value: checkOrder.edit_count });
+          }
         }
         else {
           return deny(res, 'Access denied: Admin only');
@@ -312,6 +397,7 @@ router.post('/:table/query', leadsWriteLimiter, async (req, res) => {
       query = query.update(body);
       for (const f of filters) {
         if (f.type === 'eq') query = query.eq(f.column, f.value);
+        else if (f.type === 'is') query = query.is(f.column, f.value);
       }
       query = single ? query.select().single() : query.select();
     }
@@ -329,12 +415,29 @@ router.post('/:table/query', leadsWriteLimiter, async (req, res) => {
       return res.status(400).json({ error: 'Bad request' }); // şema detaylarını gizle
     }
 
+    // Araya başka bir istek girdiyse (sayaç değişti) hiçbir satır yazılmamıştır: yazılmış gibi davranma
+    if (!isAdmin && table === 'orders' && method === 'PATCH' && (Array.isArray(data) ? data.length === 0 : !data)) {
+      return res.status(409).json({ error: 'Conflict' });
+    }
+
     // Admin sipariş durumunu müşteri-yönlü bir aşamaya çekince → müşteriye bilgi maili
     if (table === 'orders' && method === 'PATCH' && isAdmin && body && ['active', 'revision', 'development'].includes(body.status)) {
       const updated = Array.isArray(data) ? data[0] : data;
       if (updated?.email) {
         notifyOrderStatus(updated, body.status).catch((e) => console.error('[STATUS EMAIL ERROR]', e?.message));
       }
+    }
+
+    // Müşterinin yazdığı kayıt: açık panel yenilenir, bilgi ve değişiklik isteği size e-postayla da gelir
+    if (!isAdmin && method !== 'GET') {
+      notifyPanel(req, table);
+      notifyRequest(table, body, Array.isArray(data) ? data[0] : data).catch((e) => console.error('[OWNER EMAIL ERROR]', e?.message));
+    }
+
+    // Müşterinin teklif sayfası: ödemesi alınmış teklifte ödeme düğmesi yerine "ödendi" yazar
+    if (!isAdmin && table === 'proposals' && method === 'GET' && data) {
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row?.id && await offerPaid(row.id)) row.paid = true;
     }
 
     // Admin olmayanlara sipariş satırlarında dahili alan / başkasının kişisel verisi dönmez

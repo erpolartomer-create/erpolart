@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import copy from '../locales/seaAccount';
 
 const PaymentResultPage = () => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
 
   useEffect(() => {
     const status  = params.get('status');
@@ -12,7 +14,7 @@ const PaymentResultPage = () => {
     const orderId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawId) ? rawId : null;
 
     const target = status === 'success' && orderId
-      ? `/order-success/${orderId}`
+      ? `/order-success/${orderId}?odeme=1`
       : '/order-cancel';
 
     if (window.top !== window.self) {
@@ -23,17 +25,7 @@ const PaymentResultPage = () => {
     }
   }, []);
 
-  return (
-    <div className="min-h-screen bg-deep-black flex flex-col items-center justify-center gap-6">
-      <div className="relative">
-        <Loader2 className="text-indigo animate-spin" size={48} strokeWidth={1} />
-        <div className="absolute inset-0 bg-indigo/20 blur-xl rounded-full animate-pulse" />
-      </div>
-      <p className="text-white/25 text-[10px] font-black uppercase tracking-[0.5em] animate-pulse">
-        Processing Payment
-      </p>
-    </div>
-  );
+  return <div className="sp-mine" role="status"><p className="dz-lead">{(copy[i18n.language] || copy.tr).wait}</p></div>;
 };
 
 export default PaymentResultPage;

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
+import { localizedPath } from '../lib/locale';
 import { Menu, X, Sun, Moon, Globe, ChevronDown, User, LogOut, LayoutDashboard, Settings, ShoppingBag, LogIn } from 'lucide-react';
 
 import { motion, AnimatePresence } from 'framer-motion';
@@ -75,6 +76,7 @@ const Navbar = () => {
   const langMenuRef = useRef(null);
   const userMenuRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation(); // öneksiz (uygulama içi) yol
 
   const { t, i18n } = useTranslation();
   const theme = useUIStore((state) => state.theme);
@@ -113,10 +115,10 @@ const Navbar = () => {
     }
   }, [isMobileMenuOpen]);
 
+  // Dil değiştirmek = aynı sayfanın o dildeki adresine gitmek (/en/…, /de/…)
   const changeLanguage = (lng) => {
-    i18n.changeLanguage(lng);
-    localStorage.setItem('i18nextLng', lng);
-    document.documentElement.lang = lng;
+    if (lng === i18n.language) return;
+    window.location.assign(localizedPath(`${location.pathname}${location.search}${location.hash}`, lng));
   };
 
   const handleLogout = () => {
@@ -127,9 +129,7 @@ const Navbar = () => {
   const navLinks = [
     { name: t('nav.home'), path: '/' },
     { name: t('nav.projects'), path: '/projects' },
-    { name: t('nav.saas'), path: '/saas' },
-    { name: t('nav.automations'), path: '/ai-automations' },
-    { name: t('nav.templates'), path: '/templates' },
+    { name: t('nav.aiVideo'), path: '/ai-video' },
     { name: t('nav.about'), path: '/about' },
     { name: t('nav.contact'), path: '/contact' },
   ];
@@ -159,18 +159,15 @@ const Navbar = () => {
                 {({ isActive }) => {
                   const getIndicatorClass = (path) => {
                     switch (path) {
-                      case '/saas':
-                        return 'bg-gradient-to-r from-yellow-400 to-amber-500 shadow-[0_0_8px_rgba(251,191,36,0.6)]';
+                      case '/ai-video':
+                        // AI reklam sayfasının paleti (aiads/tanen.css): bakır → krem (koyu tema) / bakır → patlıcan (açık tema)
+                        return 'bg-gradient-to-r from-[#b9774f] to-[#4a1a2c] [.dark_&]:to-[#e6d9c3] shadow-[0_0_8px_rgba(185,119,79,0.6)]';
                       case '/projects':
                         return 'bg-gradient-to-r from-cyan-400 to-emerald-400 shadow-[0_0_8px_rgba(34,211,238,0.6)]';
-                      case '/templates':
-                        return 'bg-gradient-to-r from-slate-400 to-gray-500 shadow-[0_0_8px_rgba(148,163,184,0.6)]';
                       case '/':
                         return 'bg-gradient-to-r from-indigo-400 to-purple-500 shadow-[0_0_8px_rgba(129,140,248,0.6)]';
                       case '/about':
                         return 'bg-gradient-to-r from-pink-400 to-rose-500 shadow-[0_0_8px_rgba(244,114,182,0.6)]';
-                      case '/ai-automations':
-                        return 'bg-gradient-to-r from-emerald-400 to-teal-500 shadow-[0_0_8px_rgba(52,211,153,0.6)]';
                       case '/contact':
                         return 'bg-gradient-to-r from-blue-400 to-indigo-500 shadow-[0_0_8px_rgba(96,165,250,0.6)]';
                       default:
@@ -232,10 +229,13 @@ const Navbar = () => {
                 t={t}
               />
             ) : (
-              <Link to="/auth" className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-deep-black font-semibold text-sm hover:bg-indigo hover:text-pure-white transition-all shadow-sm ml-4">
-                <LogIn size={15} /> {t('nav.signIn') || 'Sign In'}
+              <Link to="/auth" title={t('nav.signIn')} className="flex items-center gap-2 py-2 text-sm font-medium text-muted-text hover:text-white transition-colors">
+                <LogIn size={16} /> <span className="sr-only xl:not-sr-only">{t('nav.signIn') || 'Sign In'}</span>
               </Link>
             )}
+            <Link to="/contact" className="px-5 py-2.5 rounded-full bg-white text-deep-black font-bold text-sm whitespace-nowrap hover:bg-indigo hover:text-pure-white transition-colors">
+              {t('home.flow.navCta')}
+            </Link>
           </nav>
 
           {/* Mobile Actions (Theme, Burger) */}
@@ -254,7 +254,7 @@ const Navbar = () => {
                 t={t}
               />
             ) : (
-              <Link to="/auth" className="p-2 text-white/80 hover:text-white transition-colors">
+              <Link to="/auth" aria-label={t('nav.signIn')} className="p-2 text-white/80 hover:text-white transition-colors">
                 <User size={20} />
               </Link>
             )}
@@ -305,6 +305,10 @@ const Navbar = () => {
                 </NavLink>
               ))}
 
+              <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)} className="mt-2 px-8 py-4 rounded-full bg-white text-deep-black font-bold text-base">
+                {t('home.flow.cta')}
+              </Link>
+
               <div className="w-12 h-0.5 bg-white/10 my-4" />
 
               <div className="flex flex-col items-center space-y-4">
@@ -337,7 +341,7 @@ const Navbar = () => {
                   <Link
                     to="/auth"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="px-10 py-4 rounded-2xl bg-white text-deep-black font-black text-sm uppercase tracking-widest"
+                    className="px-6 py-3 text-base font-bold text-white hover:text-indigo transition-colors"
                   >
                     {t('nav.signIn') || 'Sign In'}
                   </Link>

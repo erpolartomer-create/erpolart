@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { sampleOn } from './sample';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -10,6 +11,8 @@ if (!supabaseUrl || !supabaseAnonKey) {
 const originalSupabase = createClient(supabaseUrl, supabaseAnonKey);
 
 const executeProxyQuery = async (state) => {
+  // Panel örnek kipteyken teklif sayfası da örnek teklifi gösterir
+  if (import.meta.env.DEV && sampleOn() && ['proposals', 'leads'].includes(state.table)) return (await import('../dev/adminSample.js')).run(state);
   try {
     const sessionRes = await originalSupabase.auth.getSession();
     const token = sessionRes.data?.session?.access_token;

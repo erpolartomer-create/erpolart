@@ -1,25 +1,82 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import TransparencyBanner from '../components/projects/TransparencyBanner';
 import TemplateProcess from '../components/templates/TemplateProcess';
 import TemplateGrid from '../components/templates/TemplateGrid';
+import TemplateRequest from '../components/templates/TemplateRequest';
 import { motion } from 'framer-motion';
-import { Layout, Zap, Sparkles } from 'lucide-react';
+import { Layout, Zap, Sparkles, ArrowDown } from 'lucide-react';
+
+// TemplateRequest.jsx içindeki bölüm kimlikleri
+const REQUEST_SECTION_ID = 'sablon-iste';
+const REQUEST_TITLE_ID = 'sablon-iste-baslik';
+// Hash'e atladıktan sonra layout değişimlerini takip etme süresi (şablonlar async yükleniyor)
+const HASH_FOLLOW_MS = 6000;
+
+// `/templates#sablon-iste` gibi bağlantılarda bölüme kaydır. react-router hash'e kendisi kaydırmaz,
+// ScrollToTop ise tek seferlik (100 ms) ve ızgara yüklenmeden önce çalışır. Bu yüzden:
+//   1) mount'ta hemen atla, 2) sayfa yüksekliği her değiştiğinde (ızgara/görseller yüklenirken) tekrar atla,
+//   3) kullanıcı kaydırmaya/tıklamaya başlarsa ya da süre dolarsa bırak.
+// CSS'te `html { scroll-behavior: smooth }` var; ölçüm şaşmasın diye atlamalar 'instant'.
+const useHashScroll = () => {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash || hash.length < 2) return undefined;
+    let id = hash.slice(1);
+    try { id = decodeURIComponent(id); } catch { /* ham değeri kullan */ }
+
+    let raf = 0;
+    let timer = 0;
+    const jump = () => {
+      raf = 0;
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(jump); };
+
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    const userEvents = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    const stop = () => {
+      observer?.disconnect();
+      userEvents.forEach((ev) => window.removeEventListener(ev, stop));
+      clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    schedule();
+    observer?.observe(document.body);
+    userEvents.forEach((ev) => window.addEventListener(ev, stop, { passive: true }));
+    timer = setTimeout(stop, HASH_FOLLOW_MS);
+
+    return stop;
+  }, [hash]);
+};
 
 const TemplatesPage = () => {
   const { t } = useTranslation();
+  useHashScroll();
+
+  const jumpToRequest = (e) => {
+    const target = document.getElementById(REQUEST_SECTION_ID);
+    if (!target) return;
+    e.preventDefault();
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
+    document.getElementById(REQUEST_TITLE_ID)?.focus({ preventScroll: true });
+  };
 
   return (
     <div className="pt-24 pb-24 min-h-screen bg-deep-black relative overflow-hidden transition-colors duration-500">
       <Helmet>
         <title>{t('templatesPage.seo.title')}</title>
         <meta name="description" content={t('templatesPage.seo.description')} />
-        <link rel="canonical" href="https://erpolart.com/templates" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ErpolArt" />
         <meta property="og:title" content={t('templatesPage.seo.title')} />
         <meta property="og:description" content={t('templatesPage.seo.description')} />
-        <meta property="og:url" content="https://erpolart.com/templates" />
         <meta property="og:image" content="https://erpolart.com/og-image.webp" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={t('templatesPage.seo.title')} />
@@ -78,11 +135,22 @@ const TemplatesPage = () => {
           <p className="text-[18px] text-gray-400 font-medium leading-relaxed max-w-3xl mx-auto opacity-70">
             {t('templatesPage.subtitle')}
           </p>
+          <div className="mt-8">
+            <a
+              href={`#${REQUEST_SECTION_ID}`}
+              onClick={jumpToRequest}
+              className="group inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl border border-cyan/40 bg-cyan/5 text-center text-sm font-bold text-white hover:border-cyan hover:bg-cyan/10 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan/30"
+            >
+              <span>{t('tplRequest.jumpLink')}</span>
+              <ArrowDown size={16} aria-hidden="true" className="shrink-0 text-cyan group-hover:translate-y-0.5 transition-transform" />
+            </a>
+          </div>
         </div>
 
         <TransparencyBanner />
         <div className="w-full h-px bg-gradient-to-r from-transparent via-white/5 to-transparent mb-16" />
         <TemplateGrid />
+        <TemplateRequest />
       </div>
     </div>
   );

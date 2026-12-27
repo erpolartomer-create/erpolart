@@ -1,34 +1,59 @@
 # ErpolArt
 
-> ErpolArt, tek sahibe özel SaaS web şablonları, özel yazılım geliştirme ve yapay zeka (AI) otomasyon sistemleri sunan bir dijital mimari atölyesidir. Türkiye merkezli olup TR, EN ve DE dillerinde, dünya genelinde hizmet verir.
+> ErpolArt is a web design and software studio based in Antalya, Türkiye. It builds websites (1–20 pages, with booking systems and online shops) and produces AI-made ad films; it also manages social media accounts. Prices are fixed and known up front. It does not sell ready-made templates. The site is available in Turkish (https://erpolart.com/), English (https://erpolart.com/en) and German (https://erpolart.com/de).
 
-ErpolArt (yasal ad: FİDAN ÜNAL ERPOLAT - ERPOLART MİMARLIK) kurucusu Ömer Erpolat tarafından yönetilir. Merkez: Antalya, Türkiye. İletişim: hello@erpolart.com · +90 530 944 07 01 · https://erpolart.com
+ErpolArt (legal name: FİDAN ÜNAL ERPOLAT - ERPOLART MİMARLIK) is run by its founder Ömer Erpolat. Based in Antalya, Türkiye; works in Turkish, English and German. Contact: hello@erpolart.com · +90 530 944 07 01 · https://erpolart.com/en/contact
 
-## Hizmetler
+## What ErpolArt offers
 
-- [İmza Şablonlar](https://erpolart.com/templates): Önceden tasarlanmış, premium web şablonları. Her şablon yalnızca BİR kez satılır — alıcı benzersiz dijital kimliğe sahip olur. 24 saatte teslim/yayın.
-- [Özel Yazılım & Web](https://erpolart.com/projects): Markaya özel, sıfırdan tasarlanan web uygulamaları ve dijital deneyimler. Kaynak kodun %100 mülkiyeti müşteriye aittir.
-- [SaaS Projeleri](https://erpolart.com/saas): Ölçeklenebilir SaaS platformları, AI destekli paneller ve gerçek zamanlı analitik sistemleri. MVP 1-2 hafta, büyüme aşaması 2-4 hafta, kurumsal 1-2 ay.
-- [AI Otomasyonları](https://erpolart.com/ai-automations): Otonom yapay zeka ajanları ve akıllı iş akışı otomasyonları. CRM, WhatsApp, Slack, e-posta, Stripe, ERP ve özel veritabanlarıyla entegrasyon. İşletmeyi 7/24 çalıştıran arka plan sistemleri.
+- [Websites, systems and price calculator](https://erpolart.com/en/projects): Everything is built from scratch for the client.
+  - Booking management systems: live availability, online payment, automatic confirmation and reminders, staff/room/table calendars.
+  - Rental portals: seasonal pricing, availability calendars and an owner panel for villas, vehicles or property.
+  - E-commerce platforms: catalogue, cart, secure checkout and order tracking.
+  - Admin panels: content, orders and customers managed without code.
+  A calculator shows a website's price by number of pages and fixed-price add-ons (booking system, e-commerce, admin panel, extra languages, SEO package, brand identity). Bigger jobs such as a rental portal get a fixed-price written quote. A first design is shown within 48 hours; most projects are delivered in 5–14 working days. The homepage design is free: the client continues only if they like it.
+- [AI ad films](https://erpolart.com/en/ai-video): AI-made ad films in fixed-price packages, with no shoot, crew or location. Brand visuals (identity, packaging and campaign visuals) can be requested with the form on the same page.
+- [Social media management](https://erpolart.com/en/ai-video): 12 posts and 20 story designs a month, account management, Meta ad management and a monthly report, for a fixed monthly fee. Ad spend is not included.
 
-## Sık Sorulan Sorular
+## Website prices (one-off, fixed)
 
-- Fiyatlandırma nasıl işler? Her proje kapsama göre özeldir; sabit fiyat yayınlanmaz. Kapsam, zaman ve teknik gereksinim değerlendirilip sabit fiyatlı teklif gönderilir — sürpriz yok.
-- Kaynak kodun sahibi kim? Teslimden sonra tüm kaynak kod, veritabanı ve altyapı %100 müşteriye aittir. Hiçbir kilitlenme (lock-in) yoktur.
-- Bir SaaS projesi ne kadar sürer? MVP 1-2 hafta, büyüme aşaması platformlar 2-4 hafta, karmaşık kurumsal sistemler 1-2 ay.
-- Lansman sonrası destek var mı? Lansman desteği her zaman dahildir. Sürekli bakım için öncelikli yanıt süreli aylık retainer planları sunulur.
-- Şablonlar gerçekten tek mi satılıyor? Evet. Her imza şablon yalnızca bir kez satılır ve satıldıktan sonra tekrar listelenmez.
+- 1 page $150 · 2 pages $210 · 3 pages $290 · 5 pages $430 · 8 pages $640 · 10 pages $760 · 15 pages $1,060 · 20 pages $1,360. VAT included.
+- Prices on the Turkish site are fixed in Turkish lira: 1 page 7.500 TL · 2 pages 10.500 TL · 3 pages 14.500 TL · 5 pages 21.500 TL · 8 pages 32.000 TL · 10 pages 38.000 TL · 15 pages 53.000 TL · 20 pages 68.000 TL. VAT included.
+- Add-ons: booking system $250 · e-commerce $300 · admin panel $200 · brand identity $200 · SEO package $150 · blog $80 · reviews section $50 · live chat $40 · each extra language $60. Booking, admin panel, e-commerce and blog need at least 3 pages.
+- Examples: three-page restaurant site with booking $540 · five-page hotel site in three languages with booking $800
+- Optional monthly care: 1–2 pages $29 · 3–8 pages $49 · 9–14 pages $69 · 15–20 pages $99
+- AI ad films: 15 seconds $100 (5.000 TL) · 30 seconds $180 (9.000 TL) · 60 seconds $300 (15.000 TL), delivered in 3–7 working days
+- Social media management: $350 per month (17.500 TL). Ad spend is not included.
 
-## Diller
+## Guides
 
-- Türkçe (varsayılan), İngilizce, Almanca. Arayüz çok dillidir; işlem e-postaları müşterinin diline göre gönderilir.
+- [What a website costs](https://erpolart.com/en/website-cost): full price table, three worked examples and five questions to ask any agency (Türkçe: https://erpolart.com/web-sitesi-fiyatlari · Deutsch: https://erpolart.com/de/website-kosten)
+- [Hotel websites with direct booking](https://erpolart.com/en/hotel-website): features, booking flow, commission check (Türkçe: https://erpolart.com/otel-web-sitesi · Deutsch: https://erpolart.com/de/hotel-webseite)
+- [Villa rental websites](https://erpolart.com/en/villa-rental-website): own site or portal, seasonal pricing, permit rules in Türkiye (Türkçe: https://erpolart.com/villa-kiralama-sitesi · Deutsch: https://erpolart.com/de/ferienhaus-webseite)
+- [Web design in Kalkan and Kaş](https://erpolart.com/en/web-design-kalkan-kas): five live local sites (Türkçe: https://erpolart.com/kalkan-kas-web-tasarim · Deutsch: https://erpolart.com/de/webdesign-kalkan-kas)
 
-## Önemli Bağlantılar
+## Live client work
 
-- [Ana Sayfa](https://erpolart.com/)
-- [Hakkımızda](https://erpolart.com/about)
-- [İletişim](https://erpolart.com/contact)
-- [Şablonlar](https://erpolart.com/templates)
-- [SaaS Çözümleri](https://erpolart.com/saas)
-- [AI Otomasyonları](https://erpolart.com/ai-automations)
-- [Projeler](https://erpolart.com/projects)
+- Elixir Hotel & Spa, Kalkan: multilingual hotel site with booking flow, https://elixirhotelkalkan.com
+- Yılmaz Vero Villaları: villa collection and enquiry site, https://yilmazverovillalari.net
+- Kalkan360: villa, hotel and activity portal with calendar and owner panel, https://kalkan360.com
+- Kalkan Tadilat: renovation service site with a WhatsApp quote flow, https://kalkantadilat.com
+- Oğuz Oto Lastik, Kaş: 24/7 roadside and tyre service site, https://oguzotolastik.com
+- Ataçelik Gıda: corporate brand and product site, https://atacelikgida.com
+
+## Frequently asked questions
+
+- I can build a site with AI myself; why use ErpolArt? Designing a page is easy now. ErpolArt builds the system behind it: software that takes bookings, collects payments, manages availability and keeps working as the business grows.
+- How is the price set? A website's price is shown instantly in the calculator. Larger systems get a fixed-price quote once the scope is clear; there are no extra invoices mid-project. Prices are fixed: in Turkish lira on the Turkish site, in US dollars on the English and German sites.
+- How long does a project take? Most are delivered in 5–14 working days. For larger systems the time depends on scope and is confirmed in writing before work starts.
+- Who owns the source code? The client. All source code, visuals and access details are handed over, with no lock-in and no licence fees.
+- Are SEO and GEO included? Every site is built so that search engines and AI assistants can read it: fast, mobile-friendly pages, correct titles and descriptions, a sitemap, structured data and an llms.txt file. GEO (Generative Engine Optimization) is the work of getting AI assistants to cite a business when they answer a question.
+- Is there support after launch? Every project includes a post-launch support period. An optional monthly maintenance plan covers hosting, technical support and one revision per month.
+
+## Key pages
+
+- Home: https://erpolart.com/en (Türkçe: https://erpolart.com/ · Deutsch: https://erpolart.com/de)
+- Custom projects and pricing: https://erpolart.com/en/projects
+- AI ad films and social media management: https://erpolart.com/en/ai-video
+- About: https://erpolart.com/en/about
+- Contact: https://erpolart.com/en/contact

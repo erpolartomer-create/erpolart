@@ -4,7 +4,7 @@ import { motion, useSpring } from 'framer-motion';
 const CustomCursor = () => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [clicked, setClicked] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(true); // fare ilk kez oynayana kadar görünmez
   
   const springConfig = { damping: 25, stiffness: 300, mass: 0.5 };
   const cursorXSpring = useSpring(0, springConfig);
@@ -12,15 +12,21 @@ const CustomCursor = () => {
 
   useEffect(() => {
     // Hidden on touch devices
-    if ('ontouchstart' in window) {
-      setHidden(true);
-      return;
-    }
+    if ('ontouchstart' in window) return;
 
+    let started = false;
     const mouseMove = (e) => {
       setPosition({ x: e.clientX, y: e.clientY });
-      cursorXSpring.set(e.clientX - 16);
-      cursorYSpring.set(e.clientY - 16);
+      if (started) {
+        cursorXSpring.set(e.clientX - 16);
+        cursorYSpring.set(e.clientY - 16);
+      } else {
+        // İlk harekette köşeden uçmasın, farenin olduğu yerde belirsin
+        started = true;
+        cursorXSpring.jump(e.clientX - 16);
+        cursorYSpring.jump(e.clientY - 16);
+        setHidden(false);
+      }
     };
 
     const mouseDown = () => setClicked(true);

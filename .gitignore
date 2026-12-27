@@ -39,3 +39,15 @@ leads.json
 supabase/.temp/
 supabase/functions/_tests/.tmp_*
 deno.lock
+
+# Herkese açık depoya girmemesi gerekenler (ekran görüntüleri, sağlayıcı belgeleri,
+# ham içerik, yerel araç dosyaları, açık güvenlik notları)
+Ekran Resmi*.png
+/favicon.png
+/PayTR Direkt API/
+/PayTR Taksit Oranları Sorgulama Servisi/
+/icerik/
+/blender/
+/.claude/
+/backend/açıklar.md
+/vite.preview.local.mjs

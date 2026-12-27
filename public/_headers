@@ -1,0 +1,9 @@
+# Dosya adında sürüm kodu olan parçalar bir yıl saklanır
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Önizleme adresi (*.pages.dev) arama sonuçlarında asıl siteyle yarışmasın
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

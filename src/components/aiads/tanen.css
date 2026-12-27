@@ -1,0 +1,62 @@
+/* ---------------------------------------------------------------------------
+   AI reklam sayfası (/ai-video) — TANEN malzemesinden türetilmiş sayfa paleti.
+   Yalnızca .tanen sarmalayıcısının içinde geçerlidir; src/index.css'teki site
+   belirteçlerine dokunmaz, onları bu kapsamda yeniden eşler. Böylece Story.jsx
+   parçaları (ActHead) da sayfanın sıcak tonlarını alır.
+   Kaynak renkler: patlıcan #4a1a2c, krem #e6d9c3, bakır #b9774f.
+
+   Kontrast (WCAG):
+     Açık  — zemin #f7f1e8: mürekkep 16.6:1, ikincil metin 5.6:1,
+             patlıcan vurgu 12.7:1, koyu bakır 5.6:1, kontrol kenarı 3.4:1,
+             patlıcan düğme üstünde krem yazı 12.7:1.
+     Koyu  — zemin #0a0708: mürekkep 17:1, ikincil metin 6.7:1, bakır vurgu 6.9:1,
+             krem 14:1, kontrol kenarı 3.2:1, bakır düğme üstünde koyu yazı 6.7:1.
+--------------------------------------------------------------------------- */
+
+/* Açık tema: krem tonlu zemin, patlıcan mürekkep ve vurgu, koyu bakır küçük vurgular */
+.tanen {
+  --tn-aubergine: #4a1a2c;
+  --tn-cream: #e6d9c3;
+  --tn-copper: #b9774f;
+
+  --tn-ground: #f7f1e8;
+  --tn-panel: #fffbf5;
+  --tn-ink: #1f0d14;
+  --tn-muted: #6e5d55;
+  --tn-rule: rgba(74, 26, 44, 0.14);
+  --tn-control: rgba(74, 26, 44, 0.55);
+  --tn-accent: #4a1a2c;
+  --tn-on-accent: #f7f1e8;
+  --tn-highlight: #8a5233;
+  --tn-glow-a: rgba(185, 119, 79, 0.2);
+  --tn-glow-b: rgba(74, 26, 44, 0.1);
+  --tn-grid: rgba(74, 26, 44, 0.045);
+
+  /* Site belirteçlerinin bu sayfadaki karşılıkları */
+  --color-deep-black: var(--tn-ground);
+  --color-surface: var(--tn-panel);
+  --color-white: var(--tn-ink);
+  --color-muted-text: var(--tn-muted);
+  --muted-text: var(--tn-muted);
+  --color-border-adaptive: var(--tn-rule);
+  --color-violet: var(--tn-accent);
+  --color-indigo: var(--tn-highlight);
+  --color-cyan: var(--tn-highlight);
+  --grid-color: var(--tn-grid);
+}
+
+/* Koyu tema: neredeyse siyah zemin, bakır ve krem vurgular, patlıcan panel ve ışımalar */
+.dark .tanen {
+  --tn-ground: #0a0708;
+  --tn-panel: #160d12;
+  --tn-ink: #f3ece2;
+  --tn-muted: #a1928a;
+  --tn-rule: rgba(230, 217, 195, 0.1);
+  --tn-control: rgba(230, 217, 195, 0.42);
+  --tn-accent: #b9774f;
+  --tn-on-accent: #160a0f;
+  --tn-highlight: #e6d9c3;
+  --tn-glow-a: rgba(74, 26, 44, 0.7);
+  --tn-glow-b: rgba(185, 119, 79, 0.12);
+  --tn-grid: rgba(230, 217, 195, 0.025);
+}

@@ -121,6 +121,31 @@ describe('send-proposal-email', () => {
   });
 });
 
+// ── send-proposal-email: yönetici ikinci adımı (aal2) ──
+describe('send-proposal-email — ADMIN_REQUIRE_MFA', () => {
+  const P = 'https://erpolart.com/proposal/44444444-4444-4444-8444-444444444444';
+  const jwt = (claims) => ['e30', Buffer.from(JSON.stringify(claims)).toString('base64url'), 'sig'].join('.');
+  const AAL1 = jwt({ sub: 'admin', aal: 'aal1' });
+  const AAL2 = jwt({ sub: 'admin', aal: 'aal2' });
+  const admin = { email: 'hello@erpolart.com', app_metadata: {}, user_metadata: {} };
+  const body = { toEmail: 'c@x.com', toName: 'C', proposalUrl: P, projectName: 'Proje' };
+  const env = { SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY, RESEND_API_KEY: 're_test' };
+  beforeEach(() => { globalThis.__edgeUsers = { [AAL1]: admin, [AAL2]: admin, tAdmin: admin }; });
+
+  test('ikinci adım zorunluyken yalnızca şifreyle alınmış (aal1) yönetici oturumu gönderemez', async () => {
+    const handler = await load('send-proposal-email', { ...env, ADMIN_REQUIRE_MFA: '1' });
+    assert.equal((await handler(req(body, { authorization: `Bearer ${AAL1}` }))).status, 403);
+    assert.equal((await handler(req(body, { authorization: 'Bearer tAdmin' }))).status, 403); // aal okunamıyor → ret
+    assert.equal(sent.length, 0);
+    assert.equal((await handler(req(body, { authorization: `Bearer ${AAL2}` }))).status, 200);
+    assert.equal(sent.length, 1);
+  });
+  test('değişken tanımlı değilken davranış değişmez', async () => {
+    const handler = await load('send-proposal-email', { ...env, ADMIN_REQUIRE_MFA: undefined });
+    assert.equal((await handler(req(body, { authorization: `Bearer ${AAL1}` }))).status, 200);
+  });
+});
+
 // ── Veritabanı webhook'ları ──
 for (const [name, record] of [
   ['send-activation-email', { status: 'active', id: '11111111-1111-4111-8111-111111111111', email: 'c@x.com', full_name: '<img src=x onerror=alert(1)>' }],

@@ -43,10 +43,8 @@ const CaseStudyPage = () => {
       <Helmet>
         <title>{csTitle} — Case Study | ErpolArt</title>
         <meta name="description" content={csDesc} />
-        <link rel="canonical" href={`https://erpolart.com/saas/case-study/${id}`} />
         <meta property="og:title" content={`${csTitle} — Case Study | ErpolArt`} />
         <meta property="og:description" content={csDesc} />
-        <meta property="og:url" content={`https://erpolart.com/saas/case-study/${id}`} />
         <meta property="og:image" content="https://erpolart.com/og-image.webp" />
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content="ErpolArt" />

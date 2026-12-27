@@ -1,80 +1,88 @@
-import HeroStatement from '../components/about/HeroStatement';
-import WhoWeAre from '../components/about/WhoWeAre';
-import OurApproach from '../components/about/OurApproach';
-import Values from '../components/about/Values';
-import OurTeam from '../components/about/OurTeam';
-import TechMarquee from '../components/home/TechMarquee';
-import ContactCTA from '../components/about/ContactCTA';
-
-import { motion } from 'framer-motion';
-import { Sparkles, MessageCircle, Heart } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
+import { Mail, Phone } from 'lucide-react';
+import SeaStage from '../components/sea/SeaStage';
+import { Seo, End, Steps, Beats } from '../components/sea/SeaParts';
+import copy from '../locales/seaPages';
+import homeCopy from '../locales/homeSea';
+import { LOCALES } from '../lib/locale';
+import { PHONE, PHONE_HREF, EMAIL } from '../data/contact';
+import omer from '../assets/team/omer-erpolat.webp';
+
+// Hakkımızda: denizde logo → neden böyle çalıştığımız → verdiğimiz dört söz (her birinin nesnesi) →
+// kurucunun portresi (gece, kıvılcımlar çerçeveden taşar). Sahne: scene.js → stage('about')
+// Kısa telefonda dikey portre üst çubuğun altından başlar
+const live = (out, engine, slim) => { if (slim && window.innerHeight <= 760) out.sy -= 0.075 * out.po; };
 
 const AboutPage = () => {
-  const { t } = useTranslation();
-
+  const { t, i18n } = useTranslation();
+  const locale = LOCALES.includes(i18n.language) ? i18n.language : 'tr';
+  const c = copy[locale].about;
   return (
-    <div className="pt-24 pb-24 min-h-screen bg-deep-black relative overflow-hidden transition-colors duration-500">
-      <Helmet>
-        <title>{t('aboutPage.seo.title')}</title>
-        <meta name="description" content={t('aboutPage.seo.description')} />
-        <link rel="canonical" href="https://erpolart.com/about" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="ErpolArt" />
-        <meta property="og:title" content={t('aboutPage.seo.title')} />
-        <meta property="og:description" content={t('aboutPage.seo.description')} />
-        <meta property="og:url" content="https://erpolart.com/about" />
-        <meta property="og:image" content="https://erpolart.com/og-image.webp" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={t('aboutPage.seo.title')} />
-        <meta name="twitter:description" content={t('aboutPage.seo.description')} />
-        <meta name="twitter:image" content="https://erpolart.com/og-image.webp" />
-      </Helmet>
-      {/* SaaS-Style Background System */}
-      <div className="absolute inset-0 bg-[linear-gradient(var(--grid-color)_1px,transparent_1px),linear-gradient(90deg,var(--grid-color)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
-      
-      {/* Expansive Ambient decorative elements */}
-      <div className="absolute top-0 left-0 w-[80vw] max-w-[1000px] h-[80vw] max-h-[1000px] bg-violet/10 dark:bg-violet/15 rounded-full blur-[150px] -translate-y-1/2 -translate-x-1/4 pointer-events-none" />
-      <div className="absolute bottom-1/4 right-0 w-[70vw] max-w-[800px] h-[70vw] max-h-[800px] bg-cyan/10 dark:bg-cyan/15 rounded-full blur-[120px] translate-x-1/4 pointer-events-none" />
+    <>
+      <Seo title={t('aboutPage.seo.title')} desc={t('aboutPage.seo.description')} />
+      <SeaStage id="about" portrait={omer} live={live}>
+        {({ mode, beat }) => (
+          <>
+            <section data-act="ust" data-veil="low" className="dz-act sp-base" style={{ '--len': 1.35 }}>
+              <div className="dz-pin">
+                <div className="dz-copy">
+                  <h1>{c.title}</h1>
+                  <div>
+                    <p className="dz-lead">{c.lead}</p>
+                    <div className="dz-row"><Link to="/contact" className="dz-btn">{c.cta}</Link><Link to="/projects" className="dz-link">{homeCopy[locale].bar.sites}</Link></div>
+                  </div>
+                </div>
+              </div>
+            </section>
 
-      {/* Page-wide Floating Icons */}
-      <div className="hidden xl:block absolute inset-0 pointer-events-none z-50">
-        <motion.div 
-          animate={{ y: [0, -15, 0], rotate: [0, 8, 0] }} 
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-40 left-10 w-12 h-12 rounded-xl bg-surface/80 border border-white/10 flex items-center justify-center text-violet shadow-2xl backdrop-blur-md"
-        >
-          <Sparkles size={20} />
-        </motion.div>
-        <motion.div 
-          animate={{ y: [0, 15, 0], rotate: [0, -8, 0] }} 
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="absolute top-60 right-20 w-14 h-14 rounded-2xl bg-surface/80 border border-white/10 flex items-center justify-center text-cyan shadow-2xl backdrop-blur-md"
-        >
-          <MessageCircle size={22} />
-        </motion.div>
-        <motion.div 
-          animate={{ scale: [1, 1.1, 1] }} 
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute bottom-40 left-20 w-12 h-12 rounded-xl bg-surface/80 border border-white/10 flex items-center justify-center text-indigo shadow-2xl backdrop-blur-md"
-        >
-          <Heart size={20} />
-        </motion.div>
-      </div>
+            <section data-act="neden" data-n="2" className="dz-act" style={{ '--len': 2.4 }}>
+              <div className="dz-pin">
+                <div className="dz-copy">
+                  <h2>{c.whyTitle}</h2>
+                  <div className="dz-beats sp-say">
+                    {c.why.map((p, i) => (
+                      <div key={p} data-on={(beat.neden || 0) === i}>
+                        <p>{p}</p>
+                        {i === 1 && <p className="sp-fine"><strong>{c.tools}.</strong> {c.toolsText}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
 
-      <div className="relative z-10">
-        <HeroStatement />
-        <WhoWeAre />
-        <OurApproach />
-        <TechMarquee />
-        <OurTeam />
-        <Values />
-        <ContactCTA />
-      </div>
-    </div>
+            <section data-act="sozler" data-n="4" className="dz-act" style={{ '--len': 4 }}>
+              <div className="dz-pin">
+                <div className="dz-copy">
+                  <h2>{c.rulesTitle}</h2>
+                  <Steps id="sozler" on={beat.sozler} names={c.rules.map((r) => r.t)} />
+                  <Beats on={beat.sozler} items={c.rules.map((r) => ({ title: r.t, text: r.d }))} />
+                </div>
+              </div>
+            </section>
+
+            <section data-act="kurucu" className="dz-act" style={{ '--len': 1.8 }}>
+              <div className="dz-pin">
+                <div className="dz-copy sp-by">
+                  <h2>{c.founder}</h2>
+                  <p>{c.founderText}</p>
+                  <div className="dz-row">
+                    <a href={PHONE_HREF} className="dz-btn dz-tel"><Phone size={19} aria-hidden /> {PHONE}</a>
+                    <a href={`mailto:${EMAIL}`} className="dz-link"><Mail size={19} aria-hidden /> {EMAIL}</a>
+                  </div>
+                  <p className="dz-note">{c.portrait}</p>
+                </div>
+                <img className={mode === 'off' ? 'dz-still sp-face' : 'sr-only'} src={omer} alt={`Ömer Erpolat, ${c.role}`} width="1086" height="1500" loading="lazy" />
+              </div>
+            </section>
+
+            <End title={c.endTitle} cta={c.endCta} />
+          </>
+        )}
+      </SeaStage>
+    </>
   );
 };
 
 export default AboutPage;
-

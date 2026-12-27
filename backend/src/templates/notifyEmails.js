@@ -1,142 +1,249 @@
-import { renderBrandEmail, detailCard, kvRow, escapeHtml as esc, PALETTE as C, EMAIL_FONT as FONT, EMAIL_MONO as MONO } from './emailShell.js';
+import { renderBrandEmail, detailCard, kvRow, siteUrl, emailValue, escapeHtml as esc, PALETTE as C, EMAIL_MONO as MONO } from './emailShell.js';
 
 const SITE = 'https://erpolart.com';
 const pick = (map, lang) => map[String(lang || 'tr').toLowerCase().slice(0, 2)] || map.tr;
-const mono = (v) => `<span style="font-family:${MONO};color:${C.text};">${v}</span>`;
+const mono = (v) => `<span style="font-family:${MONO};font-size:15px;color:${C.text};">${v}</span>`;
+const strong = (v) => `<strong style="font-weight:700;color:${C.text};">${v}</strong>`;
+const para = (html, last) => `<p style="margin:0 0 ${last ? 0 : 20}px;">${html}</p>`;
+const MAIL = `<a href="mailto:hello@erpolart.com" style="color:${C.text};text-decoration:underline;">hello@erpolart.com</a>`;
+// Konu satırına giren serbest metin: satır sonu olmaz, uzunluğu sınırlıdır
+const oneLine = (v, max = 140) => String(v ?? '').replace(/[\r\n]+/g, ' ').slice(0, max);
+// Sitedeki "Sipariş no" ile aynı (src/locales/seaAccount.js → no)
+const ORDER_NO = { tr: 'Sipariş no', en: 'Order no.', de: 'Bestellnr.' };
+
+// Çağıranın verdiği başlık ve satır adı ("Sipariş Bilgisi Geldi") düz yazıma çevrilir: ilk sözcükten sonrakilerin
+// baş harfi küçülür. İçinde başka büyük harf olan sözcüğe (PayTR, SMS) dokunulmaz; başlığa özel ad yazılmamalıdır.
+const sentenceCase = (v) => String(v ?? '').split(' ')
+  .map((w, i) => (i > 0 && /^\p{Lu}\p{Ll}+[.,:;!?]?$/u.test(w) ? w.toLocaleLowerCase('tr') : w)).join(' ');
+// Yönetici e-postasının başlığı: düz yazım, sonunda tek nokta
+const heading = (v) => `${esc(sentenceCase(v).replace(/[.\s]+$/, ''))}.`;
+// Satırdaki e-posta adresi tıklanabilir yazılır; adrese benzemeyen değer düz metin olur
+const mailValue = (v) => emailValue(v) || esc(v || '-');
 
 /* ───────────────── Ödeme Başarısız (müşteri) ───────────────── */
 export const paymentFailedEmail = ({ lang, orderId, productName, amount, currency = '$', retryUrl }) => {
   productName = esc(productName);
   const T = pick({
-    tr: { subject: 'Ödemen tamamlanamadı — ErpolArt', eyebrow: 'Ödeme Başarısız', title: 'Ödemen Tamamlanamadı.',
-      subtitle: 'Merak etme — karttan tahsilat yapılmadı.', cta: 'Tekrar Dene',
-      body: `<strong style="color:${C.text};">${productName}</strong> için ödeme işlemi tamamlanamadı. Kartından herhangi bir tahsilat yapılmadı; aşağıdaki butondan güvenle tekrar deneyebilirsin. Sorun sürerse bize <a href="mailto:hello@erpolart.com" style="color:${C.indigo};">hello@erpolart.com</a> üzerinden ulaşabilirsin.` },
-    en: { subject: 'Your payment didn’t go through — ErpolArt', eyebrow: 'Payment Failed', title: 'Payment Didn’t Go Through.',
-      subtitle: 'No worries — your card was not charged.', cta: 'Try Again',
-      body: `The payment for <strong style="color:${C.text};">${productName}</strong> could not be completed. Your card was not charged — you can safely try again using the button below. If the issue persists, reach us at <a href="mailto:hello@erpolart.com" style="color:${C.indigo};">hello@erpolart.com</a>.` },
-    de: { subject: 'Zahlung fehlgeschlagen — ErpolArt', eyebrow: 'Zahlung fehlgeschlagen', title: 'Zahlung fehlgeschlagen.',
-      subtitle: 'Keine Sorge — Ihre Karte wurde nicht belastet.', cta: 'Erneut versuchen',
-      body: `Die Zahlung für <strong style="color:${C.text};">${productName}</strong> konnte nicht abgeschlossen werden. Ihre Karte wurde nicht belastet — Sie können es über die Schaltfläche unten erneut versuchen. Bei anhaltenden Problemen erreichen Sie uns unter <a href="mailto:hello@erpolart.com" style="color:${C.indigo};">hello@erpolart.com</a>.` },
+    tr: { subject: 'Ödemeniz tamamlanamadı — ErpolArt', eyebrow: 'Siparişiniz', title: 'Ödemeniz tamamlanamadı.',
+      subtitle: 'Kartınızdan tahsilat yapılmadı.', cta: 'Yeniden deneyin', amount: 'Tutar',
+      body: `${strong(productName)} için ödeme işlemi tamamlanamadı. Aşağıdaki düğmeyle yeniden deneyebilirsiniz. Sorun sürerse ${MAIL} adresine yazabilirsiniz.` },
+    en: { subject: 'Your payment did not go through — ErpolArt', eyebrow: 'Your order', title: 'Your payment did not go through.',
+      subtitle: 'Your card was not charged.', cta: 'Try again', amount: 'Amount',
+      body: `${strong(productName)}: the payment could not be completed. You can try again with the button below. If the problem continues, write to us at ${MAIL}.` },
+    de: { subject: 'Ihre Zahlung wurde nicht abgeschlossen — ErpolArt', eyebrow: 'Ihre Bestellung', title: 'Ihre Zahlung wurde nicht abgeschlossen.',
+      subtitle: 'Ihre Karte wurde nicht belastet.', cta: 'Erneut versuchen', amount: 'Betrag',
+      body: `Die Zahlung für ${strong(productName)} konnte nicht abgeschlossen werden. Über die Schaltfläche unten können Sie es erneut versuchen. Wenn das Problem bestehen bleibt, schreiben Sie uns an ${MAIL}.` },
   }, lang);
 
-  const rows = kvRow(lang === 'de' ? 'Bestell-Nr' : lang === 'en' ? 'Order No' : 'Sipariş No', mono(orderId || '-')) +
-               kvRow(lang === 'de' ? 'Betrag' : lang === 'en' ? 'Amount' : 'Tutar', `${amount} ${currency}`);
+  const rows = kvRow(pick(ORDER_NO, lang), mono(esc(orderId || '-'))) +
+               kvRow(T.amount, esc(`${amount} ${currency}`));
 
   return {
     subject: T.subject,
     html: renderBrandEmail({
-      lang, accent: C.red, accent2: C.amber, eyebrow: T.eyebrow, title: T.title, subtitle: T.subtitle,
-      preheader: T.title,
-      bodyHtml: `<p style="margin:0 0 14px;">${T.body}</p>${detailCard(rows, C.red)}`,
-      ctaText: T.cta, ctaUrl: retryUrl || SITE,
+      lang, accent: C.warn, eyebrow: T.eyebrow, title: T.title, subtitle: T.subtitle,
+      preheader: `${T.title} ${T.subtitle}`,
+      bodyHtml: para(T.body) + detailCard(rows),
+      ctaText: T.cta, ctaUrl: retryUrl || siteUrl(lang),
     }),
   };
 };
 
 /* ───────────────── Durum Güncelleme (müşteri) ───────────────── */
-export const statusUpdateEmail = ({ lang, status, orderId, productName }) => {
+// Durum adları sitedekiyle aynı anlamdadır (src/locales/seaAccount.js → status): hazırlanıyor, düzeltme, yayında.
+// kind isteğe bağlıdır (siparişin order_details.kind değeri): 'film' ya da 'custom' verilirse "yayında" yerine
+// "teslim edildi" yazılır; sipariş sayfası da web sitesi olmayan işte öyle der (seaAccount.js → order.done).
+// Verilmezse iş web sitesi sayılır.
+export const statusUpdateEmail = ({ lang, status, orderId, productName, kind }) => {
   productName = esc(productName);
+  const thanks = { tr: 'Bizi seçtiğiniz için teşekkür ederiz.', en: 'Thank you for choosing us.', de: 'Danke, dass Sie sich für uns entschieden haben.' };
+  const delivered = (tr, en, de) => ({
+    tr: { title: tr, body: `${strong(productName)} teslim edildi. Ayrıntıları sipariş sayfanızda bulabilirsiniz. ${thanks.tr}` },
+    en: { title: en, body: `${strong(productName)} has been delivered. You will find the details on your order page. ${thanks.en}` },
+    de: { title: de, body: `${strong(productName)} wurde geliefert. Die Einzelheiten finden Sie auf Ihrer Bestellseite. ${thanks.de}` },
+  });
   const byStatus = {
     development: {
-      tr: { eyebrow: 'Kurulum Aşamasında', title: 'Geliştirme Başladı.', subtitle: 'Projen artık ekibimizin elinde.',
-        body: `<strong style="color:${C.text};">${productName}</strong> için kurulum ve geliştirme süreci başladı. İlerlemeyi panelinden takip edebilir, dilediğin an revizyon talebi iletebilirsin.` },
-      en: { eyebrow: 'In Development', title: 'Development Started.', subtitle: 'Your project is now in our hands.',
-        body: `Setup and development for <strong style="color:${C.text};">${productName}</strong> has begun. Track progress from your dashboard and send revision requests anytime.` },
-      de: { eyebrow: 'In Entwicklung', title: 'Entwicklung gestartet.', subtitle: 'Ihr Projekt ist jetzt bei uns.',
-        body: `Einrichtung und Entwicklung für <strong style="color:${C.text};">${productName}</strong> haben begonnen. Verfolgen Sie den Fortschritt im Dashboard und senden Sie jederzeit Revisionswünsche.` },
+      tr: { title: 'Çalışmaya başladık.',
+        body: `${strong(productName)} hazırlanıyor. Hangi aşamada olduğunu sipariş sayfanızdan görebilir, değişiklik isteklerinizi de oradan iletebilirsiniz.` },
+      en: { title: 'We have started work.',
+        body: `${strong(productName)} is in progress. On your order page you can see which stage it is at and send us the changes you want.` },
+      de: { title: 'Wir haben mit der Arbeit begonnen.',
+        body: `${strong(productName)} ist in Arbeit. Auf Ihrer Bestellseite sehen Sie den Stand und können uns Ihre Änderungswünsche schicken.` },
     },
     revision: {
-      tr: { eyebrow: 'Revizyon', title: 'Revizyon Sürecinde.', subtitle: 'Talebin işleniyor.',
-        body: `<strong style="color:${C.text};">${productName}</strong> için revizyon talebin alındı ve üzerinde çalışılıyor. Tamamlandığında bilgilendirileceksin.` },
-      en: { eyebrow: 'Revision', title: 'In Revision.', subtitle: 'Your request is being processed.',
-        body: `Your revision request for <strong style="color:${C.text};">${productName}</strong> has been received and is being worked on. You’ll be notified when it’s ready.` },
-      de: { eyebrow: 'Revision', title: 'In Revision.', subtitle: 'Ihre Anfrage wird bearbeitet.',
-        body: `Ihr Revisionswunsch für <strong style="color:${C.text};">${productName}</strong> ist eingegangen und wird bearbeitet. Sie werden benachrichtigt, sobald er fertig ist.` },
+      tr: { title: 'Değişiklik isteğinizi aldık.',
+        body: `${strong(productName)} için değişiklik isteğiniz bize ulaştı, üzerinde çalışıyoruz. Tamamlandığında size haber veririz.` },
+      en: { title: 'We received your change request.',
+        body: `${strong(productName)}: your change request has reached us and we are working on it. We will let you know when it is done.` },
+      de: { title: 'Ihr Änderungswunsch ist angekommen.',
+        body: `Ihr Änderungswunsch für ${strong(productName)} ist bei uns angekommen, wir arbeiten daran. Wir melden uns, sobald er umgesetzt ist.` },
     },
-    active: {
-      tr: { eyebrow: 'Aktif Sistem', title: 'Sistemin Yayında! 🚀', subtitle: 'Tebrikler — projen canlı.',
-        body: `<strong style="color:${C.text};">${productName}</strong> artık aktif ve yayında. Panelinden tüm detaylara ulaşabilirsin. Bizi tercih ettiğin için teşekkürler!` },
-      en: { eyebrow: 'Active System', title: 'Your System is Live! 🚀', subtitle: 'Congrats — your project is live.',
-        body: `<strong style="color:${C.text};">${productName}</strong> is now active and live. Access all details from your dashboard. Thank you for choosing us!` },
-      de: { eyebrow: 'Aktives System', title: 'Ihr System ist live! 🚀', subtitle: 'Glückwunsch — Ihr Projekt ist online.',
-        body: `<strong style="color:${C.text};">${productName}</strong> ist jetzt aktiv und live. Alle Details finden Sie in Ihrem Dashboard. Danke, dass Sie sich für uns entschieden haben!` },
+    active: (kind === 'film' && delivered('Filminiz teslim edildi.', 'Your film has been delivered.', 'Ihr Film wurde geliefert.')) ||
+      (kind === 'custom' && delivered('Siparişiniz teslim edildi.', 'Your order has been delivered.', 'Ihre Bestellung wurde geliefert.')) || {
+      tr: { title: 'Siteniz yayında.',
+        body: `${strong(productName)} artık yayında. Ayrıntıları sipariş sayfanızda bulabilirsiniz. ${thanks.tr}` },
+      en: { title: 'Your site is live.',
+        body: `${strong(productName)} is now live. You will find the details on your order page. ${thanks.en}` },
+      de: { title: 'Ihre Website ist online.',
+        body: `${strong(productName)} ist jetzt online. Die Einzelheiten finden Sie auf Ihrer Bestellseite. ${thanks.de}` },
     },
   };
-  const accentByStatus = { development: C.indigo, revision: C.rose, active: C.green };
   const subj = pick({
-    tr: { development: 'Projen geliştirmede — ErpolArt', revision: 'Revizyon sürecinde — ErpolArt', active: 'Sistemin yayında! — ErpolArt' },
-    en: { development: 'Your project is in development — ErpolArt', revision: 'In revision — ErpolArt', active: 'Your system is live! — ErpolArt' },
-    de: { development: 'Ihr Projekt in Entwicklung — ErpolArt', revision: 'In Revision — ErpolArt', active: 'Ihr System ist live! — ErpolArt' },
+    tr: { development: 'Siparişiniz hazırlanıyor — ErpolArt', revision: 'Değişiklik isteğinizi aldık — ErpolArt' },
+    en: { development: 'Your order is in progress — ErpolArt', revision: 'We received your change request — ErpolArt' },
+    de: { development: 'Ihre Bestellung ist in Arbeit — ErpolArt', revision: 'Ihr Änderungswunsch ist angekommen — ErpolArt' },
   }, lang);
 
-  const T = pick(byStatus[status] || byStatus.development, lang);
-  const cta = pick({ tr: 'Paneli Gör', en: 'View Dashboard', de: 'Dashboard ansehen' }, lang);
+  // Tanınmayan durum "hazırlanıyor" sayılır
+  const known = Object.hasOwn(byStatus, status) ? status : 'development';
+  const T = pick(byStatus[known], lang);
+  const eyebrow = pick({ tr: 'Siparişiniz', en: 'Your order', de: 'Ihre Bestellung' }, lang);
+  const cta = pick({ tr: 'Siparişinizi görün', en: 'View your order', de: 'Bestellung ansehen' }, lang);
 
   return {
-    subject: subj[status] || subj.development,
+    // Yayına alma ya da teslim e-postasının konusu başlığın kendisidir ("Siteniz yayında — ErpolArt")
+    subject: known === 'active' ? `${T.title.slice(0, -1)} — ErpolArt` : subj[known],
     html: renderBrandEmail({
-      lang, accent: accentByStatus[status] || C.indigo, eyebrow: T.eyebrow, title: T.title, subtitle: T.subtitle,
+      lang, accent: known === 'active' ? C.success : C.peach, eyebrow, title: T.title,
       preheader: T.title,
-      bodyHtml: `<p style="margin:0 0 14px;">${T.body}</p>${detailCard(kvRow(lang === 'de' ? 'Bestell-Nr' : lang === 'en' ? 'Order No' : 'Sipariş No', mono(orderId || '-')), accentByStatus[status] || C.indigo)}`,
-      ctaText: cta, ctaUrl: `${SITE}/dashboard`,
+      bodyHtml: para(T.body) + detailCard(kvRow(pick(ORDER_NO, lang), mono(esc(orderId || '-')))),
+      ctaText: cta, ctaUrl: siteUrl(lang, '/dashboard'),
     }),
   };
 };
 
 /* ───────────────── İletişim Otomatik Yanıt (müşteri) ───────────────── */
-export const contactReplyEmail = ({ lang, name: rawName }) => {
-  const name = esc(String(rawName || '').slice(0, 80));
+export const contactReplyEmail = ({ lang }) => {
+  // GÜVENLİK: bu e-posta sahipliği doğrulanmamış bir adrese gider; içine ziyaretçinin
+  // yazdığı hiçbir metin (ad dahil) konmaz. Metin tamamen sabittir.
   const T = pick({
-    tr: { subject: 'Mesajını aldık — ErpolArt', eyebrow: 'Teşekkürler', title: 'Mesajını Aldık.', subtitle: 'En kısa sürede dönüş yapacağız.', cta: 'Şablonları Keşfet',
-      body: `Merhaba <strong style="color:${C.text};">${name || ''}</strong>, talebin bize ulaştı. Ekibimiz genellikle <strong style="color:${C.text};">24 saat</strong> içinde sana dönüş yapar. Bu süreçte premium şablonlarımıza göz atabilirsin.` },
-    en: { subject: 'We received your message — ErpolArt', eyebrow: 'Thank You', title: 'We Got Your Message.', subtitle: 'We’ll get back to you shortly.', cta: 'Explore Templates',
-      body: `Hi <strong style="color:${C.text};">${name || ''}</strong>, your request has reached us. Our team usually replies within <strong style="color:${C.text};">24 hours</strong>. Meanwhile, feel free to browse our premium templates.` },
-    de: { subject: 'Wir haben Ihre Nachricht erhalten — ErpolArt', eyebrow: 'Vielen Dank', title: 'Nachricht erhalten.', subtitle: 'Wir melden uns in Kürze.', cta: 'Vorlagen entdecken',
-      body: `Hallo <strong style="color:${C.text};">${name || ''}</strong>, Ihre Anfrage ist bei uns eingegangen. Unser Team antwortet in der Regel innerhalb von <strong style="color:${C.text};">24 Stunden</strong>. Schauen Sie sich in der Zwischenzeit gern unsere Premium-Vorlagen an.` },
+    tr: { subject: 'Mesajınızı aldık — ErpolArt', eyebrow: 'Teşekkür ederiz', title: 'Mesajınızı aldık.', cta: 'Yaptığımız işlere bakın',
+      body: `Merhaba, mesajınız bize ulaştı. Genellikle ${strong('24 saat')} içinde yanıt veririz. Bu arada yaptığımız işlere göz atabilirsiniz.` },
+    en: { subject: 'We received your message — ErpolArt', eyebrow: 'Thank you', title: 'We received your message.', cta: 'See our work',
+      body: `Hello, your message has reached us. We usually reply within ${strong('24 hours')}. In the meantime, you are welcome to look at our work.` },
+    de: { subject: 'Wir haben Ihre Nachricht erhalten — ErpolArt', eyebrow: 'Vielen Dank', title: 'Wir haben Ihre Nachricht erhalten.', cta: 'Unsere Arbeiten ansehen',
+      body: `Guten Tag, Ihre Nachricht ist bei uns angekommen. Wir antworten in der Regel innerhalb von ${strong('24 Stunden')}. In der Zwischenzeit können Sie sich gern unsere Arbeiten ansehen.` },
   }, lang);
 
   return {
     subject: T.subject,
     html: renderBrandEmail({
-      lang, eyebrow: T.eyebrow, title: T.title, subtitle: T.subtitle, preheader: T.title,
-      bodyHtml: `<p style="margin:0;">${T.body}</p>`,
-      ctaText: T.cta, ctaUrl: `${SITE}/templates`,
+      lang, eyebrow: T.eyebrow, title: T.title, preheader: T.title,
+      bodyHtml: para(T.body, true),
+      ctaText: T.cta, ctaUrl: siteUrl(lang, '/projects'),
     }),
   };
 };
 
 /* ───────────────── Admin: Yeni Ödeme (sana, TR) ───────────────── */
-export const adminNewOrderEmail = ({ orderId, productName, amount, currency = '$', customerName, customerEmail, customerPhone }) => ({
-  subject: `💰 Yeni Ödeme: ${amount} ${currency} — ${productName}`,
+// amount/currency = gerçekte TAHSİL EDİLEN tutar. Opsiyoneller: listPrice (USD liste
+// fiyatı), installments, merchantOid (iade için), company, warning (tutar uyuşmazlığı).
+export const adminNewOrderEmail = ({
+  orderId, productName, amount, currency = '$', customerName, customerEmail, customerPhone,
+  listPrice, installments, merchantOid, company, warning, path = '/admin/orders',
+}) => ({
+  subject: oneLine(`${warning ? 'Tutar uyuşmazlığı — ' : ''}Yeni ödeme: ${amount} ${currency} — ${productName}`),
   html: renderBrandEmail({
-    lang: 'tr', accent: C.green, accent2: C.cyan, eyebrow: 'Yeni Ödeme', title: 'Yeni Sipariş Ödendi.',
-    subtitle: 'Kasaya yeni bir ödeme düştü.', preheader: `Yeni ödeme: ${amount} ${currency}`,
+    lang: 'tr', accent: warning ? C.warn : C.success,
+    eyebrow: warning ? 'Tutar uyuşmazlığı' : 'Yeni ödeme', title: 'Yeni sipariş ödendi.',
+    subtitle: warning ? 'Ödeme alındı ama tutar beklenenden düşük. Kontrol edin.' : '',
+    preheader: esc(`Yeni ödeme: ${amount} ${currency}`),
+    bodyHtml:
+      (warning ? `<p style="margin:0 0 20px;font-weight:700;color:${C.warn};">${esc(warning)}</p>` : '') +
+      detailCard(
+        kvRow('Ürün / hizmet', esc(productName || '-')) +
+        kvRow('Tahsil edilen', esc(`${amount} ${currency}`)) +
+        (listPrice ? kvRow('Liste fiyatı', esc(listPrice)) : '') +
+        (installments ? kvRow('Ödeme', esc(installments)) : '') +
+        kvRow('Sipariş no', mono(esc(orderId || '-'))) +
+        (merchantOid ? kvRow('PayTR işlem no', mono(esc(merchantOid))) : '') +
+        kvRow('Müşteri', esc(customerName || '-')) +
+        (company ? kvRow('Firma', esc(company)) : '') +
+        kvRow('E-posta', mailValue(customerEmail)) +
+        kvRow('Telefon', esc(customerPhone || '-'))
+      ),
+    ctaText: 'Siparişi açın', ctaUrl: `${SITE}${path}`,
+  }),
+});
+
+/* ───────────────── Admin: Ödeme Uyarısı (çift ödeme vb. — sana, TR) ───────────────── */
+export const adminPaymentAlertEmail = ({ title, detail, orderId, merchantOid, amount, currency = '₺', customerName, customerEmail, path = '/admin/orders' }) => ({
+  subject: `${sentenceCase(title)} — sipariş ${orderId}`,
+  html: renderBrandEmail({
+    lang: 'tr', accent: C.warn, eyebrow: 'Ödeme uyarısı', title: heading(title),
+    subtitle: 'Elle kontrol gerekiyor.', preheader: esc(`${sentenceCase(title)}: sipariş ${orderId}`),
+    bodyHtml:
+      para(esc(detail || '')) +
+      detailCard(
+        kvRow('Tutar', esc(`${amount} ${currency}`)) +
+        kvRow('Sipariş no', mono(esc(orderId || '-'))) +
+        kvRow('PayTR işlem no', mono(esc(merchantOid || '-'))) +
+        kvRow('Müşteri', esc(customerName || '-')) +
+        kvRow('E-posta', mailValue(customerEmail))
+      ),
+    ctaText: 'Siparişi açın', ctaUrl: `${SITE}${path}`,
+  }),
+});
+
+/* ───────────────── Teklif (müşteri) ───────────────── */
+// Panelde hazırlanan teklifin bağlantısı. Sözler paneldeki hazır mektupla uyumludur (src/locales/replies.js → offer).
+export const proposalEmail = ({ lang, name, project, price, timeline, url }) => {
+  const T = pick({
+    tr: { subject: 'Teklifiniz hazır', hi: 'Merhaba', eyebrow: 'Size özel teklif', title: 'Teklifiniz hazır.', price: 'Tutar', time: 'Teslim süresi', cta: 'Teklifi açın',
+      body: 'Yapılacak işin ayrıntıları teklif sayfanızda. Değişmesini istediğiniz bir şey olursa o sayfadan yazabilir, uygunsa yine oradan onaylayabilirsiniz.' },
+    en: { subject: 'Your offer is ready', hi: 'Hello', eyebrow: 'Your personal offer', title: 'Your offer is ready.', price: 'Price', time: 'Delivery time', cta: 'Open the offer',
+      body: 'You will find the details of the work on your offer page. If you would like to change anything, write to us there. If it suits you, you can approve it on the same page.' },
+    de: { subject: 'Ihr Angebot ist fertig', hi: 'Guten Tag', eyebrow: 'Ihr persönliches Angebot', title: 'Ihr Angebot ist fertig.', price: 'Preis', time: 'Lieferzeit', cta: 'Angebot öffnen',
+      body: 'Die Einzelheiten finden Sie auf Ihrer Angebotsseite. Wenn Sie etwas ändern möchten, schreiben Sie uns dort. Wenn alles passt, können Sie das Angebot auf derselben Seite freigeben.' },
+  }, lang);
+  return {
+    subject: oneLine(`${T.subject}: ${project}`),
+    html: renderBrandEmail({
+      lang, eyebrow: T.eyebrow, title: T.title, subtitle: esc(project), preheader: esc(`${project}, ${price}`),
+      bodyHtml:
+        para(`${T.hi}${name ? ` ${esc(name)}` : ''},`) + para(T.body) +
+        detailCard(kvRow(T.price, esc(price)) + (timeline ? kvRow(T.time, esc(timeline)) : '')),
+      ctaText: T.cta, ctaUrl: url,
+    }),
+  };
+};
+
+/* ───────────────── Admin: Müşterinin gönderdiği bilgi ya da değişiklik isteği (sana, TR) ───────────────── */
+// rows: [başlık, değer] listesi, boş değer yazılmaz. path: panelde açılacak kayıt.
+export const adminCustomerRequestEmail = ({ title, name, rows, path }) => ({
+  subject: oneLine(`${sentenceCase(title)} — ${name || 'Müşteri'}`),
+  html: renderBrandEmail({
+    lang: 'tr', eyebrow: 'Müşteriden', title: heading(title),
+    preheader: esc(`${sentenceCase(title)}: ${name || ''}`),
     bodyHtml: detailCard(
-      kvRow('Ürün / Hizmet', esc(productName || '-')) +
-      kvRow('Tutar', esc(`${amount} ${currency}`)) +
-      kvRow('Sipariş No', mono(esc(orderId || '-'))) +
-      kvRow('Müşteri', esc(customerName || '-')) +
-      kvRow('E-posta', esc(customerEmail || '-')) +
-      kvRow('Telefon', esc(customerPhone || '-')),
-      C.green
+      rows.filter(([, v]) => v).map(([k, v]) => kvRow(
+        esc(sentenceCase(k)),
+        emailValue(v) || esc(String(v).slice(0, 4000)).replace(/\n/g, '<br>')
+      )).join('')
     ),
-    ctaText: 'Admin Panel', ctaUrl: `${SITE}/admin/orders`,
+    ctaText: 'Panelde açın', ctaUrl: `${SITE}${path}`,
   }),
 });
 
 /* ───────────────── Admin: Yeni İletişim Talebi (sana, TR) ───────────────── */
-export const adminNewLeadEmail = ({ name, email, phone, service, message }) => ({
-  subject: `📬 Yeni İletişim Talebi — ${String(name || 'Ziyaretçi').slice(0, 80)}`,
+// Formdaki seçeneklerin adı (src/locales/seaPages.js → contact.services ile aynı); tanınmayan değer olduğu gibi yazılır
+const SERVICES = {
+  custom_design: 'Web sitesi', booking: 'Rezervasyon sistemi', ecommerce: 'Online mağaza',
+  ai_video: 'Reklam filmi', social_media: 'Sosyal medya yönetimi', other: 'Başka bir sistem',
+};
+export const adminNewLeadEmail = ({ name, email, phone, service, message, path = '/admin/messages' }) => ({
+  subject: `Yeni iletişim talebi — ${oneLine(name || 'Ziyaretçi', 80)}`,
   html: renderBrandEmail({
-    lang: 'tr', accent: C.indigo, eyebrow: 'Yeni Talep', title: 'Yeni İletişim Talebi.',
+    lang: 'tr', eyebrow: 'Yeni talep', title: 'Yeni iletişim talebi.',
     subtitle: 'Bir ziyaretçi form gönderdi.', preheader: esc(`Yeni talep: ${name || ''}`),
     bodyHtml: detailCard(
       kvRow('Ad', esc(name || '-')) +
-      kvRow('E-posta', esc(email || '-')) +
-      kvRow('Telefon', esc(phone || '-')) +
-      kvRow('Hizmet', esc(service || '-')) +
+      kvRow('E-posta', mailValue(email)) +
+      (phone ? kvRow('Telefon', esc(phone)) : '') +
+      kvRow('Hizmet', esc((Object.hasOwn(SERVICES, service) && SERVICES[service]) || service || '-')) +
       kvRow('Mesaj', esc(String(message || '-').slice(0, 4000)).replace(/\n/g, '<br>'))
     ),
-    ctaText: 'Talepleri Gör', ctaUrl: `${SITE}/admin`,
+    ctaText: 'Talebi açın', ctaUrl: `${SITE}${path}`,
   }),
 });

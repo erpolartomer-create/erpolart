@@ -13,8 +13,9 @@ const jwtClaims = (token) => {
 // ADMIN_REQUIRE_MFA=1 ise admin oturumu iki aşamalı doğrulanmış (aal2) olmalıdır.
 export const isAdminUser = (user, token) => {
   if (!user) return false;
-  const isAdmin = user.email === ADMIN_EMAIL || user.app_metadata?.role === 'admin';
-  if (!isAdmin) return false;
+  // Yalnızca site sahibinin hesabı. Supabase projesi başka sitelerle ortak: `app_metadata.role` gibi
+  // proje genelindeki bir işarete güvenilirse, o sitelerden birinin yöneticisi burada da yönetici olur.
+  if (user.email !== ADMIN_EMAIL) return false;
   if (process.env.ADMIN_REQUIRE_MFA === '1' && jwtClaims(token).aal !== 'aal2') return false;
   return true;
 };

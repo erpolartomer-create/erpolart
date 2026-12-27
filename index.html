@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr" class="dark">
 
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ErpolArt | Özel Web Tasarım, SaaS Şablonları & AI Otomasyonu</title>
-  <meta name="description" content="Tek sahibe özel SaaS web şablonları, özel yazılım geliştirme ve AI otomasyon sistemleri. Markanıza özel yüksek performanslı dijital çözümler için ErpolArt." />
+  <title>ErpolArt | Etkileşimli Web Siteleri, Rezervasyon Sistemleri ve Yapay Zekâ</title>
+  <meta name="description" content="Etkileşimli web siteleri, rezervasyon yönetim sistemleri ve kiralama portalları kuran yazılım stüdyosu. Yapay zekâ entegrasyonu, AI reklam filmleri ve baştan belli fiyatlar." />
 
   <!-- Google Search Console Doğrulama — GSC'den aldığın kodu buraya yaz -->
   <!-- <meta name="google-site-verification" content="BURAYA_GSC_DOGRULAMA_KODUNU_YAZ" /> -->
@@ -20,28 +20,20 @@
   <!-- End Google Tag Manager -->
 
   <!-- OG / Social Meta -->
-  <meta property="og:title" content="ErpolArt | Özel Web Tasarım, SaaS Şablonları & AI Otomasyonu" />
-  <meta property="og:description" content="Tek sahibe özel SaaS web şablonları, özel yazılım geliştirme ve AI otomasyon sistemleri. Markanıza özel yüksek performanslı dijital çözümler için ErpolArt." />
-  <meta property="og:image" content="https://erpolart.com/og-image.webp" />
+  <meta property="og:title" content="ErpolArt | Etkileşimli Web Siteleri, Rezervasyon Sistemleri ve Yapay Zekâ" />
+  <meta property="og:description" content="Etkileşimli web siteleri, rezervasyon yönetim sistemleri ve kiralama portalları kuran yazılım stüdyosu. Yapay zekâ entegrasyonu, AI reklam filmleri ve baştan belli fiyatlar." />
+  <meta property="og:image" content="https://erpolart.com/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:type" content="image/webp" />
-  <meta property="og:url" content="https://erpolart.com" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ErpolArt" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ErpolArt | Özel Web Tasarım, SaaS Şablonları & AI Otomasyonu" />
-  <meta name="twitter:description" content="Tek sahibe özel SaaS web şablonları, özel yazılım geliştirme ve AI otomasyon sistemleri. Markanıza özel yüksek performanslı dijital çözümler için ErpolArt." />
-  <meta name="twitter:image" content="https://erpolart.com/og-image.webp" />
+  <meta name="twitter:title" content="ErpolArt | Etkileşimli Web Siteleri, Rezervasyon Sistemleri ve Yapay Zekâ" />
+  <meta name="twitter:description" content="Etkileşimli web siteleri, rezervasyon yönetim sistemleri ve kiralama portalları kuran yazılım stüdyosu. Yapay zekâ entegrasyonu, AI reklam filmleri ve baştan belli fiyatlar." />
+  <meta name="twitter:image" content="https://erpolart.com/og-image.jpg" />
 
-  <!-- PayTR iFrame Resizer -->
-  <script src="https://www.paytr.com/js/iframeResizer.min.js"></script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap"
-    rel="stylesheet">
 </head>
 
 <body>
@@ -51,6 +43,16 @@
   <!-- End Google Tag Manager (noscript) -->
 
   <div id="root"></div>
+  <!-- Hazır HTML (prerender) başka bir adres için üretildiyse içeriği temizle: bilinmeyen adresler
+       index.html'e düşer ve uygulama yüklenene kadar yanlış sayfa (anasayfa) görünmesin. -->
+  <script>
+    (function () {
+      var root = document.getElementById('root');
+      var made = root && root.getAttribute('data-prerendered');
+      var here = location.pathname.replace(/\/+$/, '') || '/';
+      if (made && made !== here) root.innerHTML = '';
+    })();
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

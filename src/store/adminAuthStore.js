@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { supabaseAdmin } from '../lib/supabaseAdmin';
+import { closeSample, sampleOn } from '../lib/sample';
 
 // İki aşamalı doğrulama (TOTP) durumu:
 //   'ok'        → oturum aal2 (veya henüz faktör yok ve kurulum atlandı)
@@ -49,11 +50,13 @@ const useAdminAuthStore = create((set) => ({
     return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
   },
   logout: async () => {
+    if (import.meta.env.DEV && sampleOn()) return closeSample();
     await supabaseAdmin.auth.signOut();
     set({ adminUser: null, isAdminInitialized: true, mfaPending: false });
     window.location.href = '/admin/login';
   },
-  setAdmin: (user) => set({ adminUser: user, isAdminInitialized: true })
+  // Örnek kipte (yalnızca geliştirme, lib/sample.js) oturum açılmadan panele girilir
+  setAdmin: (user) => set({ adminUser: user || (import.meta.env.DEV && sampleOn() ? { email: 'hello@erpolart.com' } : null), isAdminInitialized: true })
 }));
 
 export default useAdminAuthStore;

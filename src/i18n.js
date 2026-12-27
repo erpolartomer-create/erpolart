@@ -1,6 +1,13 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { legalTranslations } from './locales/legal';
+import siteLocales from './locales/site';
+import homeLocales from './locales/home';
+import tplCardLocales from './locales/tplCard';
+import tplRequestLocales from './locales/tplRequest';
+import projectsLocales from './locales/projects';
+import aiAdsLocales from './locales/aiAds';
+import { getLocale } from './lib/locale';
 
 const resources = {
   en: {
@@ -8,57 +15,57 @@ const resources = {
       legal: legalTranslations.en,
       checkoutAgreements: legalTranslations.en.agreements,
       orderSuccess: {
-        celebration: "ORDER CONFIRMED",
+        celebration: "Order confirmed",
         failedDesc: "Your payment could not be completed. Please contact us to retry or place a new order.",
-        contactCta: "Contact Support",
-        steps: { paid: "Paid", development: "Building", active: "Live" },
-        title: "Protocol",
-        titleAccent: "Initiated.",
+        contactCta: "Write to us",
+        steps: { paid: "Paid", development: "In progress", active: "Live" },
+        title: "We have",
+        titleAccent: "your order.",
         revision: "REVISION #",
         editDesc: "You can modify your previous inputs to better fit your needs. Changes will be processed within the next update cycle.",
-        subtitle: "Define the brand assets and details required for your digital architecture.",
+        subtitle: "Send us your brand name, logo and colours here; we prepare your order with them.",
         form: {
-          brandName: "BRAND / PROJECT NAME",
+          brandName: "Brand or project name",
           brandNamePlaceholder: "E.g., ErpolArt Studio",
           editLimit: "1 REVISION ALLOWED",
-          manualReview: "MANUAL REVIEW",
-          setupTitle: "Brand Setup",
-          primaryColor: "Primary Color",
-          secondaryColor: "Secondary Color",
-          revisionsWord: "REVISIONS",
-          editLimitReached: "LIMIT REACHED",
-          uploadLogo: "UPLOAD LOGO",
-          nullEntity: "SELECT IMAGE",
-          colors: "BRAND COLORS",
-          notes: "ARCHITECTURAL NOTES (OPTIONAL)",
+          manualReview: "We read every request ourselves",
+          setupTitle: "Your brand details",
+          primaryColor: "Main colour",
+          secondaryColor: "Second colour",
+          revisionsWord: "change requests left",
+          editLimitReached: "No change requests left",
+          uploadLogo: "Logo",
+          nullEntity: "Choose a logo file",
+          colors: "Brand colours",
+          notes: "Optional",
           notesPlaceholder: "Any additional details regarding the project...",
-          uploadHint: "Drag and drop or click to upload. Only PNG/SVG with transparent backgrounds are accepted.",
-          alertLogo: "Please upload only PNG or SVG files with transparent backgrounds.",
-          submit: "AUTHORIZE PERSONALIZATION",
-          submitting: "Processing Protocol...",
+          uploadHint: "PNG with a transparent background, up to 5 MB",
+          alertLogo: "Please upload a PNG with a transparent background.",
+          submit: "Send the details",
+          submitting: "Sending…",
           saveChanges: "Save Changes",
-          saveSuccess: "Logic updated successfully. Initializing redirect...",
+          saveSuccess: "Your details are saved.",
           errorTitle: "PROTOCOL ERROR",
           submitError: "Deployment initialization failed. Please verify your connection and try again.",
-          saveError: "Synchronization Failed",
+          saveError: "Could not save",
           fetchError: "Data Fetching Error",
-          loadError: "Failed to load architectural data. Refreshing protocol...",
+          loadError: "The order could not be loaded.",
           trackStatus: "Track Order Status",
-          fileLimitError: "Architectural Touch: Please upload your logo in a size smaller than 5MB. This helps us maintain your system's performance.",
-          revisionTitle: "REVISION REQUESTS",
-          revisionPlaceholder: "Describe the changes you'd like: text edits, color adjustments, image replacements, section rearrangements, new sections, etc. Be as specific as possible.",
-          addonsTitle: "ADD-ONS & REQUIREMENTS",
-          aiContextLabel: "AI CHATBOT CONTEXT / PROMPT",
-          aiContextPlaceholder: "E.g., Our assistant must maintain a highly polite and professional tone. Its goal is to collect visitor contact details and route pricing inquiries to the booking form...",
-          targetLanguagesLabel: "TARGET LANGUAGES (E.G. ENGLISH, TURKISH, GERMAN)",
-          targetLanguagesPlaceholder: "English, Turkish, German, etc."
+          fileLimitError: "The logo can be up to 5 MB.",
+          revisionTitle: "Your requests and changes",
+          revisionPlaceholder: "For example: change the homepage heading to this, add two photos to the gallery.",
+          addonsTitle: "Your extras",
+          aiContextLabel: "What should the chat assistant know?",
+          aiContextPlaceholder: "For example: send people who ask about prices to the booking form, keep a polite tone.",
+          targetLanguagesLabel: "Languages of the site",
+          targetLanguagesPlaceholder: "English, German, Turkish"
         },
         deliveryInfo: {
-          title: "WHAT HAPPENS NEXT",
-          codeDelivery: "Full Code Delivery",
-          codeDeliveryDesc: "Once your site is completed, we hand over everything: domain access, hosting credentials, GitHub repository, and CMS login. You own 100% of your project.",
-          subscription: "Monthly Maintenance Plan",
-          subscriptionDesc: "Keep your site updated, secure, and performing with our optional monthly plan — content updates, bug fixes, and priority support included."
+          title: "What happens next",
+          codeDelivery: "Send us your details",
+          codeDeliveryDesc: "Send your logo, colours and requests with the form above.",
+          subscription: "We prepare it and show you",
+          subscriptionDesc: "With your approval we publish it and hand over the source code and all access."
         }
       },
       orderCancel: {
@@ -66,7 +73,7 @@ const resources = {
         titleAccent: "Interrupted.",
         subtitle: "The payment process could not be completed. Don't worry, no charges were made to your account. You can try again or contact our engineering support.",
         retry: "Try Payment Again",
-        retryDesc: "Return to the templates gallery and attempt the transaction again.",
+        retryDesc: "Return to the projects page and attempt the transaction again.",
         backToHome: "Return to Atelier",
         support: "Contact Support",
         supportDesc: "Need help? Our engineering support is standing by to assist with your acquisition.",
@@ -77,26 +84,27 @@ const resources = {
         }
       },
       globalSignal: {
-        title: "Payment Verified",
-        message: "Signal received and node connection established. You are being redirected to the Protocol Form to personalize your architecture.",
-        connecting: "Establishing Connection..."
+        title: "Payment received",
+        message: "Taking you to the page where you send us your brand details.",
+        connecting: "Opening the page…"
       },
       common: {
         pages: "Pages",
         items: "Items",
-        loading: "Initializing...",
+        loading: "Loading…",
         edit: "Edit Setup Details",
-        architectureNotFound: "Architecture not found.",
+        architectureNotFound: "Order not found.",
+        remove: "Remove",
         proceedToWorkspace: "Ready for Deployment"
       },
       purchases: {
         subtitle: "Manage your digital assets and finalize deployment details.",
         totalAssets: "Total Assets",
         emptyTitle: "No Digital Assets Yet",
-        emptyDesc: "You have no templates yet. Ready to explore ErpolArt's premium world?",
-        browseCTA: "Explore Templates"
+        emptyDesc: "You have no purchases yet. Ready to start your first project?",
+        browseCTA: "Start a Project"
       },
-      nav: { home: "Home", projects: "Projects", templates: "Templates", saas: "SaaS", automations: "AI Automations", about: "About", contact: "Contact", myPurchases: "My Purchases", accountSettings: "Account Settings", logout: "Sign Out", signIn: "Sign In", register: "Register" },
+      nav: { home: "Home", projects: "Projects", templates: "Templates", saas: "SaaS", automations: "AI Automations", about: "About", contact: "Contact", myPurchases: "My orders", accountSettings: "Account settings", logout: "Sign out", signIn: "Sign In", register: "Register" },
       status: {
         acquired: "ACQUIRED",
         offMarket: "OFF THE MARKET"
@@ -260,17 +268,17 @@ const resources = {
       },
       aboutPage: {
         seo: {
-          title: "About Us — ErpolArt | Modern Software Agency",
-          description: "Meet the ErpolArt team. We build modern, fast software solutions — bespoke web apps, SaaS platforms, and AI-powered automations delivered at speed."
+          title: "About ErpolArt | Web Design Studio in Antalya, Türkiye",
+          description: "ErpolArt is a web design and software studio in Antalya, Türkiye, founded by Ömer Erpolat. It builds websites, booking systems and AI ad films."
         },
         hero: {
           titlePart1: "Digital Atelier,",
           titlePart2: "Crafting Absolute Uniqueness.",
-          subtitle: "We don't just build websites. We architect bespoke digital ecosystems and exclusive templates that elevate visionary brands."
+          subtitle: "We build custom software: interactive websites, booking management systems and rental portals, with AI integrated into them."
         },
         whoWeAre: {
           title: "Who We Are",
-          p1: "ErpolArt was founded on a simple premise: the traditional web design agency model is broken. It's too slow, too expensive, and often relies on outdated templates that businesses outgrow in months.",
+          p1: "ErpolArt was founded on a simple premise: the traditional web design agency model is broken. It's too slow, too expensive, and the price is often unclear until the project is well under way.",
           p2: "We are a collective of designers, developers, and AI specialists. By integrating advanced Large Language Models into our workflow, we dramatically reduce the time it takes to write boilerplate code and complex logic.",
           p3: "This efficiency allows us to focus entirely on what truly matters: bespoke, premium aesthetics and flawless user experience.",
           stat1: "Faster Delivery",
@@ -282,7 +290,7 @@ const resources = {
           items: {
             ai: { title: "AI-First Development", desc: "We utilize state-of-the-art AI code generation to formulate complex logic rapidly. The result is robust, performant code written in a fraction of the time." },
             design: { title: "Design That Converts", desc: "Aesthetics matter. We craft visually stunning interfaces utilizing 3D motion, smooth transitions, and premium typography that commands attention." },
-            exclusive: { title: "Exclusive Delivery", desc: "Whether a custom build or a ready-made template, exclusivity is guaranteed. We never re-sell a template once acquired by your business." }
+            exclusive: { title: "Your Source Code", desc: "Interactive website, booking system or rental portal: the source code belongs to you. We hand it over at delivery, with no lock-in." }
           }
         },
         team: {
@@ -299,7 +307,7 @@ const resources = {
         },
         values: {
           velocity: { name: "Velocity", desc: "Accelerated turnarounds without compromising structural integrity." },
-          exclusivity: { name: "Exclusivity", desc: "Your digital footprint will be inherently yours. No duplicates." },
+          exclusivity: { name: "Ownership", desc: "The project is yours, source code included. No dependency on us." },
           transparency: { name: "Transparency", desc: "Clear communication, upfront pricing, no hidden clauses." },
           quality: { name: "Quality", desc: "Obsessive attention to the micro-interactions that elevate a site." }
         },
@@ -310,7 +318,7 @@ const resources = {
         }
       },
       footer: {
-        desc: "Websites Built with Intelligence. Delivered with Precision. Elevating brands bridging cutting-edge AI and premium aesthetics.",
+        desc: "We build websites and booking systems for businesses and produce ad films with AI.",
         nav: "Navigation",
         contact: "Contact",
         companyName: "FİDAN ÜNAL ERPOLAT - ERPOLART ARCHITECTURE",
@@ -505,8 +513,8 @@ const resources = {
             tierName: "Corporate",
             tagline: "One-page, powerful impact.",
             features: [
-              "Custom one-page design",
-              "Mobile-first responsive",
+              "Custom design",
+              "Easy to use on phones",
               "Basic SEO setup",
               "Contact form integration",
               "2–3 business day delivery",
@@ -519,7 +527,6 @@ const resources = {
             features: [
               "3–8 custom pages",
               "Premium animated UI",
-              "CMS / content management",
               "2 design revision rounds",
               "Advanced SEO optimisation",
               "3–7 business day delivery",
@@ -533,7 +540,7 @@ const resources = {
               "9–14 custom pages",
               "Custom design system",
               "3 design revision rounds",
-              "Full-stack integrations",
+              "Connections to other systems",
               "Advanced analytics setup",
               "7–14 business day delivery",
               "6 months post-launch support"
@@ -545,33 +552,32 @@ const resources = {
             features: [
               "15–20 custom pages",
               "Fully bespoke design system",
-              "Dedicated project manager",
               "Unlimited revision rounds",
-              "Multi-platform integrations",
+              "Connections to several systems",
               "14–29 business day delivery",
               "12 months post-launch support"
             ]
           },
           extras: {
-            ecommerce:   "E-commerce / Online Store",
-            blog:        "Blog / CMS System",
-            multilang:   "Multi-language Support",
-            admin:       "Custom Admin Panel",
-            reservation: "Reservation & Booking Module",
-            reviews:     "Customer Reviews Module",
-            livechat:    "Live Chat Integration",
-            seo:         "SEO Package",
-            branding:    "Logo & Brand Identity"
+            ecommerce:   "E-commerce",
+            blog:        "Blog",
+            multilang:   "Multi-language support",
+            admin:       "Admin panel",
+            reservation: "Booking system",
+            reviews:     "Reviews section",
+            livechat:    "Live chat",
+            seo:         "SEO package",
+            branding:    "Brand identity"
           },
           extrasDesc: {
             ecommerce:   "Full online store with product catalogue, cart, payment gateway, and order management.",
-            blog:        "Content management system — write, schedule, and publish articles with SEO-friendly URLs.",
+            blog:        "Write, schedule and publish articles yourself. Each one gets its own search-friendly address.",
             multilang:   "Full site translation infrastructure with language switcher. Price is per extra language.",
             admin:       "Secure admin panel to manage your site content, contacts, and data without any coding.",
-            reservation: "Online appointment booking system with calendar, availability management, and email notifications.",
-            reviews:     "Customer review section with star ratings and moderation panel to build social proof.",
-            livechat:    "Real-time visitor chat widget connected to your preferred platform (Tawk.to, Crisp, etc.).",
-            seo:         "Technical SEO audit, meta optimisation, sitemap, schema markup, and Core Web Vitals tuning.",
+            reservation: "Online booking and appointment system with calendar, availability management and email notifications.",
+            reviews:     "Customer review section with star ratings and a panel where you moderate reviews.",
+            livechat:    "A chat window for talking to visitors in real time, connected to the chat service you choose (such as Tawk.to or Crisp).",
+            seo:         "Technical SEO audit, page titles and descriptions, sitemap, structured data and tuning for Google’s speed measures (Core Web Vitals).",
             branding:    "Custom logo design, colour palette, typography system, and brand guidelines document."
           }
         },
@@ -596,12 +602,12 @@ const resources = {
           title: "Common",
           titleAccent: "Questions.",
           items: [
-            { q: "How long does a custom web project take?", a: "Most projects are delivered in 5–14 business days. One-page corporate sites take 2–3 days, multi-page Pro builds 5–7 days, and complex Premium/Platinum architectures 10–29 days. We agree on a precise timeline in writing before we start." },
+            { q: "How long does a custom web project take?", a: "Most projects are delivered in 5–14 business days. 1–2 pages take 2–3 business days, 3–8 pages 3–7, 9–14 pages 7–14 and 15–20 pages 14–29. We agree on a precise timeline in writing before we start." },
             { q: "Do we own the source code after delivery?", a: "100% yes. We hand over the full source code, all assets, and deployment credentials. There is no lock-in, no licensing fee, and no dependency on us to run the site." },
             { q: "How does pricing work — is it really fixed?", a: "Yes. Once we agree on a scope, you receive a fixed-price proposal. No surprise invoices mid-project. The price you approve is the price you pay, regardless of how long the build takes on our end." },
-            { q: "How many revision rounds are included?", a: "It depends on your tier: Corporate includes 1 round, Pro includes 2, Premium includes 3, and Platinum includes unlimited revisions. We define 'revision' as adjustments to the approved design — not a scope change." },
-            { q: "How will I be involved in the design process?", a: "After the discovery call, we present a visual direction within 48 hours. You give feedback, we refine. You're involved at every key checkpoint without needing to manage daily details." },
-            { q: "Is post-launch support included?", a: "Yes. Every tier includes a post-launch support window (1–12 months depending on tier). For ongoing hosting, maintenance, and monthly updates, we offer a fixed-rate Monthly Care Plan you can add at any time." }
+            { q: "How many revision rounds are included?", a: "It depends on your package: Pro (3–8 pages) includes 2 design revision rounds, Premium (9–14 pages) includes 3, and Platinum (15–20 pages) includes unlimited revision rounds. We define 'revision' as adjustments to the approved design — not a scope change." },
+            { q: "How will I be involved in the design process?", a: "After you tell us about your business, you see your homepage design within 48 hours. You send your comments and we revise. You are involved at every key step without having to manage the daily details." },
+            { q: "Is post-launch support included?", a: "Yes. Every package includes a post-launch support period (1–12 months depending on the package). For hosting, technical support and one revision per month, we offer an optional monthly care plan at a fixed rate." }
           ]
         }
       },
@@ -647,43 +653,43 @@ const resources = {
       dashboard: {
         welcome: "Welcome",
         memberSince: "Member since",
-        browseTemplates: "Browse Templates",
+        browseTemplates: "Start a Project",
         purchases: "Purchases",
         activeSites: "Active Sites",
         accountStatus: "Account Status",
         active: "Active",
         quickActions: "Quick Actions",
-        exploreTemplates: "Explore Templates",
-        exploreDesc: "Browse our premium template collection",
+        exploreTemplates: "Start a Project",
+        exploreDesc: "See your project's price with our calculator",
         myPurchases: "My Purchases",
-        purchasesDesc: "View and download purchased templates",
+        purchasesDesc: "View your purchases and project details",
         accountSettings: "Account Settings",
         settingsDesc: "Update your profile and preferences",
         go: "Go",
-        recommended: "Recommended Templates",
+        recommended: "What We Build",
         viewAll: "View All"
       },
       account: {
-        title: "Account Settings",
+        title: "Account settings",
         subtitle: "Manage your profile and security settings.",
-        updateSuccess: "Profile updated successfully!",
+        updateSuccess: "Your profile has been updated.",
         profile: "Profile",
-        personalInfo: "Personal Information",
-        fullName: "Full Name",
-        saving: "Saving...",
-        saveChanges: "Save Changes",
+        personalInfo: "Personal information",
+        fullName: "Full name",
+        saving: "Saving…",
+        saveChanges: "Save changes",
         security: "Security",
-        changePassword: "Change Password",
-        currentPassword: "Current Password",
-        newPassword: "New Password",
-        updatePassword: "Update Password",
-        email: "Email Address",
+        changePassword: "Change password",
+        currentPassword: "Current password",
+        newPassword: "New password",
+        updatePassword: "Update password",
+        email: "Email address",
         emailLockHint: "Your email address cannot be changed.",
         googleAuthHint: "You signed in with Google, so there is no password to change.",
-        updating: "Updating...",
+        updating: "Updating…",
         updateError: "Could not update profile. Please try again.",
         passwordMinLength: "Password must be at least 6 characters.",
-        passwordUpdateSuccess: "Password updated successfully!",
+        passwordUpdateSuccess: "Your password has been updated.",
         passwordUpdateError: "Could not update password. Please try again."
       },
       saasPage: {
@@ -1052,21 +1058,22 @@ const resources = {
         }
       },
       checkout: {
-        titlePre: "Secure", titleAccent: "Payment.",
+        extras: "Extras",
+        titlePre: "Secure", titleAccent: "payment.",
         subtitle: "Enter your details and complete the payment in one step.",
-        tier: "Tier", total: "Total", basePrice: "Base price", maintenanceFirst: "Maintenance (1st month)",
-        trustCodes: "All source code delivered", trustEmail: "Payment info within 24 hours", trustLaunch: "Launch support included",
-        billingTitle: "Billing Details", name: "Full Name", email: "Email", phone: "Phone", company: "Company (optional)",
-        notes: "Project Notes", notesPlaceholder: "Optional note...",
-        cardTitle: "Card Details", cardNumber: "Card Number", cardOwner: "Name on Card", expiry: "Expiry",
-        installmentLabel: "Installment Option", single: "Single Payment", installmentWord: "Installments",
+        tier: "Tier", total: "Total", basePrice: "Website", maintenanceFirst: "Maintenance (1st month)",
+        trustCodes: "All source code delivered", trustEmail: "Payment confirmation by email", trustLaunch: "Launch support included",
+        billingTitle: "Billing details", name: "Full name", email: "Email", phone: "Phone", company: "Company (optional)",
+        notes: "Project notes", notesPlaceholder: "Optional note…",
+        cardTitle: "Card details", cardNumber: "Card number", cardOwner: "Name on card", expiry: "Expiry",
+        installmentLabel: "Installment option", single: "Single payment", installmentWord: "installments",
         perMonth: "/mo", withInterest: "(incl. interest)",
         installmentNoCard: "Installments not available for this card", foreignCard: "Foreign/unknown card · single payment only",
-        secSsl: "Protected with 256-bit SSL encryption", secNoStore: "Your card data never reaches our servers", sec3d: "Secure 3D Secure payment via PayTR",
-        preparing: "Preparing Payment...", payCta: "Secure Pay",
+        secSsl: "Protected with 256-bit SSL encryption", secNoStore: "Your card data never reaches our servers", sec3d: "3D Secure payment via PayTR",
+        preparing: "Preparing payment…", payCta: "Pay securely",
         legal1: "By paying you accept the", privacy: "Privacy Policy", and: "and", distance: "Distance Sales Agreement", legal2: ".",
         vName: "Full name is required.", vEmail: "Enter a valid email address.", vPhone: "Phone is required.",
-        vCardOwner: "Cardholder name is required.", vCardNumber: "Card number must be 16 digits.",
+        vCardOwner: "Cardholder name is required.", vCardNumber: "Card number must be 15 or 16 digits.", chargedInTry: "Your card is charged in Turkish lira at today’s rate. Your bank converts it into your own currency.",
         vExpiry: "Enter expiry as MM / YY.", vCvv: "CVV must be 3-4 digits.",
         errGeneric: "Could not start payment. Please try again.",
       },
@@ -1107,6 +1114,8 @@ const resources = {
         ctaNote: "Secure checkout · 24h response guarantee"
       },
       contact: {
+        seoTitle: "Contact: Free Homepage Design in 48 Hours | ErpolArt",
+        seoDesc: "Tell us about your business and see your homepage design free within 48 hours. Phone, email and form; we work in English, Turkish and German.",
         title: "Let's Architect Your Vision",
         titlePart1: "Share Your",
         titleAccent: "Vision.",
@@ -1162,26 +1171,26 @@ const resources = {
           shortcuts: "SYSTEM SHORTCUTS"
         },
         status: {
-          active: "ACTIVE SYSTEM",
-          paid: "PAID",
-          revision: "AWAITING REVISION",
-          development: "IN DEVELOPMENT",
-          processing: "PROCESSING",
-          pending: "WAITING FOR PAYMENT",
-          failed: "PAYMENT FAILED"
+          active: "Live",
+          paid: "Paid",
+          revision: "Awaiting changes",
+          development: "In progress",
+          processing: "Processing",
+          pending: "Awaiting payment",
+          failed: "Payment failed"
         },
         empty: {
           desc: "No assets acquired yet. Are you ready to initialize your first project?",
-          cta: "EXPLORE ARCHITECTURE"
+          cta: "START A PROJECT"
         },
         noAssets: "No assets acquired yet.",
-        exploreArchitecture: "EXPLORE ARCHITECTURE",
+        exploreArchitecture: "START A PROJECT",
         investmentValue: "Investment Value",
         paid: "PAID",
         nodeIdentityActive: "NODE IDENTITY: ACTIVE",
         premiumDigitalAsset: "Premium Digital Asset",
         actions: {
-          explore: { title: "Explore Architecture", desc: "Browse our premium template collection" },
+          explore: { title: "Start a Project", desc: "See your project's price with our calculator" },
           identity: { title: "Identity Settings", desc: "Update your profile and preferences" },
           support: { title: "Technical Support", desc: "Connect with our architectural team" }
         }
@@ -1193,8 +1202,8 @@ const resources = {
         heroTitlePart3: "ARCHITECTURE",
         heroSubtitle: "Login to the ErpolArt ecosystem and manage your systems.",
         features: {
-          favorites: "Favorites",
-          templates: "Premium Templates",
+          favorites: "Interactive Websites",
+          templates: "Booking Management Systems",
           checkout: "Secure Protocol",
           experience: "Flawless Experience"
         },
@@ -1233,19 +1242,19 @@ const resources = {
       },
 
       proposalPage: {
-        loading: "Decrypting Protocol...",
+        loading: "Opening your proposal…",
         notFound: "Proposal not found or may have expired.",
         returnHome: "Return to Home",
-        badge: "CUSTOM PROJECT PROPOSAL",
-        clientLabel: "CLIENT",
-        verified: "Verified B2B Protocol",
+        badge: "Your proposal",
+        clientLabel: "Client",
+        verified: "The price is fixed",
         issued: "Issued",
-        tierPremium: "PREMIUM PROFESSIONAL",
-        tierPlatinum: "PLATINUM ELITE",
-        saasTitle: "Custom SaaS Architecture",
-        saasTitleAccent: "Proposal",
-        autoTitle: "AI Automation System",
-        autoTitleAccent: "Proposal",
+        tierPremium: "Premium",
+        tierPlatinum: "Platinum",
+        saasTitle: "Your custom software",
+        saasTitleAccent: "proposal",
+        autoTitle: "Your automation system",
+        autoTitleAccent: "proposal",
         techStack: "Technology Stack",
         modules: "Core Modules",
         notes: "Project Notes",
@@ -1265,13 +1274,13 @@ const resources = {
           { num: "03", title: "Development", desc: "Project is built using the agreed technology stack." },
           { num: "04", title: "Delivery", desc: "Tested and documented project is handed over." }
         ],
-        investment: "Investment Summary",
-        fixedFee: "Fixed Implementation Fee",
+        investment: "Total",
+        fixedFee: "Fixed, one-time",
         timelineLabel: "Delivery Timeline",
         revisionsLabel: "Revision Rights",
-        cta: "APPROVE & PROCEED TO PAYMENT",
-        secure: "SECURE PAYMENT PROTOCOL",
-        encryption: "End-to-End Encryption",
+        cta: "Approve and pay",
+        secure: "Secure payment with PayTR",
+        encryption: "Protected with 256-bit SSL",
         questionLabel: "Have questions?",
         questionLink: "Contact us",
         revisionTitle: "Request a Change or Addition",
@@ -1294,57 +1303,57 @@ const resources = {
       legal: legalTranslations.tr,
       checkoutAgreements: legalTranslations.tr.agreements,
       orderSuccess: {
-        celebration: "SİPARİŞ ONAYLANDI",
-        failedDesc: "Ödemen tamamlanamadı. Tekrar denemek için bizimle iletişime geçebilir veya yeniden sipariş oluşturabilirsin.",
-        contactCta: "İletişime Geç",
-        steps: { paid: "Ödendi", development: "Geliştirme", active: "Yayında" },
-        title: "Protokol",
-        titleAccent: "Başlatıldı.",
-        subtitle: "Dijital mimariniz için gerekli marka varlıklarını ve detayları tanımlayın.",
+        celebration: "Sipariş onaylandı",
+        failedDesc: "Ödemeniz tamamlanamadı. Yeniden denemek için bize yazabilir ya da yeni bir sipariş oluşturabilirsiniz.",
+        contactCta: "Bize yazın",
+        steps: { paid: "Ödendi", development: "Hazırlanıyor", active: "Yayında" },
+        title: "Siparişiniz",
+        titleAccent: "bizde.",
+        subtitle: "Marka adınızı, logonuzu ve renklerinizi buradan iletin; siparişinizi bunlarla hazırlarız.",
         revision: "REVİZYON #",
         editDesc: "Girişlerinizi ihtiyaçlarınıza daha iyi uyacak şekilde değiştirebilirsiniz. Değişiklikler bir sonraki güncelleme döngüsünde işlenecektir.",
         form: {
-          brandName: "MARKA / PROJE ADI",
+          brandName: "Marka ya da proje adı",
           brandNamePlaceholder: "Örn: ErpolArt Studio",
           editLimit: "1 REVİZYON HAKKI",
-          manualReview: "MANUEL KONTROL",
-          setupTitle: "Marka Kurulumu",
-          primaryColor: "Ana Renk",
-          secondaryColor: "İkincil Renk",
-          revisionsWord: "REVİZYON",
-          editLimitReached: "LİMİT DOLDU",
-          uploadLogo: "LOGO YÜKLE",
-          nullEntity: "GÖRSEL SEÇ",
-          colors: "MARKA RENKLERİ",
-          notes: "MİMARİ NOTLAR (OPSİYONEL)",
+          manualReview: "Her isteği kendimiz okuruz",
+          setupTitle: "Marka bilgileriniz",
+          primaryColor: "Ana renk",
+          secondaryColor: "İkinci renk",
+          revisionsWord: "değişiklik hakkı kaldı",
+          editLimitReached: "Değişiklik hakkınız bitti",
+          uploadLogo: "Logo",
+          nullEntity: "Logo dosyası seçin",
+          colors: "Marka renkleri",
+          notes: "İsteğe bağlı",
           notesPlaceholder: "Projeye dair eklemek istediğiniz detaylar...",
-          uploadHint: "Sürükleyip bırakın veya yüklemek için tıklayın. Sadece şeffaf arka planlı PNG/SVG kabul edilir.",
-          alertLogo: "Lütfen sadece şeffaf arka planlı PNG veya SVG dosyaları yükleyin.",
-          submit: "Kişiselleştirmeyi Onayla",
-          submitting: "Protokol İşleniyor...",
+          uploadHint: "Şeffaf zeminli PNG, en fazla 5 MB",
+          alertLogo: "Lütfen şeffaf zeminli bir PNG yükleyin.",
+          submit: "Bilgileri gönder",
+          submitting: "Gönderiliyor…",
           saveChanges: "Değişiklikleri Kaydet",
-          saveSuccess: "Mantık başarıyla güncellendi. Yönlendirme başlatılıyor...",
+          saveSuccess: "Bilgileriniz kaydedildi.",
           errorTitle: "PROTOKOL HATASI",
           submitError: "Dağıtım başlatılamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
-          saveError: "Senkronizasyon Hatası",
+          saveError: "Kaydedilemedi",
           fetchError: "Veri Çekme Hatası",
-          loadError: "Mimari veriler yüklenemedi. Protokol yenileniyor...",
+          loadError: "Sipariş yüklenemedi.",
           trackStatus: "Sipariş Durumunu Takip Et",
-          fileLimitError: "Mimari bir dokunuş: Lütfen logonuzu 5MB'dan daha düşük bir boyutta yükleyin. Bu, sisteminizin performansını korumamıza yardımcı olur.",
-          revisionTitle: "REVİZYON TALEPLERİ",
-          revisionPlaceholder: "Yapmamızı istediğiniz değişiklikleri yazın: metin düzenlemeleri, renk ayarları, görsel değişimleri, bölüm sıralama, yeni bölüm ekleme vb. Ne kadar detaylı olursa o kadar iyi.",
-          addonsTitle: "EK GEREKSİNİMLER (ADD-ONS)",
-          aiContextLabel: "YAPAY ZEKA ASİSTAN BAĞLAMI / PROMPT",
-          aiContextPlaceholder: "Örn: Asistanımız son derece kibar ve profesyonel bir tonda konuşmalıdır. Amacı, ziyaretçilerin iletişim bilgilerini almak ve fiyat soranları doğrudan randevu formuna yönlendirmektir...",
-          targetLanguagesLabel: "HEDEF DİLLER (ÖRN. İNGİLİZCE, TÜRKÇE, ALMANCA)",
-          targetLanguagesPlaceholder: "Türkçe, İngilizce, Almanca vb."
+          fileLimitError: "Logo en fazla 5 MB olabilir.",
+          revisionTitle: "İstekleriniz ve değişiklikler",
+          revisionPlaceholder: "Örneğin: Ana sayfadaki başlık şöyle olsun, galeriye iki fotoğraf ekleyin.",
+          addonsTitle: "Ek hizmetleriniz",
+          aiContextLabel: "Sohbet asistanı neleri bilmeli?",
+          aiContextPlaceholder: "Örneğin: Fiyat soranları rezervasyon formuna yönlendirsin, kibar bir dille yazsın.",
+          targetLanguagesLabel: "Sitenin dilleri",
+          targetLanguagesPlaceholder: "Türkçe, İngilizce, Almanca"
         },
         deliveryInfo: {
-          title: "SIRADA NE VAR",
-          codeDelivery: "Tüm Kodlar Teslim Edilir",
-          codeDeliveryDesc: "Siteniz tamamlandığında domain erişimi, hosting bilgileri, GitHub reposu ve CMS girişi dahil her şey size teslim edilir. Projenin %100 sahibi sizsiniz.",
-          subscription: "Aylık Bakım Paketi",
-          subscriptionDesc: "Sitenizi güncel, güvenli ve yüksek performanslı tutmak için aylık bakım paketimize dahil olabilirsiniz — içerik güncellemeleri, hata düzeltmeleri ve öncelikli destek dahildir."
+          title: "Sırada ne var?",
+          codeDelivery: "Bilgilerinizi gönderin",
+          codeDeliveryDesc: "Logonuzu, renklerinizi ve isteklerinizi yukarıdaki formdan iletin.",
+          subscription: "Hazırlayıp size gösteririz",
+          subscriptionDesc: "Onayınızla yayına alır, kaynak kodu ve bütün erişimleri size teslim ederiz."
         }
       },
       orderCancel: {
@@ -1352,7 +1361,7 @@ const resources = {
         titleAccent: "Başarısız.",
         subtitle: "Ödeme süreci tamamlanamadı. Endişelenmeyin, hesabınızdan herhangi bir tahsilat yapılmadı. Tekrar deneyebilir veya teknik destek ekibimizle iletişime geçebilirsiniz.",
         retry: "Ödemeyi Tekrar Dene",
-        retryDesc: "Şablon galerisine dönün ve işlemi tekrar deneyin.",
+        retryDesc: "Proje sayfasına dönün ve işlemi tekrar deneyin.",
         backToHome: "Atölyeye Dön",
         support: "Destek Al",
         supportDesc: "Yardıma mı ihtiyacınız var? Mühendislik desteğimiz satın alımınızda yardımcı olmak için hazır.",
@@ -1363,26 +1372,27 @@ const resources = {
         }
       },
       globalSignal: {
-        title: "Ödeme Doğrulandı",
-        message: "Sinyal alındı ve node bağlantısı sağlandı. Mimariyi kişiselleştirmek için Protokol Formuna yönlendiriliyorsunuz.",
-        connecting: "Bağlantı Kuruluyor..."
+        title: "Ödemeniz alındı",
+        message: "Şimdi marka bilgilerinizi ileteceğiniz sayfaya geçiyoruz.",
+        connecting: "Sayfa açılıyor…"
       },
       common: {
         pages: "Sayfa",
         items: "Öğe",
         loading: "Yükleniyor...",
         edit: "Kurulum Bilgilerini Düzenle",
-        architectureNotFound: "Mimari bulunamadı.",
+        architectureNotFound: "Sipariş bulunamadı.",
+        remove: "Kaldır",
         proceedToWorkspace: "Dağıtıma Hazır"
       },
       purchases: {
         subtitle: "Dijital varlıklarınızı yönetin ve kurulum detaylarını tamamlayın.",
         totalAssets: "Toplam Varlık",
         emptyTitle: "Henüz Dijital Varlığınız Yok",
-        emptyDesc: "Henüz bir şablonunuz bulunmuyor. ErpolArt'ın premium dünyasını keşfetmeye ne dersiniz?",
-        browseCTA: "Şablonları Keşfet"
+        emptyDesc: "Henüz bir siparişiniz bulunmuyor. İlk projenizi başlatmaya ne dersiniz?",
+        browseCTA: "Proje Başlat"
       },
-      nav: { home: "Ana Sayfa", projects: "Projeler", templates: "Şablonlar", saas: "SaaS", automations: "AI Otomasyonlar", about: "Hakkımızda", contact: "İletişim", myPurchases: "Siparişlerim", accountSettings: "Hesap Ayarları", logout: "Çıkış Yap", signIn: "Giriş Yap", register: "Kayıt Ol" },
+      nav: { home: "Ana Sayfa", projects: "Projeler", templates: "Şablonlar", saas: "SaaS", automations: "AI Otomasyonlar", about: "Hakkımızda", contact: "İletişim", myPurchases: "Siparişlerim", accountSettings: "Hesap ayarları", logout: "Çıkış yap", signIn: "Giriş Yap", register: "Kayıt Ol" },
       status: {
         acquired: "EDİNİLDİ",
         offMarket: "SATIŞA KAPALI"
@@ -1546,17 +1556,17 @@ const resources = {
       },
       aboutPage: {
         seo: {
-          title: "Hakkımızda — ErpolArt | Modern Yazılım Ajansı",
-          description: "ErpolArt ekibiyle tanışın. Modern, hızlı yazılım çözümleri üretiyoruz — özel web uygulamaları, SaaS platformları ve AI destekli otomasyonlar."
+          title: "Hakkımızda | Antalya Web Tasarım Stüdyosu ErpolArt",
+          description: "ErpolArt, Ömer Erpolat’ın Antalya’da kurduğu web tasarım ve yazılım stüdyosudur. Web sitesi, rezervasyon sistemi ve AI reklam filmi üretir."
         },
         hero: {
           titlePart1: "Dijital Atölye,",
           titlePart2: "Mutlak Benzersizliği Tasarlıyoruz.",
-          subtitle: "Sadece web sitesi inşa etmiyoruz. Vizyoner markaları yükselten kişiye özel dijital ekosistemler ve özel şablonlar tasarlıyoruz."
+          subtitle: "Özel yazılım geliştiriyoruz: etkileşimli web siteleri, rezervasyon yönetim sistemleri ve kiralama portalları. İçlerine yapay zekâ entegre ediyoruz."
         },
         whoWeAre: {
           title: "Biz Kimiz",
-          p1: "ErpolArt basit bir temel üzerine kuruldu: Geleneksel web tasarım ajansı modeli çökmüş durumda. Çok yavaş, çok pahalı ve genellikle işletmelerin birkaç ay içinde sığamadığı modası geçmiş şablonlara dayanıyor.",
+          p1: "ErpolArt basit bir temel üzerine kuruldu: Geleneksel web tasarım ajansı modeli çökmüş durumda. Çok yavaş, çok pahalı ve fiyat çoğu zaman proje epey ilerleyene kadar belli olmuyor.",
           p2: "Biz tasarımcılar, yazılımcılar ve yapay zeka uzmanlarından oluşan bir topluluğuz. Gelişmiş Büyük Dil Modellerini (LLM) iş akışımıza entegre ederek, temel kod ve karmaşık mantık yazma süresini dramatik bir şekilde azaltıyoruz.",
           p3: "Bu verimlilik, tamamen asıl önemli olan noktaya odaklanmamızı sağlıyor: kişiye özel, premium estetik ve kusursuz kullanıcı deneyimi.",
           stat1: "Hızlı Teslimat",
@@ -1568,7 +1578,7 @@ const resources = {
           items: {
             ai: { title: "Yapay Zeka Öncelikli Geliştirme", desc: "Karmaşık mantıkları hızla formüle etmek için en son teknoloji yapay zeka kod üretimini kullanıyoruz. Sonuç, çok daha kısa sürede yazılmış sağlam ve yüksek performanslı kodlardır." },
             design: { title: "Dönüşüm Odaklı Tasarım", desc: "Estetik önemlidir. Dikkat çeken 3D hareketler, pürüzsüz geçişler ve premium tipografi kullanarak görsel olarak çarpıcı arayüzler tasarlıyoruz." },
-            exclusive: { title: "Özel Teslimat", desc: "İster özel bir yapı ister hazır bir şablon olsun, ayrıcalık garantisi. İşletmeniz tarafından satın alınan bir şablonu asla başkasına satmayız." }
+            exclusive: { title: "Kaynak Kodunuz", desc: "Etkileşimli web sitesi, rezervasyon sistemi ya da kiralama portalı; kaynak kod size aittir. Teslimde devrederiz, bize bağımlılık yoktur." }
           }
         },
         team: {
@@ -1585,7 +1595,7 @@ const resources = {
         },
         values: {
           velocity: { name: "Hız", desc: "Yapısal bütünlükten ödün vermeden hızlandırılmış teslimatlar." },
-          exclusivity: { name: "Ayrıcalık", desc: "Dijital ayak iziniz tamamen size ait olacak. Kopya yok." },
+          exclusivity: { name: "Sahiplik", desc: "Proje sizindir, kaynak kodu dahil. Bize bağımlı kalmazsınız." },
           transparency: { name: "Şeffaflık", desc: "Net iletişim, önceden belirlenmiş fiyatlandırma, gizli maddeler yok." },
           quality: { name: "Kalite", desc: "Bir siteyi yücelten mikro etkileşimlere duyulan saplantılı ilgi." }
         },
@@ -1596,7 +1606,7 @@ const resources = {
         }
       },
       footer: {
-        desc: "Zeka ile İnşa Edilen, Hassasiyetle Teslim Edilen Web Siteleri. En ileri yapay zeka ve premium estetiği köprüleyerek markaları yükseltiyoruz.",
+        desc: "İşletmeler için web sitesi ve rezervasyon sistemi kuruyor, yapay zekâyla reklam filmi üretiyoruz.",
         nav: "Navigasyon",
         contact: "İletişim",
         companyName: "FİDAN ÜNAL ERPOLAT - ERPOLART MİMARLIK",
@@ -1791,8 +1801,8 @@ const resources = {
             tierName: "Corporate",
             tagline: "Tek sayfa, güçlü etki.",
             features: [
-              "Özel one-page tasarım",
-              "Mobil öncelikli responsive",
+              "Size özel tasarım",
+              "Telefonda rahat kullanılır",
               "Temel SEO kurulumu",
               "İletişim formu entegrasyonu",
               "2–3 iş günü teslim",
@@ -1805,7 +1815,6 @@ const resources = {
             features: [
               "3–8 özel sayfa",
               "Premium animasyonlu arayüz",
-              "CMS / içerik yönetim sistemi",
               "2 tasarım revizyon turu",
               "Gelişmiş SEO optimizasyonu",
               "3–7 iş günü teslim",
@@ -1819,7 +1828,7 @@ const resources = {
               "9–14 özel sayfa",
               "Özel tasarım sistemi",
               "3 tasarım revizyon turu",
-              "Full-stack entegrasyonlar",
+              "Başka sistemlerle bağlantı",
               "Gelişmiş analitik kurulumu",
               "7–14 iş günü teslim",
               "6 ay yayın sonrası destek"
@@ -1831,33 +1840,32 @@ const resources = {
             features: [
               "15–20 özel sayfa",
               "Tam özel tasarım sistemi",
-              "Özel proje yöneticisi",
               "Sınırsız revizyon turu",
-              "Çok platformlu entegrasyonlar",
+              "Birden çok sistemle bağlantı",
               "14–29 iş günü teslim",
               "12 ay yayın sonrası destek"
             ]
           },
           extras: {
-            ecommerce:   "E-ticaret / Online Mağaza",
-            blog:        "Blog / CMS Sistemi",
-            multilang:   "Çoklu Dil Desteği",
-            admin:       "Özel Admin Paneli",
-            reservation: "Rezervasyon & Randevu Modülü",
-            reviews:     "Müşteri Yorumları Modülü",
-            livechat:    "Canlı Destek Entegrasyonu",
-            seo:         "SEO Paketi",
-            branding:    "Logo & Marka Kimliği"
+            ecommerce:   "E-ticaret",
+            blog:        "Blog",
+            multilang:   "Çoklu dil desteği",
+            admin:       "Yönetim paneli",
+            reservation: "Rezervasyon sistemi",
+            reviews:     "Yorumlar bölümü",
+            livechat:    "Canlı sohbet",
+            seo:         "SEO paketi",
+            branding:    "Marka kimliği"
           },
           extrasDesc: {
             ecommerce:   "Ürün kataloğu, sepet, ödeme altyapısı ve sipariş yönetimi olan tam bir online mağaza.",
-            blog:        "İçerik yönetim sistemi — SEO dostu URL'lerle makale yaz, zamanla ve yayınla.",
+            blog:        "Yazılarınızı kendiniz yazar, yayın tarihini belirler ve yayınlarsınız. Her yazının arama motorlarına uygun kendi adresi olur.",
             multilang:   "Dil değiştirici ve tam site çeviri altyapısı. Fiyat, her ek dil için geçerlidir.",
-            admin:       "Kodlama gerektirmeden site içeriğini, müşterileri ve verileri yönetebileceğiniz güvenli admin paneli.",
-            reservation: "Takvim, müsaitlik yönetimi ve e-posta bildirimleriyle online randevu alma sistemi.",
-            reviews:     "Yıldız puanlamalı müşteri yorum bölümü ve sosyal kanıt oluşturmak için moderasyon paneli.",
-            livechat:    "Tercih ettiğiniz platforma bağlı gerçek zamanlı ziyaretçi sohbet widget'ı (Tawk.to, Crisp vb.).",
-            seo:         "Teknik SEO denetimi, meta optimizasyonu, site haritası, şema işaretlemesi ve Core Web Vitals ayarı.",
+            admin:       "Site içeriğini, müşterileri ve verileri kod yazmadan yönettiğiniz güvenli yönetim paneli.",
+            reservation: "Takvim, müsaitlik yönetimi ve e-posta bildirimleriyle online rezervasyon ve randevu sistemi.",
+            reviews:     "Yıldızla puanlanan müşteri yorumları bölümü ve yorumları denetlediğiniz panel.",
+            livechat:    "Ziyaretçilerinizle anında yazışmanız için sohbet penceresi; seçtiğiniz sohbet hizmetine (Tawk.to, Crisp gibi) bağlanır.",
+            seo:         "Teknik SEO denetimi, sayfa başlıkları ve açıklamaları, site haritası, yapısal veri ve Google’ın hız ölçütlerine (Core Web Vitals) göre ayar.",
             branding:    "Özel logo tasarımı, renk paleti, tipografi sistemi ve marka rehberi belgesi."
           }
         },
@@ -1882,12 +1890,12 @@ const resources = {
           title: "Sıkça Sorulan",
           titleAccent: "Sorular.",
           items: [
-            { q: "Özel web projesi ne kadar sürede teslim edilir?", a: "Çoğu proje 5–14 iş günü içinde teslim edilir. Tek sayfalık kurumsal siteler 2–3 gün, çok sayfalı Pro yapılar 5–7 gün, Premium/Platinum mimariler ise 10–29 gün sürer. Başlamadan önce kesin teslimat tarihi yazılı olarak netleştirilir." },
+            { q: "Özel web projesi ne kadar sürede teslim edilir?", a: "Çoğu proje 5–14 iş günü içinde teslim edilir. 1–2 sayfa 2–3, 3–8 sayfa 3–7, 9–14 sayfa 7–14, 15–20 sayfa 14–29 iş günü sürer. Başlamadan önce kesin teslimat tarihi yazılı olarak netleştirilir." },
             { q: "Teslimden sonra kaynak kod bize mi ait olacak?", a: "Kesinlikle evet. Tüm kaynak kodları, görseller ve sunucu erişim bilgileri eksiksiz teslim edilir. Bağımlılık yok, lisans ücreti yok; siteyi bağımsız olarak çalıştırabilirsiniz." },
             { q: "Fiyatlandırma gerçekten sabit mi?", a: "Evet. Kapsam netleşince sabit fiyatlı bir teklif alırsınız. Proje ortasında sürpriz fatura gelmez; onayladığınız fiyat ödediğiniz fiyattır." },
-            { q: "Kaç revizyon hakkım var?", a: "Pakete göre değişir: Corporate 1, Pro 2, Premium 3, Platinum ise sınırsız revizyon içerir. Revizyon; onaylanan tasarımda yapılan ayarlamalar anlamına gelir, kapsam değişikliği değil." },
-            { q: "Tasarım sürecine nasıl dahil olacağım?", a: "Keşif görüşmesinin ardından 48 saat içinde görsel yönelim sunulur. Geri bildirim verirsiniz, biz rafine ederiz. Günlük detayları takip etmek zorunda kalmadan tüm kritik adımlarda sürece dahil olursunuz." },
-            { q: "Lansman sonrası destek sağlıyor musunuz?", a: "Evet. Her paket lansman sonrası destek süresi içerir (pakete göre 1–12 ay). Devam eden hosting, bakım ve aylık güncellemeler için isteğe bağlı aylık sabit ücretli Bakım Paketi sunuyoruz." }
+            { q: "Kaç revizyon hakkım var?", a: "Pakete göre değişir: Pro (3–8 sayfa) 2, Premium (9–14 sayfa) 3 tasarım revizyon turu, Platinum (15–20 sayfa) sınırsız revizyon turu içerir. Revizyon; onaylanan tasarımda yapılan ayarlamalar anlamına gelir, kapsam değişikliği değil." },
+            { q: "Tasarım sürecine nasıl dahil olacağım?", a: "İşletmenizi anlattıktan sonra 48 saat içinde ana sayfa tasarımınızı görürsünüz. Görüşlerinizi yazarsınız, düzeltiriz. Her önemli adımda sürece dahil olursunuz; günlük ayrıntılarla uğraşmanız gerekmez." },
+            { q: "Yayın sonrası destek veriyor musunuz?", a: "Evet. Her pakette yayın sonrası destek süresi vardır (pakete göre 1–12 ay). Hosting, teknik destek ve ayda bir revizyon için isteğe bağlı, aylık sabit ücretli bakım paketi sunuyoruz." }
           ]
         }
       },
@@ -1948,43 +1956,43 @@ const resources = {
       dashboard: {
         welcome: "Hoş Geldiniz",
         memberSince: "Üyelik tarihi",
-        browseTemplates: "Şablonlara Göz At",
+        browseTemplates: "Proje Başlat",
         purchases: "Satın Alımlar",
         activeSites: "Aktif Siteler",
         accountStatus: "Hesap Durumu",
         active: "Aktif",
         quickActions: "Hızlı İşlemler",
-        exploreTemplates: "Şablonları Keşfet",
-        exploreDesc: "Premium şablon koleksiyonumuza göz atın",
+        exploreTemplates: "Proje Başlat",
+        exploreDesc: "Fiyat hesaplayıcıyla projenizin fiyatını görün",
         myPurchases: "Satın Aldıklarım",
-        purchasesDesc: "Satın aldığınız şablonları görüntüleyin ve indirin",
+        purchasesDesc: "Satın aldıklarınızı ve proje detaylarını görüntüleyin",
         accountSettings: "Hesap Ayarları",
         settingsDesc: "Profilinizi ve tercihlerinizi güncelleyin",
         go: "Git",
-        recommended: "Önerilen Şablonlar",
+        recommended: "Neler Kuruyoruz",
         viewAll: "Hepsini Gör"
       },
       account: {
-        title: "Hesap Ayarları",
+        title: "Hesap ayarları",
         subtitle: "Profilinizi ve güvenlik ayarlarınızı yönetin.",
-        updateSuccess: "Profil başarıyla güncellendi!",
+        updateSuccess: "Profiliniz güncellendi.",
         profile: "Profil",
-        personalInfo: "Kişisel Bilgiler",
-        fullName: "Tam Ad",
-        saving: "Kaydediliyor...",
-        saveChanges: "Değişiklikleri Kaydet",
+        personalInfo: "Kişisel bilgiler",
+        fullName: "Ad soyad",
+        saving: "Kaydediliyor…",
+        saveChanges: "Değişiklikleri kaydet",
         security: "Güvenlik",
-        changePassword: "Şifre Değiştir",
-        currentPassword: "Mevcut Şifre",
-        newPassword: "Yeni Şifre",
-        updatePassword: "Şifreyi Güncelle",
-        email: "E-posta Adresi",
+        changePassword: "Şifre değiştir",
+        currentPassword: "Mevcut şifre",
+        newPassword: "Yeni şifre",
+        updatePassword: "Şifreyi güncelle",
+        email: "E-posta adresi",
         emailLockHint: "E-posta adresiniz değiştirilemez.",
         googleAuthHint: "Google ile giriş yaptınız, bu yüzden değiştirilecek bir şifre yok.",
-        updating: "Güncelleniyor...",
+        updating: "Güncelleniyor…",
         updateError: "Profil güncellenemedi. Lütfen tekrar deneyin.",
         passwordMinLength: "Şifre en az 6 karakter olmalıdır.",
-        passwordUpdateSuccess: "Şifre başarıyla güncellendi!",
+        passwordUpdateSuccess: "Şifreniz güncellendi.",
         passwordUpdateError: "Şifre güncellenemedi. Lütfen tekrar deneyin."
       },
       saasPage: {
@@ -2353,21 +2361,22 @@ const resources = {
         }
       },
       checkout: {
-        titlePre: "Güvenli", titleAccent: "Ödeme.",
+        extras: "Ek hizmetler",
+        titlePre: "Güvenli", titleAccent: "ödeme.",
         subtitle: "Bilgilerinizi girin ve tek adımda ödemeyi tamamlayın.",
-        tier: "Paket", total: "Toplam", basePrice: "Baz fiyat", maintenanceFirst: "Aylık bakım (1. ay)",
-        trustCodes: "Tüm kaynak kodlar teslim edilir", trustEmail: "24 saat içinde ödeme bilgisi", trustLaunch: "Lansman desteği dahil",
-        billingTitle: "Fatura Bilgileri", name: "Ad Soyad", email: "E-posta", phone: "Telefon", company: "Şirket (opsiyonel)",
-        notes: "Proje Notları", notesPlaceholder: "İsteğe bağlı not...",
-        cardTitle: "Kart Bilgileri", cardNumber: "Kart Numarası", cardOwner: "Kart Üzerindeki Ad", expiry: "Son Kullanma",
-        installmentLabel: "Taksit Seçeneği", single: "Tek Çekim", installmentWord: "Taksit",
+        tier: "Paket", total: "Toplam", basePrice: "Site", maintenanceFirst: "Aylık bakım (1. ay)",
+        trustCodes: "Tüm kaynak kodlar teslim edilir", trustEmail: "Ödeme onayı e-postayla gelir", trustLaunch: "Yayına alma desteği dahil",
+        billingTitle: "Fatura bilgileri", name: "Ad soyad", email: "E-posta", phone: "Telefon", company: "Şirket (isteğe bağlı)",
+        notes: "Proje notları", notesPlaceholder: "İsteğe bağlı not…",
+        cardTitle: "Kart bilgileri", cardNumber: "Kart numarası", cardOwner: "Kart üzerindeki ad", expiry: "Son kullanma",
+        installmentLabel: "Taksit seçeneği", single: "Tek çekim", installmentWord: "taksit",
         perMonth: "/ay", withInterest: "(vade farkı dahil)",
         installmentNoCard: "Bu kartla taksit yapılamıyor", foreignCard: "Yabancı/tanımsız kart · sadece tek çekim",
-        secSsl: "256-bit SSL şifreleme ile korunuyor", secNoStore: "Kart veriniz sunucularımıza ulaşmaz", sec3d: "PayTR ile güvenli 3D Secure ödeme",
-        preparing: "Ödeme Hazırlanıyor...", payCta: "Güvenli Öde",
+        secSsl: "256-bit SSL şifreleme ile korunuyor", secNoStore: "Kart veriniz sunucularımıza ulaşmaz", sec3d: "PayTR ile 3D Secure ödeme",
+        preparing: "Ödeme hazırlanıyor…", payCta: "Güvenli öde",
         legal1: "Ödeme yaparak", privacy: "Gizlilik Politikası", and: "ve", distance: "Mesafeli Satış Sözleşmesi", legal2: "'ni kabul etmiş olursunuz.",
         vName: "Ad soyad zorunlu.", vEmail: "Geçerli e-posta girin.", vPhone: "Telefon zorunlu.",
-        vCardOwner: "Kart sahibi adı zorunlu.", vCardNumber: "Kart numarası 16 haneli olmalı.",
+        vCardOwner: "Kart sahibi adı zorunlu.", vCardNumber: "Kart numarası 15 ya da 16 haneli olmalı.",
         vExpiry: "Son kullanma tarihini MM / YY girin.", vCvv: "CVV 3-4 haneli olmalı.",
         errGeneric: "Ödeme başlatılamadı. Lütfen tekrar deneyin.",
       },
@@ -2408,6 +2417,8 @@ const resources = {
         ctaNote: "Güvenli ödeme · 24 saat cevap garantisi"
       },
       contact: {
+        seoTitle: "İletişim: 48 Saatte Ücretsiz Ana Sayfa Tasarımı | ErpolArt",
+        seoDesc: "İşletmenizi anlatın, ana sayfa tasarımınızı 48 saat içinde ücretsiz görün. Telefon, e-posta ve form; Antalya’dan Türkiye’nin her yerine.",
         title: "Vizyonunuzu İnşa Edelim",
         titlePart1: "Vizyonunuzu",
         titleAccent: "Paylaşın.",
@@ -2463,26 +2474,26 @@ const resources = {
           shortcuts: "SİSTEM KISAYOLLARI"
         },
         status: {
-          active: "AKTİF SİSTEM",
-          paid: "ÖDENDİ",
-          revision: "REVİZYON BEKLİYOR",
-          development: "KURULUM AŞAMASINDA",
-          processing: "İŞLENİYOR",
-          pending: "ÖDEME BEKLENİYOR",
-          failed: "ÖDEME BAŞARISIZ"
+          active: "Yayında",
+          paid: "Ödendi",
+          revision: "Düzeltme bekliyor",
+          development: "Hazırlanıyor",
+          processing: "İşleniyor",
+          pending: "Ödeme bekleniyor",
+          failed: "Ödeme başarısız"
         },
         empty: {
           desc: "Henüz bir varlık edinilmedi. İlk projenizi başlatmaya hazır mısınız?",
-          cta: "MİMARİYİ KEŞFET"
+          cta: "PROJE BAŞLAT"
         },
         noAssets: "Henüz bir varlık edinilmedi.",
-        exploreArchitecture: "MİMARİYİ KEŞFET",
+        exploreArchitecture: "PROJE BAŞLAT",
         investmentValue: "Yatırım Değeri",
         paid: "ÖDENDİ",
         nodeIdentityActive: "DÜĞÜM KİMLİĞİ: AKTİF",
         premiumDigitalAsset: "Premium Dijital Varlık",
         actions: {
-          explore: { title: "Mimariyi Keşfet", desc: "Premium şablon koleksiyonumuza göz atın" },
+          explore: { title: "Proje Başlat", desc: "Fiyat hesaplayıcıyla projenizin fiyatını görün" },
           identity: { title: "Kimlik Ayarları", desc: "Profilinizi ve tercihlerinizi güncelleyin" },
           support: { title: "Teknik Destek", desc: "Mimari ekibimizle bağlantı kurun" }
         }
@@ -2494,8 +2505,8 @@ const resources = {
         heroTitlePart3: "İNŞA ET",
         heroSubtitle: "ErpolArt ekosistemine giriş yapın ve sistemlerinizi yönetin.",
         features: {
-          favorites: "Favoriler",
-          templates: "Premium Şablonlar",
+          favorites: "Etkileşimli Web Siteleri",
+          templates: "Rezervasyon Yönetim Sistemleri",
           checkout: "Güvenli Protokol",
           experience: "Kusursuz Deneyim"
         },
@@ -2534,19 +2545,19 @@ const resources = {
       },
 
       proposalPage: {
-        loading: "Protokol Çözümleniyor...",
+        loading: "Teklif açılıyor…",
         notFound: "Teklif bulunamadı veya süresi dolmuş olabilir.",
         returnHome: "Ana Sayfaya Dön",
-        badge: "ÖZEL PROJE TEKLİFİ",
-        clientLabel: "MÜŞTERİ",
-        verified: "Doğrulanmış B2B Protokol",
+        badge: "Size özel teklif",
+        clientLabel: "Müşteri",
+        verified: "Fiyat sabittir",
         issued: "Düzenlenme Tarihi",
-        tierPremium: "PREMIUM PROFESSIONAL",
-        tierPlatinum: "PLATINUM ELİTE",
-        saasTitle: "Özel SaaS Mimari",
-        saasTitleAccent: "Teklifi",
-        autoTitle: "AI Otomasyon Sistemi",
-        autoTitleAccent: "Teklifi",
+        tierPremium: "Premium",
+        tierPlatinum: "Platinum",
+        saasTitle: "Özel yazılım",
+        saasTitleAccent: "teklifiniz",
+        autoTitle: "Otomasyon sistemi",
+        autoTitleAccent: "teklifiniz",
         techStack: "Teknoloji Altyapısı",
         modules: "Temel Modüller",
         notes: "Proje Notları",
@@ -2566,13 +2577,13 @@ const resources = {
           { num: "03", title: "Geliştirme", desc: "Belirlenen teknoloji altyapısı ile proje hayata geçirilir." },
           { num: "04", title: "Teslim", desc: "Test edilmiş ve belgelenmiş proje eksiksiz teslim edilir." }
         ],
-        investment: "Yatırım Özeti",
-        fixedFee: "Sabit Uygulama Ücreti",
+        investment: "Toplam",
+        fixedFee: "Sabit, tek seferlik",
         timelineLabel: "Teslim Süresi",
         revisionsLabel: "Revizyon Hakkı",
-        cta: "PROJEYİ ONAYLA VE ÖDEMEYE GEÇ",
-        secure: "GÜVENLİ ÖDEME PROTOKOLÜ",
-        encryption: "Uçtan Uca Şifreleme",
+        cta: "Onayla ve ödemeye geç",
+        secure: "PayTR ile güvenli ödeme",
+        encryption: "256-bit SSL ile korunur",
         questionLabel: "Sorunuz mu var?",
         questionLink: "Bize ulaşın",
         revisionTitle: "Değişiklik veya Ekleme Talep Et",
@@ -2601,26 +2612,26 @@ const resources = {
       dashboard: {
         welcome: "Willkommen",
         memberSince: "Mitglied seit",
-        browseTemplates: "Vorlagen durchsuchen",
+        browseTemplates: "Projekt starten",
         purchases: "Käufe",
         activeSites: "Aktive Seiten",
         accountStatus: "Kontostatus",
         active: "Aktiv",
         quickActions: "Schnellaktionen",
-        exploreTemplates: "Vorlagen entdecken",
-        exploreDesc: "Durchstöbern Sie unsere Premium-Vorlagensammlung",
+        exploreTemplates: "Projekt starten",
+        exploreDesc: "Sehen Sie den Preis Ihres Projekts im Preisrechner",
         myPurchases: "Meine Käufe",
-        purchasesDesc: "Gekaufte Vorlagen ansehen und herunterladen",
+        purchasesDesc: "Ihre Käufe und Projektdetails ansehen",
         accountSettings: "Kontoeinstellungen",
         settingsDesc: "Profil und Einstellungen aktualisieren",
         go: "Los",
-        recommended: "Empfohlene Vorlagen",
+        recommended: "Was wir bauen",
         viewAll: "Alle anzeigen"
       },
       account: {
         title: "Kontoeinstellungen",
         subtitle: "Verwalten Sie Ihr Profil und Ihre Sicherheitseinstellungen.",
-        updateSuccess: "Profil erfolgreich aktualisiert!",
+        updateSuccess: "Ihr Profil wurde aktualisiert.",
         profile: "Profil",
         personalInfo: "Persönliche Informationen",
         fullName: "Vollständiger Name",
@@ -2637,7 +2648,7 @@ const resources = {
         updating: "Wird aktualisiert...",
         updateError: "Profil konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
         passwordMinLength: "Das Passwort muss mindestens 6 Zeichen lang sein.",
-        passwordUpdateSuccess: "Passwort erfolgreich aktualisiert!",
+        passwordUpdateSuccess: "Ihr Passwort wurde aktualisiert.",
         passwordUpdateError: "Passwort konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
       },
       auth: {
@@ -2647,8 +2658,8 @@ const resources = {
         heroTitlePart3: "AUFBAUEN",
         heroSubtitle: "Melde dich im ErpolArt-Ökosystem an und verwalte deine Systeme.",
         features: {
-          favorites: "Favoriten",
-          templates: "Premium-Vorlagen",
+          favorites: "Interaktive Websites",
+          templates: "Buchungssysteme",
           checkout: "Sicheres Protokoll",
           experience: "Nahtlose Erfahrung"
         },
@@ -2686,57 +2697,57 @@ const resources = {
         confirmPassword: "PASSWORT BESTÄTIGEN"
       },
       orderSuccess: {
-        celebration: "BESTELLUNG BESTÄTIGT",
+        celebration: "Bestellung bestätigt",
         failedDesc: "Ihre Zahlung konnte nicht abgeschlossen werden. Bitte kontaktieren Sie uns, um es erneut zu versuchen.",
         contactCta: "Kontakt aufnehmen",
-        steps: { paid: "Bezahlt", development: "Aufbau", active: "Live" },
-        title: "Protokoll",
-        titleAccent: "Initiiert.",
-        subtitle: "Definieren Sie die Markenwerte und Details, die für Ihre digitale Architektur erforderlich sind.",
+        steps: { paid: "Bezahlt", development: "In Arbeit", active: "Online" },
+        title: "Ihre Bestellung",
+        titleAccent: "ist bei uns.",
+        subtitle: "Schicken Sie uns hier Markennamen, Logo und Farben; damit bereiten wir Ihre Bestellung vor.",
         revision: "REVISION #",
         editDesc: "Sie können Ihre vorherigen Eingaben an Ihre Bedürfnisse anpassen. Änderungen werden im nächsten Aktualisierungszyklus verarbeitet.",
         form: {
-          brandName: "MARKEN- / PROJEKTNAME",
+          brandName: "Marken- oder Projektname",
           brandNamePlaceholder: "Z.B. ErpolArt Studio",
           editLimit: "1 REVISION ERLAUBT",
-          manualReview: "MANUELLE PRÜFUNG",
-          setupTitle: "Marken-Setup",
-          primaryColor: "Primärfarbe",
-          secondaryColor: "Sekundärfarbe",
-          revisionsWord: "REVISIONEN",
-          editLimitReached: "LIMIT ERREICHT",
-          uploadLogo: "LOGO HOCHLADEN",
-          nullEntity: "BILD AUSWÄHLEN",
-          colors: "MARKENFARBEN",
-          notes: "ARCHITEKTONISCHE NOTIZEN (OPTIONAL)",
+          manualReview: "Wir lesen jeden Wunsch selbst",
+          setupTitle: "Ihre Markendaten",
+          primaryColor: "Hauptfarbe",
+          secondaryColor: "Zweite Farbe",
+          revisionsWord: "Änderungswünsche übrig",
+          editLimitReached: "Keine Änderungswünsche mehr",
+          uploadLogo: "Logo",
+          nullEntity: "Logodatei auswählen",
+          colors: "Markenfarben",
+          notes: "Optional",
           notesPlaceholder: "Weitere Details zum Projekt...",
-          uploadHint: "Per Drag & Drop verschieben oder zum Hochladen klicken. Nur PNG/SVG mit transparentem Hintergrund akzeptiert.",
-          alertLogo: "Bitte laden Sie nur PNG- oder SVG-Dateien mit transparentem Hintergrund hoch.",
-          submit: "Personalisierung autorisieren",
-          submitting: "Protokoll wird verarbeitet...",
+          uploadHint: "PNG mit transparentem Hintergrund, bis 5 MB",
+          alertLogo: "Bitte laden Sie ein PNG mit transparentem Hintergrund hoch.",
+          submit: "Angaben senden",
+          submitting: "Wird gesendet…",
           saveChanges: "Änderungen speichern",
-          saveSuccess: "Logik erfolgreich aktualisiert. Weiterleitung wird initialisiert...",
+          saveSuccess: "Ihre Angaben sind gespeichert.",
           errorTitle: "PROTOKOLLFEHLER",
           submitError: "Bereitstellungsinitialisierung fehlgeschlagen. Bitte überprüfen Sie Ihre Verbindung.",
-          saveError: "Synchronisationsfehler",
+          saveError: "Speichern fehlgeschlagen",
           fetchError: "Fehler beim Abrufen der Daten",
-          loadError: "Architekturdaten konnten nicht geladen werden. Protokoll wird aktualisiert...",
+          loadError: "Die Bestellung konnte nicht geladen werden.",
           trackStatus: "Bestellstatus verfolgen",
-          fileLimitError: "Architektonische Berührung: Bitte laden Sie Ihr Logo in einer Größe von weniger als 5 MB hoch.",
-          revisionTitle: "REVISION ANFORDERUNGEN",
-          revisionPlaceholder: "Beschreiben Sie die gewünschten Änderungen: Textbearbeitungen, Farbanpassungen, Bildaustausche, Abschnittsumordnungen, neue Abschnitte usw. Je detaillierter, desto besser.",
-          addonsTitle: "ADD-ONS & ANFORDERUNGEN",
-          aiContextLabel: "KI-CHATBOT-KONTEXT / PROMPT",
-          aiContextPlaceholder: "Z.B. Unser Assistent muss einen sehr höflichen und professionellen Ton bewahren...",
-          targetLanguagesLabel: "ZIELSPRACHEN (Z.B. ENGLISCH, TÜRKISCH, DEUTSCH)",
-          targetLanguagesPlaceholder: "Englisch, Türkisch, Deutsch usw."
+          fileLimitError: "Das Logo darf höchstens 5 MB groß sein.",
+          revisionTitle: "Ihre Wünsche und Änderungen",
+          revisionPlaceholder: "Zum Beispiel: Überschrift der Startseite ändern, zwei Fotos in die Galerie aufnehmen.",
+          addonsTitle: "Ihre Zusatzleistungen",
+          aiContextLabel: "Was soll der Chat-Assistent wissen?",
+          aiContextPlaceholder: "Zum Beispiel: Preisfragen zum Buchungsformular leiten, höflich schreiben.",
+          targetLanguagesLabel: "Sprachen der Website",
+          targetLanguagesPlaceholder: "Deutsch, Englisch, Türkisch"
         },
         deliveryInfo: {
-          title: "WAS ALS NÄCHSTES PASSIERT",
-          codeDelivery: "Vollständige Code-Übergabe",
-          codeDeliveryDesc: "Nach Fertigstellung Ihrer Website erhalten Sie alles: Domain-Zugang, Hosting-Zugangsdaten, GitHub-Repository und CMS-Login. Das Projekt gehört zu 100% Ihnen.",
-          subscription: "Monatlicher Wartungsplan",
-          subscriptionDesc: "Halten Sie Ihre Website aktuell, sicher und leistungsstark mit unserem optionalen Monatsplan — Inhaltsaktualisierungen, Fehlerbehebungen und Prioritätssupport inklusive."
+          title: "Wie geht es weiter?",
+          codeDelivery: "Schicken Sie uns Ihre Angaben",
+          codeDeliveryDesc: "Logo, Farben und Wünsche senden Sie über das Formular oben.",
+          subscription: "Wir bereiten alles vor und zeigen es Ihnen",
+          subscriptionDesc: "Nach Ihrer Freigabe veröffentlichen wir es und übergeben Ihnen den Quellcode und alle Zugänge."
         }
       },
       orderCancel: {
@@ -2744,7 +2755,7 @@ const resources = {
         titleAccent: "Unterbrochen.",
         subtitle: "Der Zahlungsvorgang konnte nicht abgeschlossen werden. Keine Sorge, Ihr Konto wurde nicht belastet. Sie können es erneut versuchen oder unseren technischen Support kontaktieren.",
         retry: "Zahlung erneut versuchen",
-        retryDesc: "Zurück zur Vorlagengalerie und die Transaktion erneut versuchen.",
+        retryDesc: "Zurück zur Projektseite und die Transaktion erneut versuchen.",
         backToHome: "Zurück zum Atelier",
         support: "Support kontaktieren",
         supportDesc: "Brauchen Sie Hilfe? Unser technischer Support steht bereit, um Ihnen bei Ihrem Erwerb zu helfen.",
@@ -2755,32 +2766,33 @@ const resources = {
         }
       },
       globalSignal: {
-        title: "Zahlung Bestätigt",
-        message: "Signal empfangen und Knotenverbindung hergestellt. Sie werden zum Protokollformular weitergeleitet, um Ihre Architektur zu personalisieren.",
-        connecting: "Verbindung wird hergestellt..."
+        title: "Zahlung erhalten",
+        message: "Wir öffnen die Seite, auf der Sie uns Ihre Markendaten schicken.",
+        connecting: "Seite wird geöffnet…"
       },
       common: {
         pages: "Seiten",
         items: "Elemente",
         loading: "Wird geladen...",
         edit: "Einrichtungsdetails bearbeiten",
-        architectureNotFound: "Architektur nicht gefunden.",
+        architectureNotFound: "Bestellung nicht gefunden.",
+        remove: "Entfernen",
         proceedToWorkspace: "Bereit zur Bereitstellung"
       },
       purchases: {
         subtitle: "Verwalten Sie Ihre digitalen Assets und finalisieren Sie die Bereitstellungsdetails.",
         totalAssets: "Gesamte Assets",
         emptyTitle: "Noch keine digitalen Assets",
-        emptyDesc: "Sie haben noch keine Vorlagen. Bereit, die Premium-Welt von ErpolArt zu erkunden?",
-        browseCTA: "Vorlagen erkunden"
+        emptyDesc: "Sie haben noch keine Bestellungen. Bereit für Ihr erstes Projekt?",
+        browseCTA: "Projekt starten"
       },
-      nav: { home: "Startseite", projects: "Projekte", templates: "Vorlagen", saas: "SaaS", automations: "KI-Automatisierungen", about: "Über uns", contact: "Kontakt", myPurchases: "Meine Käufe", accountSettings: "Kontoeinstellungen", logout: "Abmelden", signIn: "Anmelden", register: "Registrieren" },
+      nav: { home: "Startseite", projects: "Projekte", templates: "Vorlagen", saas: "SaaS", automations: "KI-Automatisierungen", about: "Über uns", contact: "Kontakt", myPurchases: "Meine Bestellungen", accountSettings: "Kontoeinstellungen", logout: "Abmelden", signIn: "Anmelden", register: "Registrieren" },
       status: {
         acquired: "ERWORBEN",
         offMarket: "NICHT VERFÜGBAR"
       },
       footer: {
-        desc: "Websites gebaut mit Intelligenz. Geliefert mit Präzision. Wir stärken Marken durch modernste KI und Premium-Ästhetik.",
+        desc: "Wir bauen Websites und Buchungssysteme für Betriebe und produzieren Werbefilme mit KI.",
         nav: "Navigation",
         contact: "Kontakt",
         companyName: "FİDAN ÜNAL ERPOLAT - ERPOLART ARCHITEKTUR",
@@ -3217,21 +3229,22 @@ const resources = {
         }
       },
       checkout: {
+        extras: "Zusatzleistungen",
         titlePre: "Sichere", titleAccent: "Zahlung.",
         subtitle: "Geben Sie Ihre Daten ein und schließen Sie die Zahlung in einem Schritt ab.",
-        tier: "Paket", total: "Gesamt", basePrice: "Grundpreis", maintenanceFirst: "Wartung (1. Monat)",
-        trustCodes: "Gesamter Quellcode geliefert", trustEmail: "Zahlungsinfo innerhalb 24 Stunden", trustLaunch: "Launch-Support inklusive",
+        tier: "Paket", total: "Gesamt", basePrice: "Website", maintenanceFirst: "Wartung (1. Monat)",
+        trustCodes: "Gesamter Quellcode geliefert", trustEmail: "Zahlungsbestätigung per E-Mail", trustLaunch: "Unterstützung beim Livegang inklusive",
         billingTitle: "Rechnungsdaten", name: "Vollständiger Name", email: "E-Mail", phone: "Telefon", company: "Firma (optional)",
         notes: "Projektnotizen", notesPlaceholder: "Optionale Notiz...",
         cardTitle: "Kartendaten", cardNumber: "Kartennummer", cardOwner: "Name auf der Karte", expiry: "Gültig bis",
         installmentLabel: "Ratenoption", single: "Einmalzahlung", installmentWord: "Raten",
         perMonth: "/Mon", withInterest: "(inkl. Zinsen)",
         installmentNoCard: "Ratenzahlung für diese Karte nicht verfügbar", foreignCard: "Ausländische/unbekannte Karte · nur Einmalzahlung",
-        secSsl: "Geschützt mit 256-Bit-SSL-Verschlüsselung", secNoStore: "Ihre Kartendaten erreichen unsere Server nie", sec3d: "Sichere 3D-Secure-Zahlung über PayTR",
-        preparing: "Zahlung wird vorbereitet...", payCta: "Sicher Bezahlen",
-        legal1: "Mit der Zahlung akzeptieren Sie die", privacy: "Datenschutzrichtlinie", and: "und", distance: "Fernabsatzvertrag", legal2: ".",
+        secSsl: "Geschützt mit 256-Bit-SSL-Verschlüsselung", secNoStore: "Ihre Kartendaten erreichen unsere Server nie", sec3d: "3D-Secure-Zahlung über PayTR",
+        preparing: "Zahlung wird vorbereitet...", payCta: "Sicher bezahlen",
+        legal1: "Mit der Zahlung akzeptieren Sie die", privacy: "Datenschutzerklärung", and: "und den", distance: "Fernabsatzvertrag", legal2: ".",
         vName: "Vollständiger Name erforderlich.", vEmail: "Gültige E-Mail eingeben.", vPhone: "Telefon erforderlich.",
-        vCardOwner: "Karteninhaber erforderlich.", vCardNumber: "Kartennummer muss 16 Ziffern haben.",
+        vCardOwner: "Karteninhaber erforderlich.", vCardNumber: "Die Kartennummer muss 15 oder 16 Ziffern haben.", chargedInTry: "Ihre Karte wird in türkischer Lira zum Tageskurs belastet. Ihre Bank rechnet den Betrag in Ihre Währung um.",
         vExpiry: "Gültigkeit als MM / JJ eingeben.", vCvv: "CVV muss 3-4 Ziffern haben.",
         errGeneric: "Zahlung konnte nicht gestartet werden. Bitte erneut versuchen.",
       },
@@ -3375,17 +3388,17 @@ const resources = {
       },
       aboutPage: {
         seo: {
-          title: "Über uns — ErpolArt | Moderne Softwareagentur",
-          description: "Lernen Sie das ErpolArt-Team kennen. Wir entwickeln moderne, schnelle Softwarelösungen — maßgeschneiderte Web-Apps, SaaS-Plattformen und KI-Automatisierungen."
+          title: "Über ErpolArt | Webdesign-Studio in Antalya, Türkei",
+          description: "ErpolArt ist ein Studio für Webdesign und Software in Antalya, gegründet von Ömer Erpolat. Websites, Buchungssysteme und KI-Werbefilme."
         },
         hero: {
           titlePart1: "Digital Atelier,",
           titlePart2: "Absolute Einzigartigkeit gestalten.",
-          subtitle: "Wir bauen nicht nur Websites. Wir entwerfen maßgeschneiderte digitale Ökosysteme und exklusive Vorlagen, die visionäre Marken hervorheben."
+          subtitle: "Wir entwickeln individuelle Software: interaktive Websites, Buchungssysteme und Vermietungsportale, in die wir KI integrieren."
         },
         whoWeAre: {
           title: "Wer wir sind",
-          p1: "ErpolArt wurde auf einer einfachen Prämisse gegründet: Das traditionelle Modell der Webdesign-Agenturen ist veraltet. Es ist zu langsam, zu teuer und basiert oft auf Vorlagen, aus denen Unternehmen in Monaten herauswachsen.",
+          p1: "ErpolArt wurde auf einer einfachen Prämisse gegründet: Das traditionelle Modell der Webdesign-Agenturen ist veraltet. Es ist zu langsam, zu teuer, und der Preis steht oft erst fest, wenn das Projekt schon weit fortgeschritten ist.",
           p2: "Wir sind ein Kollektiv aus Designern, Entwicklern und KI-Spezialisten. Durch die Integration fortschrittlicher Sprachmodelle in unseren Workflow reduzieren wir die Zeit für Standardcode drastisch.",
           p3: "Diese Effizienz erlaubt uns, uns auf das Wesentliche zu konzentrieren: maßgeschneiderte, erstklassige Ästhetik und makellose Benutzererfahrung.",
           stat1: "Schnellere Lieferung",
@@ -3397,7 +3410,7 @@ const resources = {
           items: {
             ai: { title: "KI-First Entwicklung", desc: "Wir nutzen modernste KI-Codegenerierung, um komplexe Logik schnell zu formulieren. Das Ergebnis ist robuster, leistungsstarker Code in kürzester Zeit." },
             design: { title: "Design, das überzeugt", desc: "Ästhetik zählt. Wir entwerfen visuell beeindruckende Interfaces mit 3D-Motion und erstklassiger Typografie." },
-            exclusive: { title: "Exklusive Lieferung", desc: "Ob Individualbau oder Vorlage, Exklusivität ist garantiert. Wir verkaufen eine Vorlage nach dem Erwerb nie wieder." }
+            exclusive: { title: "Ihr Quellcode", desc: "Ob interaktive Website, Buchungssystem oder Vermietungsportal: Der Quellcode gehört Ihnen. Wir übergeben ihn bei der Lieferung, ohne Abhängigkeit von uns." }
           }
         },
         team: {
@@ -3413,8 +3426,8 @@ const resources = {
           }
         },
         values: {
-          velocity: { name: "Helligkeit", desc: "Beschleunigte Projektabwicklung ohne Kompromisse bei der Qualität." },
-          exclusivity: { name: "Exklusivität", desc: "Ihr digitaler Fußabdruck gehört nur Ihnen. Keine Duplikate." },
+          velocity: { name: "Tempo", desc: "Beschleunigte Projektabwicklung ohne Kompromisse bei der Qualität." },
+          exclusivity: { name: "Eigentum", desc: "Das Projekt gehört Ihnen, inklusive Quellcode. Keine Abhängigkeit von uns." },
           transparency: { name: "Transparenz", desc: "Klare Kommunikation, faire Preise, keine versteckten Klauseln." },
           quality: { name: "Qualität", desc: "Besessene Aufmerksamkeit für die Mikrointeraktionen, die eine Seite aufwerten." }
         },
@@ -3588,8 +3601,8 @@ const resources = {
             tierName: "Corporate",
             tagline: "Eine Seite, starke Wirkung.",
             features: [
-              "Individuelles One-Page-Design",
-              "Mobile-First responsiv",
+              "Individuelles Design",
+              "Für Smartphones optimiert",
               "Basis-SEO-Einrichtung",
               "Kontaktformular-Integration",
               "Lieferung in 2–3 Werktagen",
@@ -3602,7 +3615,6 @@ const resources = {
             features: [
               "3–8 individuelle Seiten",
               "Premium animierte Benutzeroberfläche",
-              "CMS / Content-Management",
               "2 Design-Revisionsrunden",
               "Erweiterte SEO-Optimierung",
               "Lieferung in 3–7 Werktagen",
@@ -3616,7 +3628,7 @@ const resources = {
               "9–14 individuelle Seiten",
               "Individuelles Designsystem",
               "3 Design-Revisionsrunden",
-              "Full-Stack-Integrationen",
+              "Anbindung anderer Systeme",
               "Erweitertes Analytics-Setup",
               "Lieferung in 7–14 Werktagen",
               "6 Monate Support nach Launch"
@@ -3628,33 +3640,32 @@ const resources = {
             features: [
               "15–20 individuelle Seiten",
               "Vollständig individuelles Designsystem",
-              "Dedizierter Projektmanager",
               "Unbegrenzte Revisionsrunden",
-              "Multi-Plattform-Integrationen",
+              "Anbindung mehrerer Systeme",
               "Lieferung in 14–29 Werktagen",
               "12 Monate Support nach Launch"
             ]
           },
           extras: {
-            ecommerce:   "E-Commerce / Online-Shop",
-            blog:        "Blog / CMS-System",
-            multilang:   "Mehrsprachige Unterstützung",
-            admin:       "Individuelles Admin-Panel",
-            reservation: "Reservierungs- & Buchungsmodul",
-            reviews:     "Kundenbewertungsmodul",
-            livechat:    "Live-Chat-Integration",
+            ecommerce:   "Onlineshop",
+            blog:        "Blog",
+            multilang:   "Mehrsprachigkeit",
+            admin:       "Verwaltungsbereich",
+            reservation: "Buchungssystem",
+            reviews:     "Bewertungsbereich",
+            livechat:    "Live-Chat",
             seo:         "SEO-Paket",
-            branding:    "Logo & Markenidentität"
+            branding:    "Markenauftritt"
           },
           extrasDesc: {
             ecommerce:   "Vollständiger Online-Shop mit Produktkatalog, Warenkorb, Zahlungs-Gateway und Bestellverwaltung.",
-            blog:        "Content-Management-System — Artikel schreiben, planen und mit SEO-freundlichen URLs veröffentlichen.",
+            blog:        "Artikel selbst schreiben, planen und veröffentlichen. Jeder Artikel erhält eine eigene, suchmaschinenfreundliche Adresse.",
             multilang:   "Vollständige Website-Übersetzungsinfrastruktur mit Sprachumschalter. Preis gilt pro zusätzliche Sprache.",
-            admin:       "Sicheres Admin-Panel zur Verwaltung von Inhalten, Kontakten und Daten ohne Programmierung.",
-            reservation: "Online-Terminbuchungssystem mit Kalender, Verfügbarkeitsverwaltung und E-Mail-Benachrichtigungen.",
-            reviews:     "Kundenbewertungsbereich mit Sternbewertungen und Moderationspanel für Social Proof.",
-            livechat:    "Echtzeit-Chat-Widget für Besucher, verbunden mit Ihrer bevorzugten Plattform (Tawk.to, Crisp usw.).",
-            seo:         "Technisches SEO-Audit, Meta-Optimierung, Sitemap, Schema-Markup und Core Web Vitals-Optimierung.",
+            admin:       "Sicherer Verwaltungsbereich für Inhalte, Kontakte und Daten, ohne Programmierung.",
+            reservation: "Online-System für Buchungen und Termine mit Kalender, Verfügbarkeitsverwaltung und E-Mail-Benachrichtigungen.",
+            reviews:     "Kundenbewertungen mit Sternen und eine Übersicht, in der Sie die Bewertungen prüfen.",
+            livechat:    "Chatfenster für Gespräche mit Besuchern in Echtzeit, verbunden mit dem Chatdienst Ihrer Wahl (etwa Tawk.to oder Crisp).",
+            seo:         "Technische SEO-Prüfung, Seitentitel und Beschreibungen, Sitemap, strukturierte Daten und Optimierung nach Googles Messwerten für Ladezeit (Core Web Vitals).",
             branding:    "Individuelles Logo-Design, Farbpalette, Typografiesystem und Markenrichtlinien-Dokument."
           }
         },
@@ -3679,12 +3690,12 @@ const resources = {
           title: "Häufig gestellte",
           titleAccent: "Fragen.",
           items: [
-            { q: "Wie lange dauert ein individuelles Webprojekt?", a: "Die meisten Projekte werden in 5–14 Werktagen geliefert. Einseitige Corporate-Seiten dauern 2–3 Tage, mehrseitige Pro-Builds 5–7 Tage und komplexe Premium/Platinum-Architekturen 10–29 Tage. Der genaue Zeitplan wird schriftlich vor Projektstart vereinbart." },
-            { q: "Gehört uns der Quellcode nach der Übergabe?", a: "Zu 100 % ja. Wir übergeben den vollständigen Quellcode, alle Assets und Zugangsdaten. Kein Vendor-Lock-in, keine Lizenzgebühren — Sie können die Website völlig unabhängig betreiben." },
+            { q: "Wie lange dauert ein individuelles Webprojekt?", a: "Die meisten Projekte werden in 5–14 Werktagen geliefert. 1–2 Seiten dauern 2–3 Werktage, 3–8 Seiten 3–7, 9–14 Seiten 7–14 und 15–20 Seiten 14–29. Der genaue Zeitplan wird schriftlich vor Projektstart vereinbart." },
+            { q: "Gehört uns der Quellcode nach der Übergabe?", a: "Zu 100 % ja. Wir übergeben den vollständigen Quellcode, alle Assets und Zugangsdaten. Keine Bindung an uns, keine Lizenzgebühren — Sie können die Website völlig unabhängig betreiben." },
             { q: "Ist der Preis wirklich festgesetzt?", a: "Ja. Nach Klärung des Umfangs erhalten Sie ein Festpreisangebot. Keine überraschenden Rechnungen während des Projekts. Der von Ihnen genehmigte Preis ist der Preis, den Sie zahlen." },
-            { q: "Wie viele Überarbeitungsrunden sind inbegriffen?", a: "Je nach Paket: Corporate 1 Runde, Pro 2 Runden, Premium 3 Runden, Platinum unbegrenzte Überarbeitungen. Eine Überarbeitung umfasst Anpassungen am genehmigten Design — keine Änderungen des Projektumfangs." },
-            { q: "Wie bin ich am Designprozess beteiligt?", a: "Nach dem Discovery Call präsentieren wir innerhalb von 48 Stunden eine visuelle Richtung. Sie geben Feedback, wir verfeinern. Sie sind an jedem wichtigen Meilenstein beteiligt, ohne täglich Details verwalten zu müssen." },
-            { q: "Ist Support nach dem Launch inbegriffen?", a: "Ja. Jedes Paket enthält einen Post-Launch-Support-Zeitraum (1–12 Monate je nach Paket). Für laufendes Hosting, Wartung und monatliche Updates bieten wir einen optionalen monatlichen Pflegeplan zu einem Festpreis an." }
+            { q: "Wie viele Überarbeitungsrunden sind inbegriffen?", a: "Je nach Paket: Pro (3–8 Seiten) 2 Design-Revisionsrunden, Premium (9–14 Seiten) 3 Design-Revisionsrunden, Platinum (15–20 Seiten) unbegrenzte Revisionsrunden. Eine Überarbeitung umfasst Anpassungen am genehmigten Design — keine Änderungen des Projektumfangs." },
+            { q: "Wie bin ich am Designprozess beteiligt?", a: "Nachdem Sie uns Ihr Unternehmen geschildert haben, sehen Sie innerhalb von 48 Stunden den Entwurf Ihrer Startseite. Sie schreiben uns Ihre Anmerkungen, wir bessern nach. Sie sind bei jedem wichtigen Schritt beteiligt, ohne sich um die täglichen Details kümmern zu müssen." },
+            { q: "Ist Support nach der Veröffentlichung inbegriffen?", a: "Ja. Jedes Paket enthält Support nach der Veröffentlichung (1–12 Monate je nach Paket). Für Hosting, technischen Support und eine Überarbeitung pro Monat bieten wir ein optionales monatliches Pflegepaket zum Festpreis an." }
           ]
         }
       },
@@ -3754,6 +3765,8 @@ const resources = {
         }
       },
       contact: {
+        seoTitle: "Kontakt: Kostenloser Website-Entwurf in 48 Stunden | ErpolArt",
+        seoDesc: "Beschreiben Sie Ihr Unternehmen und sehen Sie Ihre Startseite kostenlos innerhalb von 48 Stunden. Telefon, E-Mail und Formular, auch auf Deutsch.",
         title: "Lassen Sie uns Ihre Vision gestalten",
         titlePart1: "Teilen Sie Ihre",
         titleAccent: "Vision.",
@@ -3809,45 +3822,45 @@ const resources = {
           shortcuts: "SYSTEM-VERKNÜPFUNGEN"
         },
         status: {
-          active: "AKTIVES SYSTEM",
-          paid: "BEZAHLT",
-          revision: "REVISION AUSSTEHEND",
-          development: "IN ENTWICKLUNG",
-          processing: "VERARBEITUNG",
-          pending: "WARTET AUF ZAHLUNG",
-          failed: "ZAHLUNG FEHLGESCHLAGEN"
+          active: "Online",
+          paid: "Bezahlt",
+          revision: "Änderung offen",
+          development: "In Arbeit",
+          processing: "In Bearbeitung",
+          pending: "Zahlung ausstehend",
+          failed: "Zahlung fehlgeschlagen"
         },
         empty: {
           desc: "Noch keine Assets erworben. Sind Sie bereit, Ihr erstes Projekt zu starten?",
-          cta: "ARCHITEKTUR ERKUNDEN"
+          cta: "PROJEKT STARTEN"
         },
         noAssets: "Noch keine Assets erworben.",
-        exploreArchitecture: "ARCHITEKTUR ERKUNDEN",
+        exploreArchitecture: "PROJEKT STARTEN",
         investmentValue: "Investitionswert",
         paid: "BEZAHLT",
         nodeIdentityActive: "KNOTEN-IDENTITÄT: AKTIV",
         premiumDigitalAsset: "Premium Digitales Asset",
         actions: {
-          explore: { title: "Architektur erkunden", desc: "Durchsuchen Sie unsere Premium-Vorlagensammlung" },
+          explore: { title: "Projekt starten", desc: "Sehen Sie den Preis Ihres Projekts im Preisrechner" },
           identity: { title: "Identitätseinstellungen", desc: "Aktualisieren Sie Ihr Profil und Ihre Präferenzen" },
           support: { title: "Technischer Support", desc: "Verbinden Sie sich mit unserem Architektur-Team" }
         }
       },
 
       proposalPage: {
-        loading: "Protokoll wird entschlüsselt...",
+        loading: "Angebot wird geöffnet…",
         notFound: "Angebot nicht gefunden oder möglicherweise abgelaufen.",
         returnHome: "Zur Startseite",
-        badge: "INDIVIDUELLES PROJEKTANGEBOT",
-        clientLabel: "KUNDE",
-        verified: "Verifiziertes B2B-Protokoll",
+        badge: "Ihr Angebot",
+        clientLabel: "Kunde",
+        verified: "Der Preis ist fest",
         issued: "Ausgestellt am",
-        tierPremium: "PREMIUM PROFESSIONAL",
-        tierPlatinum: "PLATINUM ELITE",
-        saasTitle: "Individuelle SaaS-Architektur",
-        saasTitleAccent: "Angebot",
-        autoTitle: "KI-Automatisierungssystem",
-        autoTitleAccent: "Angebot",
+        tierPremium: "Premium",
+        tierPlatinum: "Platinum",
+        saasTitle: "Ihr Angebot für",
+        saasTitleAccent: "individuelle Software",
+        autoTitle: "Ihr Angebot für ein",
+        autoTitleAccent: "Automatisierungssystem",
         techStack: "Technologie-Stack",
         modules: "Kernmodule",
         notes: "Projektnotizen",
@@ -3867,13 +3880,13 @@ const resources = {
           { num: "03", title: "Entwicklung", desc: "Projekt wird mit dem vereinbarten Technologie-Stack umgesetzt." },
           { num: "04", title: "Lieferung", desc: "Getestetes und dokumentiertes Projekt wird übergeben." }
         ],
-        investment: "Investitionsübersicht",
-        fixedFee: "Feste Implementierungsgebühr",
+        investment: "Gesamt",
+        fixedFee: "Fest, einmalig",
         timelineLabel: "Lieferzeit",
         revisionsLabel: "Revisionsrechte",
-        cta: "PROJEKT BESTÄTIGEN & ZAHLUNG",
-        secure: "SICHERES ZAHLUNGSPROTOKOLL",
-        encryption: "Ende-zu-Ende-Verschlüsselung",
+        cta: "Bestätigen und bezahlen",
+        secure: "Sichere Zahlung über PayTR",
+        encryption: "Geschützt mit 256-Bit-SSL",
         questionLabel: "Haben Sie Fragen?",
         questionLink: "Kontaktieren Sie uns",
         revisionTitle: "Änderung oder Ergänzung anfordern",
@@ -3893,21 +3906,25 @@ const resources = {
   }
 };
 
-const savedLanguage = localStorage.getItem('i18nextLng') || 'en';
+// Dil adresten gelir: / → tr, /en → en, /de → de (bkz. lib/locale.js).
+// Tarayıcı dili ya da eski seçim dili DEĞİŞTİRMEZ; her adres tek bir dildir.
 
 i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: savedLanguage,
+    lng: getLocale(),
     fallbackLng: "en",
     interpolation: {
       escapeValue: false
-    },
-    detection: {
-      order: ['localStorage', 'cookie', 'htmlTag'],
-      caches: ['localStorage']
     }
   });
 
 export default i18n;
+
+// Yeni sayfaların metinleri (ana sayfa, sektör vitrini, AI video)
+[siteLocales, homeLocales, tplCardLocales, tplRequestLocales, projectsLocales, aiAdsLocales].forEach((locales) => {
+  Object.entries(locales).forEach(([lng, bundle]) => {
+    i18n.addResourceBundle(lng, 'translation', bundle, true, true);
+  });
+});

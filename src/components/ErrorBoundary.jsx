@@ -1,11 +1,22 @@
 import { Component } from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { getLocale, localizedPath } from '../lib/locale';
+import { EMAIL, PHONE, PHONE_HREF } from '../data/contact';
+import './sea/sea.css';
+import './sea/sea-page.css';
+
+// Uygulama çökünce görünen ekran. Yönlendirici, çeviri ve 3B sahne de çökmüş olabilir;
+// bu yüzden hiçbirine dayanmaz: düz bağlantı, kendi metinleri, hareketsiz deniz.
+const TEXT = {
+  tr: ['Sayfa açılamadı.', 'Beklenmedik bir hata oldu. Sayfayı yenilemek çoğu zaman yeterlidir. Sürerse bizi arayın ya da yazın.', 'Sayfayı yenile', 'Ana sayfaya dön'],
+  en: ['This page could not open.', 'Something unexpected went wrong. Reloading the page usually fixes it. If it does not, call or write to us.', 'Reload the page', 'Back to the homepage'],
+  de: ['Die Seite konnte nicht geöffnet werden.', 'Es ist ein unerwarteter Fehler aufgetreten. Meist hilft es, die Seite neu zu laden. Falls nicht, rufen oder schreiben Sie uns.', 'Seite neu laden', 'Zur Startseite'],
+};
 
 export default class ErrorBoundary extends Component {
-  state = { hasError: false, error: null };
+  state = { hasError: false };
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
 
   componentDidCatch(error, info) {
@@ -13,26 +24,22 @@ export default class ErrorBoundary extends Component {
   }
 
   render() {
+    // eslint-disable-next-line react/prop-types
     if (!this.state.hasError) return this.props.children;
 
+    const locale = getLocale();
+    const [title, text, reload, home] = TEXT[locale];
     return (
-      <div className="min-h-screen bg-[#0c0c16] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl p-8 text-center">
-          <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
-            <AlertTriangle size={28} className="text-red-400" />
+      <div className="dz dz-page">
+        <main className="sp-crash" role="alert">
+          <h1>{title}</h1>
+          <p className="dz-lead">{text}</p>
+          <div className="dz-row">
+            <button type="button" className="dz-btn" onClick={() => window.location.reload()}>{reload}</button>
+            <a href={localizedPath('/', locale)} className="dz-link">{home}</a>
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">Bir şeyler ters gitti</h2>
-          <p className="text-gray-400 text-sm mb-6">
-            Beklenmedik bir hata oluştu. Sayfayı yenileyerek tekrar deneyebilirsiniz.
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="flex items-center gap-2 mx-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-colors"
-          >
-            <RotateCcw size={15} />
-            Sayfayı Yenile
-          </button>
-        </div>
+          <p><a href={PHONE_HREF}>{PHONE}</a><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+        </main>
       </div>
     );
   }

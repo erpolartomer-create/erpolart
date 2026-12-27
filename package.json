@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.103.0",
-    "axios": "^1.13.6",
+    "axios": "^1.22.0",
     "dodopayments": "^2.31.2",
     "framer-motion": "^12.38.0",
     "i18next": "^25.10.5",

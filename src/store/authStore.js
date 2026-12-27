@@ -1,19 +1,27 @@
 import { create } from 'zustand';
+import { LOCALES, localizedPath, originUrl } from '../lib/locale';
 import i18n from '../i18n';
 import { supabase } from '../lib/supabase';
+import copy from '../locales/seaPages';
 
-const translateAuthError = (message) => {
-  if (!message) return 'Bir hata oluştu.';
-  if (message.includes('Invalid login credentials')) return 'E-posta veya şifre hatalı.';
-  if (message.includes('Email not confirmed')) return 'E-posta adresiniz henüz doğrulanmadı. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin.';
-  if (message.includes('User already registered')) return 'Bu e-posta adresi zaten kayıtlı. Giriş yapmayı deneyin.';
-  if (message.includes('Password should be at least')) return 'Şifre en az 6 karakter olmalıdır.';
-  if (message.includes('Unable to validate email address')) return 'Geçersiz e-posta adresi formatı.';
-  if (message.includes('rate limit') || message.includes('over_email_send_rate_limit') || message.includes('Email rate limit')) return 'E-posta gönderme limiti aşıldı. Lütfen birkaç dakika bekleyin.';
-  if (message.includes('signup is disabled')) return 'Kayıt şu anda devre dışı.';
-  if (message.includes('Too many requests')) return 'Çok fazla deneme. Lütfen biraz bekleyin.';
-  if (message.includes('Network request failed')) return 'Bağlantı hatası. İnternet bağlantınızı kontrol edin.';
-  return message;
+const ADMIN_EMAIL = 'hello@erpolart.com';
+const lang = () => (LOCALES.includes(i18n.language) ? i18n.language : 'tr');
+// Hata metinleri sayfanın dilindedir (locales/seaPages.js → auth.err); sunucunun ham iletisi müşteriye gösterilmez
+const words = () => copy[lang()].auth.err;
+const translateAuthError = (message = '') => {
+  const e = words();
+  const has = (...parts) => parts.some((p) => message.includes(p));
+  if (has('Invalid login credentials')) return e.invalid;
+  if (has('Email not confirmed')) return e.unconfirmed;
+  if (has('User already registered')) return e.exists;
+  if (has('Password should be at least')) return e.short;
+  if (has('Unable to validate email address')) return e.email;
+  if (has('rate limit', 'over_email_send_rate_limit', 'Email rate limit')) return e.rate;
+  if (has('signup is disabled')) return e.disabled;
+  if (has('Too many requests')) return e.many;
+  if (has('Network request failed', 'Failed to fetch', 'NetworkError')) return e.network;
+  if (message) console.warn('Oturum hatası:', message);
+  return e.generic;
 };
 
 const useAuthStore = create((set) => ({
@@ -28,8 +36,8 @@ const useAuthStore = create((set) => ({
   // Müşteri Girişi (Admin bu kapıdan giremez)
   login: async (email, password) => {
     set({ loading: true, error: null });
-    if (email === 'hello@erpolart.com') {
-      const msg = 'Yönetici hesabıyla buradan girilemez. Lütfen /admin/login adresini kullanın.';
+    if (email.trim().toLowerCase() === ADMIN_EMAIL) {
+      const msg = copy[lang()].auth.admin;
       set({ error: msg, loading: false });
       throw new Error(msg);
     }
@@ -48,12 +56,19 @@ const useAuthStore = create((set) => ({
       password,
       options: {
         data: { full_name: name, lang: i18n.language },
-        emailRedirectTo: `${window.location.origin}/auth?verified=true&lang=${i18n.language}`,
+        emailRedirectTo: originUrl(`/auth?verified=true&lang=${i18n.language}`),
       }
     });
     if (error) {
       set({ error: translateAuthError(error.message), loading: false });
       throw error;
+    }
+    // Kayıtlı bir adresle yeniden kayıt: Supabase hata vermez, kimliksiz boş bir kullanıcı döndürür ve e-posta göndermez.
+    // "E-postanıza bakın" demek müşteriyi boşuna bekletirdi.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0 && !data.session) {
+      const err = new Error('User already registered');
+      set({ error: translateAuthError(err.message), loading: false });
+      throw err;
     }
     // Email onayı devre dışıysa session hemen döner → kullanıcı zaten giriş yapmış
     if (data.session) {
@@ -64,11 +79,11 @@ const useAuthStore = create((set) => ({
     return data;
   },
 
-  // Müşteri Çıkışı (Sadece müşteri store'u — her zaman /login'e gider)
+  // Müşteri çıkışı: müşteri kendi dilindeki giriş sayfasına döner
   logout: async () => {
     await supabase.auth.signOut();
     set({ user: null, error: null, isInitialized: true, loading: false });
-    window.location.href = '/login';
+    window.location.href = localizedPath('/login', lang());
   }
 }));
 

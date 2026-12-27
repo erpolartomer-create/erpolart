@@ -1,69 +1,50 @@
 import { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
-import {
-  Sparkles, Check, Loader2,
-  User, Mail, Phone, Building2, MessageSquare,
-  Lock, ShieldCheck, CreditCard, X,
-} from 'lucide-react';
+import { Check, Loader2, Lock } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import useAuthStore from '../store/authStore';
 import API from '../services/api';
+import { TRY_PER_USD } from '../data/webPricing';
+import { LAST_CHECKOUT, PENDING_ORDER, keep, kept } from '../lib/keep';
+import account from '../locales/seaAccount';
 
-// ─── Currency detection ───────────────────────────────────────────────────────
-const CURRENCY_SYMBOLS = { TL: '₺', USD: '$', EUR: '€', GBP: '£' };
+// ─── Para birimi ───────────────────────────────────────────────────────
+const CURRENCY_SYMBOLS = { TL: '₺', USD: '$' };
 
-// PayTR'de şu an sadece TL aktif. Diğerleri onaylanınca buraya eklenir:
-// örn. ['TL', 'USD', 'EUR', 'GBP']
-const ACTIVE_CURRENCIES = ['TL'];
-
-const detectCurrency = () => {
-  const lang = (navigator.language || navigator.languages?.[0] || 'en').toLowerCase();
-  let detected = 'USD';
-  if (lang.startsWith('tr')) detected = 'TL';
-  else if (lang === 'en-gb') detected = 'GBP';
-  else if (['de','fr','it','es','nl','pt','pl','cs','ro'].some(l => lang.startsWith(l))) detected = 'EUR';
-  // Sadece aktif para birimlerine izin ver; değilse TL'ye düş
-  return ACTIVE_CURRENCIES.includes(detected) ? detected : 'TL';
+// ─── Bekleyen siparişin yeniden kullanımı ─────────────────────────────────────
+// Aynı sepet için tekrar "Öde"ye basıldığında (ör. başarısız bir denemeden sonra)
+// her seferinde yeni sipariş açmak yerine bekleyen sipariş yeniden kullanılır.
+// Anahtar, sipariş içeriğinin özetidir (kişisel veri sessionStorage'a yazılmaz).
+const REUSE_KEY = 'erpolart_checkout_order';
+const REUSE_TTL_MS = 30 * 60 * 1000;
+const hashPayload = (payload) => {
+  const s = JSON.stringify(payload);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return `${s.length}:${h}`;
+};
+const readReusableOrder = (key) => {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(REUSE_KEY) || 'null');
+    return v && v.key === key && Date.now() - v.ts < REUSE_TTL_MS ? v.orderId : null;
+  } catch { return null; }
+};
+const saveReusableOrder = (key, orderId) => {
+  try { sessionStorage.setItem(REUSE_KEY, JSON.stringify({ key, orderId, ts: Date.now() })); } catch { /* yut */ }
+};
+const clearReusableOrder = () => {
+  try { sessionStorage.removeItem(REUSE_KEY); } catch { /* yut */ }
 };
 
 // ─── Source config ────────────────────────────────────────────────────────────
-const SOURCE_CONFIG = {
-  projects: {
-    accent: 'text-cyan', border: 'border-cyan/30', bg: 'bg-cyan/10',
-    badgeBg: 'bg-cyan/10 border-cyan/20 text-cyan', cta: 'bg-cyan text-black hover:bg-cyan/80',
-    shimmer: 'bg-gradient-to-r from-transparent via-cyan/35 to-transparent',
-    glow: 'bg-cyan/5', grad: 'from-indigo via-violet to-cyan',
-  },
-  saas: {
-    accent: 'text-amber-400', border: 'border-amber-400/30', bg: 'bg-amber-400/10',
-    badgeBg: 'bg-amber-400/10 border-amber-400/25 text-amber-400', cta: 'bg-amber-500 text-black hover:bg-amber-400',
-    shimmer: 'bg-gradient-to-r from-transparent via-amber-400/35 to-transparent',
-    glow: 'bg-amber-400/5', grad: 'from-amber-300 via-amber-500 to-amber-600',
-  },
-  automations: {
-    accent: 'text-emerald-400', border: 'border-emerald-400/30', bg: 'bg-emerald-400/10',
-    badgeBg: 'bg-emerald-400/10 border-emerald-400/25 text-emerald-400', cta: 'bg-emerald-400 text-black hover:bg-emerald-300',
-    shimmer: 'bg-gradient-to-r from-transparent via-emerald-400/35 to-transparent',
-    glow: 'bg-emerald-400/5', grad: 'from-emerald-300 via-teal-400 to-cyan',
-  },
-};
-
 // ─── Input field component ────────────────────────────────────────────────────
-const Field = ({ label, icon: Icon, error, className = '', ...props }) => (
+/* eslint-disable react/prop-types */
+const Field = ({ label, error, className = '', ...props }) => (
   <div className={className}>
-    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 flex items-center gap-1.5 mb-1.5">
-      {Icon && <Icon size={10} className="text-gray-600" />}{label}
-    </label>
-    <input
-      {...props}
-      className={`w-full bg-white/5 border rounded-xl px-4 py-3 text-white text-sm font-medium outline-none transition-all placeholder:text-gray-700
-        focus:border-white/30 focus:bg-white/8
-        ${error ? 'border-red-500/40' : 'border-white/10 hover:border-white/20'}`}
-    />
-    {error && <p className="text-[10px] text-red-400 mt-1">{error}</p>}
+    <label className="sp-field">{label}<input {...props} aria-invalid={error ? true : undefined} /></label>
+    {error && <p className="sp-error">{error}</p>}
   </div>
 );
 
@@ -82,14 +63,13 @@ const OrderPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { id } = useParams();
-  // Giriş (OAuth) tam-sayfa redirect'i location.state'i kaybeder → sessionStorage yedeği
+  // Giriş sayfayı baştan açınca location.state kaybolur: seçim tarayıcıdaki kayıttan gelir (lib/keep.js)
   const orderDataState = location.state?.source
     ? location.state
-    : (() => {
-        if (id) return null; // template/proposal akışı ID ile çalışır, yedeğe gerek yok
-        try { return JSON.parse(sessionStorage.getItem('erpolart_pending_order') || 'null'); }
-        catch { return null; }
-      })();
+    : id ? null : kept(PENDING_ORDER); // teklif akışı ID ile çalışır, kayda gerek yok
+  // Ödemesi tamamlanmamış bir siparişten gelindiyse yeni sipariş açılmaz, o sipariş ödenir
+  const retryOrderId = location.state?.retryOrderId || orderDataState?.retryOrderId || null;
+  const retryAmount = location.state?.retryAmount ?? orderDataState?.retryAmount ?? null;
   const { user } = useAuthStore();
 
   // Billing form
@@ -113,8 +93,12 @@ const OrderPage = () => {
   const [paytrData, setPaytrData] = useState(null);
   const hiddenFormRef = useRef(null);
 
-  const [currency, setCurrency] = useState(detectCurrency);
-  const [rates, setRates] = useState({ TRY: 38, EUR: 0.92, GBP: 0.79 });
+  // Türkçe sayfa: sabit ₺ (TRY_PER_USD). Diğer diller: PayTR'de dolar açıksa sabit $,
+  // değilse günün kuruyla ₺ (kur ve açık para birimleri backend'den gelir).
+  const isTr = (i18n.language || 'tr').startsWith('tr');
+  const [rates, setRates] = useState(null);
+  const [usdActive, setUsdActive] = useState(false);
+  const currency = !isTr && usdActive ? 'USD' : 'TL';
 
   const isProposal = location.pathname.includes('/proposal/');
 
@@ -130,7 +114,7 @@ const OrderPage = () => {
   // Exchange rates — backend üzerinden (CSP open.er-api.com'a izin vermiyor)
   useEffect(() => {
     API.get('/payment/rates')
-      .then(({ data }) => { if (data?.rates) setRates(data.rates); })
+      .then(({ data }) => { if (data?.rates) setRates(data.rates); setUsdActive(Boolean(data?.currencies?.includes('USD'))); })
       .catch(() => {});
   }, []);
 
@@ -161,7 +145,7 @@ const OrderPage = () => {
         } else {
           const { data, error } = await supabase.from('templates').select('*').eq('id', id).single();
           if (error) throw error;
-          if (data.is_sold || data.status === 'sold') { navigate('/templates', { replace: true }); return; }
+          if (data.is_sold || data.status === 'sold') { navigate('/projects', { replace: true }); return; }
           const p = parseFloat(String(data.price).replace(/[$,]/g, '')) || 0;
           setDynamicOrderData({ source: 'projects', tier: data.tier === 4 ? 'Platinum' : data.tier === 3 ? 'Premium' : data.tier === 2 ? 'Pro' : 'Corporate', base: p, extras: [], extTotal: 0, total: p, maintenance: false, monthly: 0, projectName: data.name });
         }
@@ -172,14 +156,15 @@ const OrderPage = () => {
   }, [id, isProposal, orderDataState, navigate]);
 
   // PayTR'ye gönderim başladıysa (paytrData) asla /projects'e atma — yoksa gizli form gönderilemez
-  useEffect(() => { if (!orderDataState?.source && !id && !paytrData) navigate('/projects', { replace: true }); }, [orderDataState, id, navigate, paytrData]);
+  // Sepet yoksa fiyat hesaplayıcıya döner (sayfanın başına değil)
+  useEffect(() => { if (!orderDataState?.source && !id && !paytrData) navigate('/projects#fiyat', { replace: true }); }, [orderDataState, id, navigate, paytrData]);
 
   // Auto-submit hidden form when paytrData is ready
   useEffect(() => {
     if (paytrData && hiddenFormRef.current) {
+      // Seçim kaydı burada silinmez: ödeme geçmezse müşteri "Yeniden dene" ile aynı sepete döner.
+      // Ödeme alınınca sipariş sayfası siler (OrderSuccessPage).
       hiddenFormRef.current.submit();
-      // Form gönderildi (PayTR'ye gidiliyor) → bekleyen sipariş yedeğini temizle
-      try { sessionStorage.removeItem('erpolart_pending_order'); } catch { /* yut */ }
     }
   }, [paytrData]);
 
@@ -212,21 +197,23 @@ const OrderPage = () => {
     : null;
   // Taksit seçenekleri: hem mağaza maksimumu hem de o markada oranı OLAN taksitler
   const installmentOptions = [2, 3, 6, 9, 12].filter(
-    n => n <= maxInstallment && brandRates && Number(brandRates[n]) > 0
+    n => currency === 'TL' && n <= maxInstallment && brandRates && Number(brandRates[n]) > 0
   );
   const installmentAvailable = installmentOptions.length > 0;
 
   if (loadingData || (!orderDataState?.source && !dynamicOrderData)) {
     return (
-      <div className="min-h-screen bg-deep-black flex items-center justify-center">
-        <div className="relative"><Loader2 className="text-indigo animate-spin" size={48} strokeWidth={1} /><div className="absolute inset-0 bg-indigo/20 blur-xl rounded-full animate-pulse" /></div>
-      </div>
+      <div className="sp-mine" role="status"><Loader2 className="animate-spin" size={32} aria-label={t('common.loading')} /></div>
     );
   }
 
   const orderData = orderDataState || dynamicOrderData;
-  const { source, tier, base, extras = [], extTotal = 0, total, maintenance = false, monthly = 0 } = orderData;
-  const sc = SOURCE_CONFIG[source] || SOURCE_CONFIG.projects;
+  const { source, tier, base, extras = [], total, monthly = 0 } = orderData;
+  // Aylık bakım / yönetim seçimi (otomasyon sayfası bunu `management` adıyla gönderir).
+  const wantsMaintenance = Boolean(orderData.maintenance || orderData.management) && Number(monthly) > 0;
+  // Bugün tahsil edilecek tutar (USD): proje bedeli + seçildiyse bakımın ilk ayı.
+  // Yalnızca gösterim içindir — sunucu aynı hesabı kendi fiyat tablosundan yapar.
+  const payTotal = Number(total) + (wantsMaintenance ? Number(monthly) : 0);
   const sourceName = orderData.projectName || t(`orderPage.summary.source.${source}`);
 
   // Paket adı ve ek hizmet adlarını sayfa diline göre yerelleştir (ham anahtar yerine).
@@ -239,15 +226,16 @@ const OrderPage = () => {
   const tierLabel = t(_tierKey, { defaultValue: tier });
   const extraLabel = (k) => t(`${_prefix}.pricing.extras.${k}`, { defaultValue: k });
 
-  const convertPrice = (usd) => {
-    if (!usd) return 0;
-    if (currency === 'USD') return Number(usd);
-    return Number(usd) * (rates[currency === 'TL' ? 'TRY' : currency] || 1);
-  };
+  const activeRate = currency === 'USD' ? 1 : isTr ? TRY_PER_USD : (Number(rates?.TRY) || null);
+  // Almanca sayfada binlik ayırıcı noktadır ("$1,360" orada 1 dolar 36 sent diye okunur)
+  const fmtUsd = (usd) => `$${(Number(usd) || 0).toLocaleString((i18n.language || '').startsWith('de') ? 'de-DE' : 'en-US', { maximumFractionDigits: 2 })}`;
   const fmt = (usd) => {
-    const v = convertPrice(usd);
-    const s = CURRENCY_SYMBOLS[currency] || '$';
-    return currency === 'TL' ? `${s}${Math.round(v).toLocaleString()}` : `${s}${v.toFixed(2)}`;
+    // Kur yoksa uydurma bir kurla TL göstermek yerine liste fiyatını (USD) göster.
+    if (!activeRate || currency === 'USD') return fmtUsd(usd);
+    // Kuruşlu tutar kuruşuyla gösterilir: ekrandaki tutar karttan çekilenle aynı olsun.
+    const v = Math.round((Number(usd) || 0) * activeRate * 100) / 100;
+    const digits = Number.isInteger(v) ? 0 : 2;
+    return `${CURRENCY_SYMBOLS.TL}${v.toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
   };
 
   // Taksitli toplam (vade farkı dahil) — USD cinsinden döner, fmt ile formatlanır.
@@ -255,7 +243,7 @@ const OrderPage = () => {
   const installmentTotalUsd = (n) => {
     const oran = brandRates ? Number(brandRates[n]) : 0;
     if (!(oran > 0 && oran < 100)) return null;
-    return Number(total) / ((100 - oran) / 100);
+    return payTotal / ((100 - oran) / 100);
   };
   const selectedInstTotalUsd = installment !== '0' ? installmentTotalUsd(Number(installment)) : null;
 
@@ -267,7 +255,7 @@ const OrderPage = () => {
     if (!billing.phone.trim()) e.phone = t('checkout.vPhone');
     if (!card.owner.trim())    e.cardOwner = t('checkout.vCardOwner');
     const rawCard = card.number.replace(/\s/g, '');
-    if (rawCard.length !== 16) e.cardNumber = t('checkout.vCardNumber');
+    if (rawCard.length < 15 || rawCard.length > 16) e.cardNumber = t('checkout.vCardNumber');
     const expiryDigits = card.expiry.replace(/\D/g, '');
     if (expiryDigits.length !== 4) e.expiry = t('checkout.vExpiry');
     if (card.cvv.length < 3)   e.cvv = t('checkout.vCvv');
@@ -281,31 +269,23 @@ const OrderPage = () => {
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setErrors({});
     setSubmitting(true);
+    // Ödeme geçmezse dönülecek yer: bu sayfa ve (hesaplayıcıdan gelindiyse) aynı seçim
+    keep(LAST_CHECKOUT, location.pathname);
+    if (!id) keep(PENDING_ORDER, orderData);
 
+    const lang = (i18n.language || 'tr').slice(0, 2);
     try {
       // 1. Create order
-      const lang = (i18n.language || 'tr').slice(0, 2);
       const orderPayload = isProposal
         ? { proposalId: id, isProposal: true, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, notes: billing.notes || null }
         : id
           ? { templateId: id, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, notes: billing.notes || null }
-          : { direct_amount: total, tier, source, extras, pages: orderData.pages, langCount: orderData.langCount, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, notes: billing.notes || null };
+          : { tier, source, extras, pages: orderData.pages, langCount: orderData.langCount, maintenance: wantsMaintenance, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, notes: billing.notes || null };
 
-      const { data: orderResult } = await API.post('/orders', orderPayload);
-      const orderId = orderResult.order.id;
-      // NOT: sessionStorage'ı burada SİLME — setPaytrData re-render'ında orderData
-      // null olup /projects'e bounce'a sebep oluyordu. Form gönderilince silinir.
-
-      // 2. Get PayTR Direct API token
-      // ÖNEMLİ: ok/fail URL'leri backend'e (Railway) işaret eder.
-      // PayTR bu URL'lere POST atar; Express POST'u karşılayıp 302 ile frontend'e yönlendirir.
-      // (Cloudflare statik SPA POST'a index.html döndüremez.)
-      const apiBase = import.meta.env.VITE_API_URL;
-
-      const { data: tokenData } = await API.post('/payment/paytr-direct-token', {
+      // 2. PayTR Direkt API token
+      // Dönüş (ok/fail) adresleri sunucuda sabittir; istemciden gönderilmez.
+      const requestToken = (orderId) => API.post('/payment/paytr-direct-token', {
         orderId,
-        merchantOkUrl:   `${apiBase}/api/payment/success/${orderId}`,
-        merchantFailUrl: `${apiBase}/api/payment/fail`,
         userPhone:        billing.phone,
         userName:         billing.name,
         installment_count: installment,
@@ -313,15 +293,58 @@ const OrderPage = () => {
         cardType:          binInfo?.brand || '',
       });
 
+      // Aynı sepet için bekleyen bir sipariş varsa onu yeniden kullan (yeni sipariş açma).
+      // Tutar da anahtardadır: panelden düzenlenen teklif, eski tutarla bekleyen siparişi kullanmaz.
+      const payloadKey = hashPayload({ ...orderPayload, payTotal });
+      // Yeniden denenen sipariş yalnızca tutarı bu sayfada görünenle aynıysa kullanılır
+      const retryId = retryOrderId && (retryAmount == null || Number(retryAmount) === Number(total)) ? retryOrderId : null;
+      let orderId = readReusableOrder(payloadKey) || retryId;
+      let tokenData = null;
+      let fresh = false;
+      if (orderId) {
+        try {
+          ({ data: tokenData } = await requestToken(orderId));
+        } catch (reuseErr) {
+          // Sipariş artık kullanılamıyor (ödenmiş / silinmiş / başka hesaba ait) → yenisini aç.
+          const st = reuseErr?.response?.status;
+          const code = reuseErr?.response?.data?.code;
+          if (code === 'ORDER_NOT_PAYABLE' && orderId === retryId) {
+            // Yeniden denenen siparişin ödemesi bu arada alınmış: ikinci sipariş açma, siparişin sayfasını göster
+            navigate(`/order-success/${retryId}`, { replace: true });
+            return;
+          }
+          if (st === 403 || st === 404 || code === 'ORDER_NOT_PAYABLE') {
+            clearReusableOrder();
+            orderId = null;
+          } else {
+            throw reuseErr;
+          }
+        }
+      }
+      if (!orderId) {
+        fresh = true;
+        const { data: orderResult } = await API.post('/orders', orderPayload);
+        orderId = orderResult.order.id;
+        saveReusableOrder(payloadKey, orderId);
+        // NOT: 'erpolart_pending_order' yedeğini burada SİLME — setPaytrData
+        // re-render'ında orderData null olup /projects'e bounce'a sebep oluyordu.
+        ({ data: tokenData } = await requestToken(orderId));
+      }
+
       // 3. Trigger auto-submit of hidden form (card data + paytrData → paytr.com/odeme)
       setPaytrData(tokenData);
 
-      // Lead capture (fire-and-forget)
-      supabase.from('leads').insert({ name: billing.name, email: billing.email, phone: billing.phone, company: billing.company || null, message: billing.notes || null, service_type: source, budget: String(total), timeline: tier, project_code: 'erpolart' }).then(() => {}).catch(() => {});
+      // Lead capture (fire-and-forget); yeniden denemede aynı kayıt ikinci kez açılmaz
+      if (fresh) supabase.from('leads').insert({ name: billing.name, email: billing.email, phone: billing.phone, company: billing.company || null, message: billing.notes || null, service_type: source, budget: String(total), timeline: tier, project_code: 'erpolart' }).then(() => {}).catch(() => {});
 
     } catch (err) {
       console.error('Checkout error:', err);
-      setErrors({ _global: err?.response?.data?.error || err?.response?.data?.message || t('checkout.errGeneric') });
+      // Bilinen durumlar sayfanın dilinde söylenir; sunucunun Türkçe iletisi yalnızca Türkçe sayfada gösterilir
+      const code = err?.response?.data?.code;
+      const said = account[lang]?.order || account.tr.order;
+      const known = { OFFER_PAID: said.paidOffer, ORDER_NOT_PAYABLE: said.paid }[code];
+      const fromServer = isTr ? (err?.response?.data?.error || err?.response?.data?.message) : null;
+      setErrors({ _global: known || fromServer || t('checkout.errGeneric') });
       setSubmitting(false);
     }
   };
@@ -333,7 +356,7 @@ const OrderPage = () => {
 
   return (
     <>
-      <Helmet><title>Güvenli Ödeme - ErpolArt</title></Helmet>
+      <Helmet><title>{`${t('checkout.titlePre')} ${t('checkout.titleAccent')} | ErpolArt`}</title></Helmet>
 
       {/* Hidden PayTR Direct API form — auto-submitted when paytrData is ready */}
       {paytrData && (
@@ -369,256 +392,89 @@ const OrderPage = () => {
         </form>
       )}
 
-      <div className="pt-20 pb-24 min-h-screen bg-deep-black relative overflow-x-clip">
-        {/* Background */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute inset-0 bg-[linear-gradient(var(--grid-color)_1px,transparent_1px),linear-gradient(90deg,var(--grid-color)_1px,transparent_1px)] bg-[size:40px_40px]" />
-          <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] ${sc.glow} blur-[200px] rounded-full`} />
-        </div>
+      <div className="sp-mine">
+        <h1>{t('checkout.titlePre')} {t('checkout.titleAccent')}</h1>
+        <p className="dz-lead">{t('checkout.subtitle')}</p>
 
-        <div className="container mx-auto px-4 lg:px-10 relative z-10 max-w-6xl">
+        <form onSubmit={handleSubmit} className="sp-pay" noValidate>
+          <div>
+            <section>
+              <h2>{t('checkout.billingTitle')}</h2>
+              <div className="sp-form">
+                <Field label={t('checkout.name')} autoComplete="name" value={billing.name} onChange={e => setBilling({ ...billing, name: e.target.value })} error={errors.name} />
+                <Field label={t('checkout.email')} type="email" autoComplete="email" value={billing.email} onChange={e => setBilling({ ...billing, email: e.target.value })} error={errors.email} />
+                <Field label={t('checkout.phone')} type="tel" autoComplete="tel" value={billing.phone} onChange={e => setBilling({ ...billing, phone: e.target.value })} error={errors.phone} />
+                <Field label={t('checkout.company')} autoComplete="organization" value={billing.company} onChange={e => setBilling({ ...billing, company: e.target.value })} />
+                <label className="sp-field sp-full">{t('checkout.notes')}<textarea rows={2} placeholder={t('checkout.notesPlaceholder')} value={billing.notes} onChange={e => setBilling({ ...billing, notes: e.target.value })} /></label>
+              </div>
+            </section>
 
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[10px] font-black uppercase tracking-[0.3em] mb-5 ${sc.badgeBg}`}>
-              <Sparkles size={10} />{sourceName}
-            </div>
-            <h1 className="text-3xl md:text-5xl font-display font-black italic tracking-tighter leading-none mb-2">
-              <span className="text-white">{t('checkout.titlePre')} </span>
-              <span className={`text-transparent bg-clip-text bg-gradient-to-r ${sc.grad} pr-1`}>{t('checkout.titleAccent')}</span>
-            </h1>
-            <p className="text-gray-500 text-sm">{t('checkout.subtitle')}</p>
+            <section>
+              <h2>{t('checkout.cardTitle')}</h2>
+              <div className="sp-form">
+                <Field className="sp-full" label={t('checkout.cardNumber')} autoComplete="cc-number" placeholder="0000 0000 0000 0000" value={card.number} onChange={e => setCard({ ...card, number: formatCardNumber(e.target.value) })} maxLength={19} inputMode="numeric" error={errors.cardNumber} />
+                <Field className="sp-full" label={t('checkout.cardOwner')} autoComplete="cc-name" value={card.owner} onChange={e => setCard({ ...card, owner: e.target.value.toUpperCase() })} error={errors.cardOwner} />
+                <Field label={t('checkout.expiry')} autoComplete="cc-exp" placeholder="MM / YY" value={card.expiry} onChange={e => setCard({ ...card, expiry: formatExpiry(e.target.value) })} maxLength={7} inputMode="numeric" error={errors.expiry} />
+                <Field label="CVV" type="password" autoComplete="cc-csc" placeholder="•••" value={card.cvv} onChange={e => setCard({ ...card, cvv: e.target.value.replace(/\D/g, '').slice(0, 4) })} maxLength={4} inputMode="numeric" error={errors.cvv} />
+                <div className="sp-full">
+                  <label className="sp-field">{t('checkout.installmentLabel')}
+                    <select value={installment} onChange={e => setInstallment(e.target.value)} disabled={!installmentAvailable}>
+                      <option value="0">{t('checkout.single')} — {fmt(payTotal)}</option>
+                      {installmentAvailable && installmentOptions.map(n => {
+                        const totalN = installmentTotalUsd(n);
+                        const label = totalN
+                          ? `${n} ${t('checkout.installmentWord')} · ${fmt(totalN / n)}${t('checkout.perMonth')}`
+                          : `${n} ${t('checkout.installmentWord')}`;
+                        return <option key={n} value={String(n)}>{label}</option>;
+                      })}
+                    </select>
+                  </label>
+                  {/* Taksitli toplam (vade farkı dahil) ve kart tespiti */}
+                  {selectedInstTotalUsd && (
+                    <p className="sp-hint">{installment} × {fmt(selectedInstTotalUsd / Number(installment))} = <b>{fmt(selectedInstTotalUsd)}</b> {t('checkout.withInterest')}</p>
+                  )}
+                  {cardDigits.length >= 6 && binInfo && (
+                    <p className="sp-hint">
+                      {binInfo.status === 'success'
+                        ? [binInfo.schema, binInfo.bank, !installmentAvailable && t('checkout.installmentNoCard')].filter(Boolean).join(' · ')
+                        : t('checkout.foreignCard')}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
           </div>
 
-          <form onSubmit={handleSubmit}>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-              {/* ── LEFT: Sipariş özeti + fatura bilgileri ── */}
-              <div className="space-y-4">
-
-                {/* Order Summary */}
-                <div className={`relative rounded-[1.75rem] border bg-surface/20 backdrop-blur-xl p-5 overflow-hidden ${sc.border}`}>
-                  <div className={`absolute top-0 left-0 right-0 h-px ${sc.shimmer}`} />
-
-                  {/* Currency Switcher — sadece birden fazla aktif para birimi varsa göster */}
-                  {ACTIVE_CURRENCIES.length > 1 && (
-                    <div className="flex gap-1 mb-4 flex-wrap">
-                      {ACTIVE_CURRENCIES.map(c => (
-                        <button key={c} type="button" onClick={() => setCurrency(c)}
-                          className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-[0.1em] transition-all border
-                            ${currency === c ? `${sc.bg} ${sc.accent} ${sc.border}` : 'bg-transparent border-white/8 text-gray-600 hover:text-gray-400 hover:border-white/15'}`}>
-                          {CURRENCY_SYMBOLS[c]} {c}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <div className="text-[9px] font-black uppercase tracking-[0.3em] text-gray-600">{t('checkout.tier')}</div>
-                      <div className={`font-black text-base capitalize ${sc.accent}`}>{tierLabel}</div>
-                      <div className="text-xs text-gray-500">{sourceName}</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-600 mb-0.5">{t('checkout.total')}</div>
-                      <div className={`text-2xl font-display font-black tracking-tighter ${sc.accent}`}>{fmt(total)}</div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 py-3 border-t border-white/6 text-xs">
-                    <div className="flex justify-between"><span className="text-gray-500">{t('checkout.basePrice')}</span><span className="text-gray-300">{fmt(base)}</span></div>
-                    {extras.length > 0 && extras.map(k => <div key={k} className="flex justify-between pl-2"><span className="text-gray-600">· {extraLabel(k)}</span></div>)}
-                    {maintenance && monthly > 0 && <div className="flex justify-between"><span className="text-gray-500">{t('checkout.maintenanceFirst')}</span><span className="text-gray-300">+{fmt(monthly)}</span></div>}
-                  </div>
-
-                  <div className="space-y-1.5 pt-3 border-t border-white/6">
-                    {[t('checkout.trustCodes'), t('checkout.trustEmail'), t('checkout.trustLaunch')].map((item, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        <div className={`w-3 h-3 rounded-full flex items-center justify-center ${sc.bg}`}><Check size={7} className={sc.accent} /></div>
-                        <span className="text-[10px] text-gray-500">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Billing Info */}
-                <div className={`relative rounded-[1.75rem] border bg-surface/20 backdrop-blur-xl p-5 overflow-hidden ${sc.border}`}>
-                  <div className={`absolute top-0 left-0 right-0 h-px ${sc.shimmer}`} />
-                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-500 mb-4">{t('checkout.billingTitle')}</p>
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-3">
-                      <Field label={t('checkout.name')} icon={User} placeholder="John Doe" value={billing.name} onChange={e => setBilling({ ...billing, name: e.target.value })} error={errors.name} />
-                      <Field label={t('checkout.email')} icon={Mail} type="email" placeholder="omer@erpolart.com" value={billing.email} onChange={e => setBilling({ ...billing, email: e.target.value })} error={errors.email} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Field label={t('checkout.phone')} icon={Phone} type="tel" placeholder="+90 530..." value={billing.phone} onChange={e => setBilling({ ...billing, phone: e.target.value })} error={errors.phone} />
-                      <Field label={t('checkout.company')} icon={Building2} placeholder="Acme" value={billing.company} onChange={e => setBilling({ ...billing, company: e.target.value })} />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 flex items-center gap-1.5 mb-1.5"><MessageSquare size={10} className="text-gray-600" />{t('checkout.notes')}</label>
-                      <textarea rows={2} placeholder={t('checkout.notesPlaceholder')} value={billing.notes} onChange={e => setBilling({ ...billing, notes: e.target.value })}
-                        className="w-full bg-white/5 border border-white/10 hover:border-white/20 focus:border-white/30 rounded-xl px-4 py-3 text-white text-sm font-medium outline-none transition-all placeholder:text-gray-700 resize-none" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* ── RIGHT: Kart formu ── */}
-              <div className="space-y-4">
-                <div className={`relative rounded-[1.75rem] border bg-surface/20 backdrop-blur-xl p-5 overflow-hidden ${sc.border}`}>
-                  <div className={`absolute top-0 left-0 right-0 h-px ${sc.shimmer}`} />
-
-                  {/* Card logos */}
-                  <div className="flex items-center justify-between mb-5">
-                    <p className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-500 flex items-center gap-2"><CreditCard size={11} />{t('checkout.cardTitle')}</p>
-                    <div className="flex gap-1.5">
-                      {['VISA','MC','TROY','AMEX'].map(c => (
-                        <div key={c} className="px-2 py-0.5 rounded bg-white/8 border border-white/10 text-[8px] font-black text-gray-500 tracking-wider">{c}</div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    {/* Card number */}
-                    <Field
-                      label={t('checkout.cardNumber')}
-                      icon={CreditCard}
-                      placeholder="0000 0000 0000 0000"
-                      value={card.number}
-                      onChange={e => setCard({ ...card, number: formatCardNumber(e.target.value) })}
-                      maxLength={19}
-                      inputMode="numeric"
-                      error={errors.cardNumber}
-                    />
-
-                    {/* Card owner */}
-                    <Field
-                      label={t('checkout.cardOwner')}
-                      icon={User}
-                      placeholder="JOHN DOE"
-                      value={card.owner}
-                      onChange={e => setCard({ ...card, owner: e.target.value.toUpperCase() })}
-                      error={errors.cardOwner}
-                    />
-
-                    {/* Expiry + CVV */}
-                    <div className="grid grid-cols-2 gap-3">
-                      <Field
-                        label={t('checkout.expiry')}
-                        placeholder="MM / YY"
-                        value={card.expiry}
-                        onChange={e => setCard({ ...card, expiry: formatExpiry(e.target.value) })}
-                        maxLength={7}
-                        inputMode="numeric"
-                        error={errors.expiry}
-                      />
-                      <div>
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 flex items-center gap-1.5 mb-1.5">
-                          <Lock size={10} className="text-gray-600" />CVV
-                        </label>
-                        <input
-                          type="password"
-                          placeholder="•••"
-                          value={card.cvv}
-                          onChange={e => setCard({ ...card, cvv: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-                          maxLength={4}
-                          inputMode="numeric"
-                          className={`w-full bg-white/5 border rounded-xl px-4 py-3 text-white text-sm font-medium outline-none transition-all placeholder:text-gray-700 focus:border-white/30 ${errors.cvv ? 'border-red-500/40' : 'border-white/10 hover:border-white/20'}`}
-                        />
-                        {errors.cvv && <p className="text-[10px] text-red-400 mt-1">{errors.cvv}</p>}
-                      </div>
-                    </div>
-
-                    {/* Taksit */}
-                    <div>
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 block mb-1.5">{t('checkout.installmentLabel')}</label>
-                      <select
-                        value={installment}
-                        onChange={e => setInstallment(e.target.value)}
-                        disabled={!installmentAvailable}
-                        className="w-full bg-white/5 border border-white/10 hover:border-white/20 focus:border-white/30 rounded-xl px-4 py-3 text-white text-sm font-medium outline-none transition-all appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <option value="0" className="bg-surface text-white">{t('checkout.single')} — {fmt(total)}</option>
-                        {installmentAvailable && installmentOptions.map(n => {
-                          const totalN = installmentTotalUsd(n);
-                          const label = totalN
-                            ? `${n} ${t('checkout.installmentWord')} · ${fmt(totalN / n)}${t('checkout.perMonth')}`
-                            : `${n} ${t('checkout.installmentWord')}`;
-                          return <option key={n} value={String(n)} className="bg-surface text-white">{label}</option>;
-                        })}
-                      </select>
-                      {/* Taksitli toplam bilgisi (vade farkı dahil) */}
-                      {selectedInstTotalUsd && (
-                        <div className="mt-2 text-[11px] text-gray-400">
-                          {installment} × {fmt(selectedInstTotalUsd / Number(installment))} =
-                          <span className={`font-bold ${sc.accent}`}> {fmt(selectedInstTotalUsd)}</span>
-                          <span className="text-gray-600"> {t('checkout.withInterest')}</span>
-                        </div>
-                      )}
-                      {/* BIN tespit göstergesi */}
-                      {cardDigits.length >= 6 && binInfo && (
-                        <div className="mt-2 flex items-center gap-2 flex-wrap">
-                          {binInfo.status === 'success' ? (
-                            <>
-                              {binInfo.schema && <span className="px-2 py-0.5 rounded bg-white/8 border border-white/10 text-[9px] font-black text-gray-400 tracking-wider">{binInfo.schema}</span>}
-                              {binInfo.bank && <span className="text-[10px] text-gray-500">{binInfo.bank}</span>}
-                              {!installmentAvailable && <span className="text-[10px] text-amber-400/80">· {t('checkout.installmentNoCard')}</span>}
-                            </>
-                          ) : (
-                            <span className="text-[10px] text-gray-600">{t('checkout.foreignCard')}</span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Security info */}
-                <div className={`relative rounded-[1.75rem] border bg-surface/15 p-5 overflow-hidden ${sc.border}`}>
-                  <div className={`absolute top-0 left-0 right-0 h-px ${sc.shimmer}`} />
-                  <div className="space-y-2">
-                    {[
-                      { icon: ShieldCheck, text: t('checkout.secSsl') },
-                      { icon: Lock, text: t('checkout.secNoStore') },
-                      { icon: CreditCard, text: t('checkout.sec3d') },
-                    ].map(({ icon: Icon, text }) => (
-                      <div key={text} className="flex items-center gap-2">
-                        <Icon size={11} className={sc.accent} />
-                        <span className="text-[11px] text-gray-500">{text}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Error */}
-                {errors._global && (
-                  <div className="flex items-start gap-2 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
-                    <X size={14} className="mt-0.5 shrink-0" />{errors._global}
-                  </div>
-                )}
-
-                {/* Submit button */}
-                <motion.button
-                  type="submit"
-                  disabled={submitting}
-                  whileHover={{ scale: submitting ? 1 : 1.01 }}
-                  whileTap={{ scale: submitting ? 1 : 0.98 }}
-                  className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-black text-[12px] uppercase tracking-[0.15em] transition-all duration-300 disabled:opacity-60 ${sc.cta}`}
-                >
-                  {submitting ? (
-                    <><Loader2 size={15} className="animate-spin" />{t('checkout.preparing')}</>
-                  ) : (
-                    <><Lock size={14} />{fmt(selectedInstTotalUsd ?? total)} {t('checkout.payCta')}</>
-                  )}
-                </motion.button>
-
-                <p className="text-center text-[9px] text-gray-600">
-                  {t('checkout.legal1')} <span className="text-gray-400">{t('checkout.privacy')}</span> {t('checkout.and')} <span className="text-gray-400">{t('checkout.distance')}</span>{t('checkout.legal2')}
-                </p>
-              </div>
+          <aside className="sp-sum">
+            <h3>{isProposal ? sourceName : `${sourceName}: ${tierLabel}`}</h3>
+            {/* Teklifin içeriği kendi sayfasında yazar; burada yalnızca adı ve toplamı durur */}
+            {!isProposal && (
+              <dl>
+                <div><dt>{t('checkout.basePrice')}</dt><dd>{fmt(base)}</dd></div>
+                {extras.length > 0 && <div><dt>{t('checkout.extras')}<small>{extras.map(extraLabel).join(', ')}</small></dt><dd>{Number(orderData.extTotal) > 0 && fmt(orderData.extTotal)}</dd></div>}
+                {wantsMaintenance && <div><dt>{t('checkout.maintenanceFirst')}</dt><dd>{fmt(monthly)}</dd></div>}
+              </dl>
+            )}
+            <div className="sp-total">
+              <span>{t('checkout.total')}</span>
+              <p>{fmt(selectedInstTotalUsd ?? payTotal)}</p>
+              {!isTr && currency === 'TL' && <span>{fmtUsd(payTotal)}</span>}
             </div>
-          </form>
-        </div>
+            {!isTr && currency === 'TL' && <small>{t('checkout.chargedInTry')}</small>}
+            {errors._global && <p className="sp-stop" role="alert">{errors._global}</p>}
+            <button type="submit" disabled={submitting} className="dz-btn">
+              {submitting
+                ? <><Loader2 size={18} className="animate-spin" aria-hidden />{t('checkout.preparing')}</>
+                : <><Lock size={17} aria-hidden />{fmt(selectedInstTotalUsd ?? payTotal)} {t('checkout.payCta')}</>}
+            </button>
+            <small>
+              {t('checkout.legal1')} <Link to="/gizlilik-politikasi" target="_blank">{t('checkout.privacy')}</Link> {t('checkout.and')} <Link to="/mesafeli-satis-sozlesmesi" target="_blank">{t('checkout.distance')}</Link>{t('checkout.legal2')}
+            </small>
+            <ul>
+              {[!isProposal && 'trustCodes', 'trustEmail', !isProposal && 'trustLaunch', 'secSsl', 'secNoStore', 'sec3d'].filter(Boolean).map(k => <li key={k}><Check size={17} aria-hidden />{t(`checkout.${k}`)}</li>)}
+            </ul>
+          </aside>
+        </form>
       </div>
     </>
   );

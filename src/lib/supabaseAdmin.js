@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { sampleOn } from './sample';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -13,6 +14,7 @@ const originalSupabaseAdmin = createClient(supabaseUrl, supabaseAnonKey, {
 });
 
 const executeProxyQuery = async (state) => {
+  if (import.meta.env.DEV && sampleOn()) return (await import('../dev/adminSample.js')).run(state);
   try {
     const sessionRes = await originalSupabaseAdmin.auth.getSession();
     const token = sessionRes.data?.session?.access_token;

@@ -1,7 +1,22 @@
 import { translate } from '@vitalets/google-translate-api';
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
-import { SYSTEM_PROMPT } from '../config/systemPrompt.js';
+import { buildSystemPrompt } from '../config/systemPrompt.js';
+import { mailOwner } from '../utils/notifyOwner.js';
+import { adminCustomerRequestEmail } from '../templates/notifyEmails.js';
+import { PROJECTS_MAINT, PROJECTS_EXTRAS, projectsBasePrice, TRY_PER_USD } from '../config/pricing.js';
+
+// Özel proje fiyat tablosunun bot için özeti — rakamlar pricing.js'ten türetilir
+const usd = (n) => `$${Number(n).toLocaleString('en-US')} (₺${(Number(n) * TRY_PER_USD).toLocaleString('tr-TR')})`;
+const projectPriceSummary = () => {
+  const p = projectsBasePrice;
+  const x = PROJECTS_EXTRAS;
+  return [
+    `- Site: 1 sayfa ${usd(p(1))}, 2 sayfa ${usd(p(2))}, 3 sayfa ${usd(p(3))}, 5 sayfa ${usd(p(5))}, 8 sayfa ${usd(p(8))}, 10 sayfa ${usd(p(10))}, 14 sayfa ${usd(p(14))}, 20 sayfa ${usd(p(20))} (aradaki sayfa sayıları orantılı; hesaplayıcı 20 sayfaya kadar gösterir).`,
+    `- Ek hizmetler (sitedeki adlarıyla): e-ticaret +${usd(x.ecommerce)}, blog +${usd(x.blog)}, yönetim paneli +${usd(x.admin)}, rezervasyon sistemi +${usd(x.reservation)}, yorumlar bölümü +${usd(x.reviews)}, canlı sohbet +${usd(x.livechat)}, SEO paketi +${usd(x.seo)}, marka kimliği +${usd(x.branding)}, çoklu dil desteği: ek dil başına +${usd(x.multilang)}.`,
+    '- E-ticaret, blog, yönetim paneli ve rezervasyon sistemi tek ve iki sayfalık sitelere eklenemez.',
+  ].join('\n');
+};
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -48,75 +63,10 @@ export const translateText = async (req, res) => {
   }
 };
 
-/**
- * Supabase'den aktif template'leri çek ve bot için formatla
- */
-const fetchTemplatesForAI = async () => {
-  const { data, error } = await supabase
-    .from('templates')
-    .select('id, name, category, price, tier, is_sold, features, short_pitch, demo_url, preview_image, image_url')
-    .eq('status', 'available')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    console.error('[TEMPLATE FETCH ERROR]', error.message);
-    return { text: 'Şu an şablon verisi yüklenemiyor.', templates: [] };
-  }
-
-  if (!data || data.length === 0) return { text: 'Henüz aktif şablon bulunmuyor.', templates: [] };
-
-  const tierNames = { 1: 'Corporate', 2: 'Pro', 3: 'Premium', 4: 'Platinum' };
-  const monthlyFees = { Corporate: 29, Pro: 49, Premium: 150, Platinum: 250 };
-
-  const formatted = data.map((t) => {
-    const sold = t.is_sold
-      ? 'SATILDI — Bu mimari artık satışta değil.'
-      : 'MEVCUT — Tek seferlik satılır, satın alındığında katalogdan kalkar.';
-
-    let pitch = '';
-    if (typeof t.short_pitch === 'object' && t.short_pitch !== null) {
-      pitch = t.short_pitch.tr || t.short_pitch.en || '';
-    } else {
-      pitch = t.short_pitch || '';
-    }
-
-    const tierName = tierNames[t.tier] || t.tier;
-    const monthlyFee = monthlyFees[tierName] ?? 'N/A';
-
-    return `
---- ${t.name} ---
-Kategori: ${t.category}
-Fiyat: $${t.price}
-Seviye: ${tierName}
-Aylık Sistem Yönetimi: $${monthlyFee}/ay
-Durum: ${sold}
-Tanıtım: ${pitch}
-Detay Sayfası: /templates/${t.id}
-    `.trim();
-  }).join('\n\n');
-
-  return { text: formatted, templates: data };
-};
-
-// AI cevabındaki /templates/<id> referanslarını zengin ürün kartı verisine çevir.
-const localizedPitch = (v) => (v && typeof v === 'object') ? (v.tr || v.en || '') : (v || '');
-const buildProductsFromReply = (aiText, templates) => {
-  if (!aiText || !Array.isArray(templates)) return [];
-  const ids = [...new Set([...aiText.matchAll(/\/templates\/([0-9a-fA-F-]{8,})/g)].map(m => m[1]))];
-  return ids
-    .map(id => templates.find(t => String(t.id) === id))
-    .filter(Boolean)
-    .map(t => ({
-      id: t.id,
-      name: t.name,
-      category: t.category,
-      price: t.price,
-      tier: t.tier,
-      image: t.image_url || t.preview_image || null,
-      short_pitch: localizedPitch(t.short_pitch),
-      is_sold: t.is_sold,
-    }));
-};
+// Sohbette bırakılan iletişim bilgisi. Telefon: "0532 111 22 33", "(532) 111 2233", "+49 30 1234567"
+const EMAIL_RX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const PHONE_RX = /(?:\+|\b00)\d(?:[\s().\-/]{0,2}\d){7,13}|(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{2}[-.\s]?\d{2}/;
+const mailedLeads = new Set(); // hangi sohbet için size e-posta gitti (süreç başına)
 
 // Lead Kayıt Yardımcısı (Supabase)
 const saveLead = async (leadData) => {
@@ -131,11 +81,8 @@ const saveLead = async (leadData) => {
     }]);
 
     // 2. Leads tablosuna da yaz (admin panelde ve Supabase'de doğrudan görünsün)
-    const emailRx = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-    const phoneRx = /(\+?\d[\d\s\-().]{7,})/;
-
-    const extractedEmail = emailRx.exec(leadData.message)?.[0] || null;
-    const extractedPhone = phoneRx.exec(leadData.message)?.[0]?.trim() || null;
+    const extractedEmail = EMAIL_RX.exec(leadData.message)?.[0] || null;
+    const extractedPhone = PHONE_RX.exec(leadData.message)?.[0]?.trim() || null;
 
     await supabase.from('leads').insert([{
       name: 'Chat Lead',
@@ -147,13 +94,31 @@ const saveLead = async (leadData) => {
     }]);
 
     console.log(`[LEAD] ${leadData.type} captured → leads tablosuna yazıldı`);
+
+    // 3. Panel kapalıyken de haberiniz olsun: sohbet başına e-posta adresi için bir, telefon için bir e-posta
+    const once = `${leadData.type} ${leadData.sessionId}`;
+    if ((extractedEmail || extractedPhone) && !mailedLeads.has(once)) {
+      if (mailedLeads.size > 5000) mailedLeads.clear();
+      mailedLeads.add(once);
+      await mailOwner(adminCustomerRequestEmail({
+        title: 'Sohbette İletişim Bilgisi',
+        name:  extractedEmail || extractedPhone,
+        rows:  [['Mesaj', leadData.message]],
+        path:  `/admin/chat?oturum=${encodeURIComponent(leadData.sessionId)}`,
+      }));
+    }
   } catch (err) {
     console.error('[LEAD SAVE ERROR]', err.message);
   }
 };
 
+// Geçmiş öğesinin metni (Gemini biçimi `parts` ya da düz `content`/`text`), öğe başına 4000 karakter.
+const historyText = (h) => (Array.isArray(h?.parts)
+  ? h.parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('')
+  : String(h?.content ?? h?.text ?? '')).slice(0, 4000);
+
 /**
- * @desc    Chat with Gemini AI
+ * @desc    Sohbet asistanı (Claude)
  * @route   POST /api/ai/chat
  */
 export const chatWithAI = async (req, res) => {
@@ -180,12 +145,17 @@ export const chatWithAI = async (req, res) => {
       return res.status(403).json({ error: "Session does not belong to you" });
     }
     // Maliyet sınırı: son 20 mesaj ve toplam ~16k karakter (Anthropic token maliyeti kötüye kullanımı)
+    // GÜVENLİK: metin TEK yerde çıkarılır; sınır da gönderim de aynı metin üzerinden yapılır.
+    // (Eskiden sınır `content` alanını sayıp modele `parts` alanını gönderiyordu → 5 kat aşım.)
     let budget = 16000;
-    const safeHistory = (Array.isArray(history) ? history.slice(-20) : []).reverse().filter((h) => {
-      const len = String(h?.content || h?.text || (Array.isArray(h?.parts) ? h.parts.map((p) => p?.text || '').join('') : '')).length;
-      budget -= len;
-      return budget >= 0;
-    }).reverse();
+    const safeHistory = (Array.isArray(history) ? history.slice(-20) : [])
+      .map((h) => ({
+        role: h?.role === 'assistant' || h?.role === 'model' ? 'assistant' : 'user',
+        content: historyText(h),
+      }))
+      .reverse()
+      .filter((h) => (budget -= h.content.length) >= 0)
+      .reverse();
     const safeUserContext = typeof userContext === 'string' ? userContext.slice(0, 200) : '';
 
     if (!message || typeof message !== 'string' || message.trim().length === 0) {
@@ -201,7 +171,8 @@ export const chatWithAI = async (req, res) => {
         session_id: sessionId,
         user_id: userId || null,
         role: 'user',
-        content: message
+        content: message,
+        project_code: 'erpolart'
       }]);
 
       // Admin odasına yeni mesaj bilgisini uçur
@@ -219,20 +190,17 @@ export const chatWithAI = async (req, res) => {
     }
 
     // 1. BOT SUSTURULMUŞ MU KONTROLÜ
-    console.log(`[MUTE CHECK] sessionId: ${sessionId}, mutedSessions: [${[...mutedSessions]}], isMuted: ${mutedSessions.has(sessionId)}`);
     if (mutedSessions.has(sessionId)) {
-      console.log(`[MUTED] Bot muted for session ${sessionId}. Skipping AI.`);
       return res.status(200).json({ text: null, muted: true });
     }
 
     // 2. LEAD TESPİTİ (Mevcut mantık korunuyor)
-    const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-    const phoneRegex = /(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/;
-    const channelKeywords = ['whatsapp', 'telefon', 'email', 'e-posta', 'ara', 'ulaş'];
+    // Kelime sınırıyla eşleşir: "ara" → "fiyat aralığı", "karar", "para" içinde yanlış alarm veriyordu
+    const channelRx = /(^|[^\p{L}])(whatsapp|telefon|e-?posta|e-?mail|beni ara(yın)?|arayın|ulaşın|iletişime geç)/iu;
 
-    const hasEmail = emailRegex.test(message);
-    const hasPhone = phoneRegex.test(message);
-    const hasKeyword = channelKeywords.some(k => message.toLowerCase().includes(k));
+    const hasEmail = EMAIL_RX.test(message);
+    const hasPhone = PHONE_RX.test(message);
+    const hasKeyword = channelRx.test(message);
 
     if (hasEmail || hasPhone || (message.length < 50 && hasKeyword)) {
       const leadInfo = {
@@ -254,23 +222,27 @@ export const chatWithAI = async (req, res) => {
 
     const anthropic = new Anthropic({ apiKey });
 
-    // 1.5 TEMPLATE BİLGİLERİNİ ÇEK VE PROMPT'A EKLE
-    const { text: templatesContext, templates: allTemplates } = await fetchTemplatesForAI();
+    // Hazır şablon satışı kaldırıldı: katalog isteme eklenmez, ürün kartı dönülmez.
 
     // userContext'i system prompt'a ekle (mesaj gövdesine DEĞİL — AI tekrarlıyordu)
-    const userAuthInfo = safeUserContext ? `\n\nKULLANICI DURUMU: ${safeUserContext.trim()}. Bu bilgiyi asla mesajlarında gösterme veya tekrarlama.` : '';
-    const enrichedSystemPrompt = SYSTEM_PROMPT +
-      "\n\nMEVCUT DİJİTAL MİMARİLER (TEMPLATE KATALOĞU):\n" + templatesContext +
-      "\n\nÖNEMLİ: Müşteri bir şablon hakkında soru sorarsa, yukarıdaki teknik detayları ve fiyatları baz alarak net bilgi ver." +
-      userAuthInfo;
+    // İki blok: ilki (talimatlar + katalog) ziyaretçiler arasında aynıdır ve önbelleğe alınır;
+    // ikincisi ziyaretçiye özeldir ve önbellek sınırından SONRA gelir.
+    const systemBlocks = [
+      {
+        type: 'text',
+        text: buildSystemPrompt({ maint: PROJECTS_MAINT, projectPrices: projectPriceSummary() }),
+        cache_control: { type: 'ephemeral' },
+      },
+    ];
+    if (safeUserContext) {
+      systemBlocks.push({ type: 'text', text: `Ziyaretçi durumu: ${safeUserContext.trim()}. Bu bilgiyi cevaplarında yazma.` });
+    }
 
     // Gemini format (model/parts) → Claude format (assistant/content)
-    const formattedMessages = safeHistory.map(item => ({
-      role: item?.role === 'assistant' || item?.role === 'model' ? 'assistant' : 'user',
-      content: (Array.isArray(item?.parts)
-        ? item.parts.map(p => p?.text || '').join('')
-        : String(item?.content || item?.text || ' ')).slice(0, 4000),
-    }));
+    const formattedMessages = safeHistory.map((h) => ({ role: h.role, content: h.content || ' ' }));
+
+    // API ilk mesajın kullanıcıdan gelmesini ister; geçmiş kırpılınca asistanla başlayabiliyor
+    while (formattedMessages.length && formattedMessages[0].role !== 'user') formattedMessages.shift();
 
     formattedMessages.push({
       role: 'user',
@@ -280,11 +252,11 @@ export const chatWithAI = async (req, res) => {
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-6',
       max_tokens: 1500,
-      system: enrichedSystemPrompt,
+      system: systemBlocks,
       messages: formattedMessages,
     });
 
-    const aiText = response.content?.[0]?.text || 'Anlıyorum. Size daha iyi yardımcı olabilmem için iletişim bilgilerinizi bırakabilir misiniz?';
+    const aiText = response.content?.find?.((b) => b?.type === 'text' || typeof b?.text === 'string')?.text || 'Anlıyorum. Size daha iyi yardımcı olabilmem için iletişim bilgilerinizi bırakabilir misiniz?';
 
     // 3. ASİSTAN CEVABINI VERİTABANINA KAYDET
     try {
@@ -292,7 +264,8 @@ export const chatWithAI = async (req, res) => {
         session_id: sessionId,
         user_id: userId || null,
         role: 'assistant',
-        content: aiText
+        content: aiText,
+        project_code: 'erpolart'
       }]);
 
       if (io) {
@@ -307,10 +280,7 @@ export const chatWithAI = async (req, res) => {
       console.error('[DB SAVE ERROR - AI]', dbErr.message);
     }
 
-    // Cevapta geçen şablonları zengin kart olarak da gönder (frontend chatbot render eder)
-    const products = buildProductsFromReply(aiText, allTemplates);
-
-    res.status(200).json({ text: aiText, products });
+    res.status(200).json({ text: aiText, products: [] });
 
   } catch (error) {
     console.error("═══════════════════════════════════════");
@@ -318,7 +288,7 @@ export const chatWithAI = async (req, res) => {
     console.error("[CLAUDE STATUS]", error?.status || error?.response?.status || 'N/A');
     console.error("[CLAUDE DETAILS]", JSON.stringify(error?.error || error?.response?.data || {}, null, 2));
     console.error("═══════════════════════════════════════");
-    const fallbackMessage = "Şu an sistemlerimizde yoğunluk yaşanıyor. Projenizi detaylandırmak için lütfen telefon numaranızı veya e-posta adresinizi bırakın, ekibimiz size anında dönüş yapsın.";
+    const fallbackMessage = "Şu an sistemlerimizde yoğunluk yaşanıyor. Projenizi detaylandırmak için lütfen telefon numaranızı veya e-posta adresinizi bırakın, size dönüş yapalım.";
     res.status(200).json({ text: fallbackMessage });
   }
 };

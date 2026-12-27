@@ -8,6 +8,7 @@ import { createFakeDb, fakeJwt } from './helpers/fakeSupabase.js';
 
 const { db, client } = createFakeDb();
 mock.module(new URL('../src/config/supabase.js', import.meta.url).href, { namedExports: { supabase: client } });
+mock.module(new URL('../src/utils/sendEmail.js', import.meta.url).href, { defaultExport: async () => ({ id: 'mock' }) });
 
 // socket.io-client frontend bağımlılığı (kök node_modules)
 const { io: connect } = createRequire(new URL('../../package.json', import.meta.url))('socket.io-client');
@@ -22,10 +23,13 @@ const T = Object.fromEntries(Object.keys(U).map((k) => [k, fakeJwt({ sub: U[k].i
 const ROOM_B = `user_${U.B.id}`;
 
 let url, httpServer, io, mutedSessions;
+let authChecks = 0; // Supabase'e giden kimlik sorgusu sayısı
 const sockets = [];
 
 before(async () => {
   db.users = Object.fromEntries(Object.keys(U).map((k) => [T[k], U[k]]));
+  const getUser = client.auth.getUser;
+  client.auth.getUser = async (token) => { authChecks += 1; return getUser(token); };
   const { isAdminUser } = await import('../src/middleware/authMiddleware.js');
   const { registerSocketHandlers } = await import('../src/socket/registerSocketHandlers.js');
   httpServer = createServer();
@@ -98,12 +102,64 @@ describe('Socket.io — admin olayları', () => {
     attacker.emit('admin_send_message', { sessionId: ROOM_B, content: '[Ödeme](https://phish.example)' });
     assert.equal(await got, null);
   });
+  test('gövdesiz / null admin_send_message sunucuyu düşürmez (kimliksiz tek paketle hizmet durdurma)', async () => {
+    let crashed = null;
+    const onErr = (e) => { crashed = e; };
+    process.once('uncaughtException', onErr);
+    try {
+      const s = await open();
+      s.emit('admin_send_message');
+      s.emit('admin_send_message', null);
+      s.emit('admin_send_message', 'metin');
+      s.emit('admin_send_message', 7);
+      s.emit('admin_send_message', {});
+      await settle();
+    } finally { process.removeListener('uncaughtException', onErr); }
+    assert.equal(crashed, null, `işleyici hata fırlattı: ${crashed?.message}`);
+    // sunucu hâlâ yanıt veriyor
+    const again = await open(); again.emit('join_session', ROOM_B, T.B); await settle();
+    assert.ok((await roomsOf(again)).includes(ROOM_B));
+  });
+  test('admin: biçimi bozuk içerik (dizgi olmayan / çok uzun) iletilmez', async () => {
+    const victim = await open(); victim.emit('join_session', ROOM_B, T.B);
+    const admin = await open(); admin.emit('admin_join', T.ADMIN);
+    await settle();
+    const got = next(victim, 'message');
+    admin.emit('admin_send_message', { sessionId: ROOM_B, content: { html: 'x' } });
+    admin.emit('admin_send_message', { sessionId: ROOM_B, content: 'a'.repeat(4001) });
+    assert.equal(await got, null);
+  });
   test('admin olmayan bot susturamaz / durum sorgulayamaz', async () => {
     const s = await open();
     s.emit('mute_bot', ROOM_B); await settle();
     assert.equal(mutedSessions.has(ROOM_B), false);
     const r = next(s, 'bot_status_update'); s.emit('check_mute_status', ROOM_B);
     assert.equal(await r, null);
+  });
+  test('kimlik soran olaylar bağlantı başına sınırlıdır (tek bağlantı Supabase\'i bizim üzerimizden yoramaz)', async () => {
+    const s = await open();
+    const start = authChecks;
+    for (let i = 0; i < 25; i++) s.emit('admin_join', `garbage${i}`);
+    for (let i = 0; i < 25; i++) s.emit('join_session', ROOM_B, `garbage${i}`);
+    s.emit('admin_join', 'x'.repeat(5000)); s.emit('admin_join', { a: 1 });
+    await settle();
+    assert.equal(authChecks - start, 10);
+    // sınır dolan bağlantıda geçerli yönetici de işlenmez; yeni bağlantı olağan çalışır
+    s.emit('admin_join', T.ADMIN); await settle();
+    assert.ok(!(await roomsOf(s)).includes('admin_room'));
+    const fresh = await open(); fresh.emit('admin_join', T.ADMIN); await settle();
+    assert.ok((await roomsOf(fresh)).includes('admin_room'));
+  });
+  test('"kayıtlar değişti" haberi yalnızca yöneticiye gider', async () => {
+    const { notifyPanel } = await import('../src/utils/notifyOwner.js');
+    const admin = await open(); admin.emit('admin_join', T.ADMIN);
+    const visitor = await open(); visitor.emit('join_session', ROOM_B, T.B);
+    await settle();
+    const got = next(admin, 'panel_update'); const leaked = next(visitor, 'panel_update');
+    notifyPanel({ app: { get: () => io } }, 'orders');
+    assert.deepEqual(await got, { kind: 'orders' });
+    assert.equal(await leaked, null);
+    notifyPanel({ app: { get: () => undefined } }, 'orders'); // canlı bağlantı kurulmamışsa sessizce geçer
   });
   test('admin_room yayınları dışarıdan dinlenemez', async () => {
     const eaves = await open(); eaves.emit('join_session', 'guest_eaves'); await settle();

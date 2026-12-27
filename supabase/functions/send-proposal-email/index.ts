@@ -24,10 +24,16 @@ serve(async (req) => {
     const sc = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     const { data: { user }, error: authErr } = await sc.auth.getUser(token)
     // GÜVENLİK: user_metadata kullanıcı tarafından yazılabilir → admin kontrolünde kullanılmaz.
+    // Backend'deki isAdminUser ile AYNI güvence: ADMIN_REQUIRE_MFA=1 ise yalnızca ikinci adımı
+    // geçmiş (aal2) oturum kabul edilir. Değişken bu fonksiyonun ortamında da tanımlı olmalıdır
+    // (Supabase → Edge Functions → Secrets); yalnızca Railway'de tanımlamak burayı kapatmaz.
+    const requireMfa = Deno.env.get('ADMIN_REQUIRE_MFA') === '1'
+    let aal = ''
+    try { aal = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal || '' } catch { aal = '' }
     const isAdmin = !authErr && user && (
       user.email === ADMIN_EMAIL ||
       user.app_metadata?.role === 'admin'
-    )
+    ) && (!requireMfa || aal === 'aal2')
     if (!isAdmin) {
       return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: corsHeaders })
     }
@@ -85,7 +91,7 @@ serve(async (req) => {
         <hr style="border: 0; border-top: 1px solid #111; margin: 0 0 30px 0;" />
 
         <p style="color: #333; font-size: 11px; line-height: 1.8; margin: 0;">
-          Bu e-posta <strong style="color: #444;">ErpolArt</strong> ekibi tarafından gönderilmiştir.<br/>
+          Bu e-posta <strong style="color: #444;">ErpolArt</strong> tarafından gönderilmiştir.<br/>
           <a href="https://erpolart.com" style="color: ${accentColor}; text-decoration: none;">erpolart.com</a>
           &nbsp;·&nbsp; hello@erpolart.com<br/>
           © 2026 ErpolArt Digital Atelier

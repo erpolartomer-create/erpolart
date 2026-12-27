@@ -105,16 +105,14 @@ serve(async (req) => {
   }
 });
 
-// ── Premium koyu marka kabuğu (sipariş onayı maille aynı dil) ──
+// ── E-posta kabuğu: sitenin "deniz" görünümü (backend/src/templates/emailShell.js ile aynı) ──
 // Deno edge function'ı backend şablonunu import edemediği için stil burada
-// kendi kendine yeten biçimde kuruldu (tablo + inline stil, e-posta uyumlu).
+// kendi kendine yeten biçimde kuruldu (tablo + inline stil, düz renkler, e-posta uyumlu).
 const C = {
-  page: '#050508', card: '#0b0b12', inner: '#13131c',
-  border: 'rgba(255,255,255,0.08)', line: 'rgba(255,255,255,0.07)',
-  text: '#f1f1f4', soft: '#b9b9c4', muted: '#868694',
-  indigo: '#5C73FF', cyan: '#00E6D2', rose: '#FF2B6D', amber: '#f59e0b',
+  page: '#0b1220', panel: '#111c31', border: '#26324a', line: '#2b3852',
+  text: '#ffffff', body: '#d6dbe6', muted: '#9aa6ba', peach: '#ffd9b8',
 };
-const FONT = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+const FONT = "Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const SITE = 'https://erpolart.com';
 
 type Lang = 'tr' | 'en' | 'de';
@@ -127,86 +125,84 @@ function normalizeLang(raw: unknown): Lang {
 // ── Konu satırları ──
 const SUBJECTS: Record<Lang, { signup: string; recovery: string; emailChange: string }> = {
   tr: {
-    signup: 'ErpolArt — E-posta Adresinizi Doğrulayın',
-    recovery: 'ErpolArt — Şifre Sıfırlama',
-    emailChange: 'ErpolArt — E-posta Değişikliğini Onaylayın',
+    signup: 'E-posta adresinizi doğrulayın — ErpolArt',
+    recovery: 'Şifrenizi yenileyin — ErpolArt',
+    emailChange: 'E-posta değişikliğini onaylayın — ErpolArt',
   },
   en: {
-    signup: 'ErpolArt — Confirm Your Email',
-    recovery: 'ErpolArt — Reset Your Password',
-    emailChange: 'ErpolArt — Confirm Email Change',
+    signup: 'Confirm your email address — ErpolArt',
+    recovery: 'Reset your password — ErpolArt',
+    emailChange: 'Confirm your email change — ErpolArt',
   },
   de: {
-    signup: 'ErpolArt — E-Mail-Adresse bestätigen',
-    recovery: 'ErpolArt — Passwort zurücksetzen',
-    emailChange: 'ErpolArt — E-Mail-Änderung bestätigen',
+    signup: 'Bestätigen Sie Ihre E-Mail-Adresse — ErpolArt',
+    recovery: 'Setzen Sie Ihr Passwort zurück — ErpolArt',
+    emailChange: 'Bestätigen Sie die E-Mail-Änderung — ErpolArt',
   },
 };
 
 // ── Mail metinleri (TR / EN / DE) ──
+// Başlıktaki "E-posta" / "E-Mail" satır sonunda tireden bölünmesin diye bölünmez yazılır.
 const STRINGS: Record<Lang, {
-  fallback: string; footerTag: string;
+  fallback: string;
   confirm: { eyebrow: string; title: string; subtitle: string; preheader: string; body: string; cta: string; note: string };
   recovery: { eyebrow: string; title: string; subtitle: string; preheader: string; body: string; cta: string; note: string };
 }> = {
   tr: {
-    fallback: 'Buton çalışmıyorsa bu bağlantıyı tarayıcınıza yapıştırın:',
-    footerTag: 'Dijital Mimari Atölyesi',
+    fallback: 'Düğme çalışmıyorsa bu bağlantıyı tarayıcınıza yapıştırın:',
     confirm: {
-      eyebrow: 'Hoş Geldiniz', title: 'E-postanı Doğrula',
-      subtitle: 'Hesabını aktifleştirmek için tek adım kaldı.',
-      preheader: 'ErpolArt hesabını doğrulamak için e-posta adresini onayla.',
-      body: 'Merhaba,<br><br>ErpolArt\'a hoş geldin. Hesabını kullanmaya başlamak için aşağıdaki butonla e-posta adresini doğrula.',
-      cta: 'E-postayı Doğrula →',
-      note: 'Bu isteği sen yapmadıysan bu e-postayı görmezden gelebilirsin — hiçbir işlem yapılmaz.',
+      eyebrow: 'Hoş geldiniz', title: '<span style="white-space:nowrap;">E-posta</span> adresinizi doğrulayın.',
+      subtitle: 'Hesabınızı kullanmaya başlamak için tek adım kaldı.',
+      preheader: 'ErpolArt hesabınızı doğrulamak için e-posta adresinizi onaylayın.',
+      body: 'Merhaba,<br><br>ErpolArt\'a hoş geldiniz. Aşağıdaki düğmeyle e-posta adresinizi doğrulayın.',
+      cta: 'E-postayı doğrulayın',
+      note: 'Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz; hiçbir işlem yapılmaz.',
     },
     recovery: {
-      eyebrow: 'Güvenlik', title: 'Şifre Sıfırlama',
-      subtitle: 'Hesabın için yeni bir şifre belirle.',
-      preheader: 'Şifreni sıfırlamak için güvenli bağlantın hazır.',
-      body: 'Merhaba,<br><br>Hesabın için bir şifre sıfırlama isteği aldık. Yeni şifreni belirlemek için aşağıdaki butona tıkla.',
-      cta: 'Şifremi Sıfırla →',
-      note: 'Bu isteği sen yapmadıysan şifren değişmeyecektir — hesabın güvende. Bağlantı kısa süre sonra geçersiz olur.',
+      eyebrow: 'Güvenlik', title: 'Şifrenizi yenileyin.',
+      subtitle: 'Hesabınız için yeni bir şifre belirleyin.',
+      preheader: 'Şifrenizi yenilemek için güvenli bağlantınız hazır.',
+      body: 'Merhaba,<br><br>Hesabınız için bir şifre yenileme isteği aldık. Yeni şifrenizi belirlemek için aşağıdaki düğmeye basın.',
+      cta: 'Yeni şifre belirleyin',
+      note: 'Bu isteği siz yapmadıysanız şifreniz değişmez; hesabınız güvende. Bağlantı kısa süre sonra geçersiz olur.',
     },
   },
   en: {
-    fallback: 'If the button doesn\'t work, paste this link into your browser:',
-    footerTag: 'Digital Architecture Studio',
+    fallback: 'If the button does not work, paste this link into your browser:',
     confirm: {
-      eyebrow: 'Welcome', title: 'Confirm Your Email',
-      subtitle: 'Just one step left to activate your account.',
+      eyebrow: 'Welcome', title: 'Confirm your email address.',
+      subtitle: 'One step left before you can start using your account.',
       preheader: 'Confirm your email address to verify your ErpolArt account.',
-      body: 'Hello,<br><br>Welcome to ErpolArt. To start using your account, confirm your email address with the button below.',
-      cta: 'Confirm Email →',
-      note: 'If you didn\'t request this, you can safely ignore this email — no action will be taken.',
+      body: 'Hello,<br><br>Welcome to ErpolArt. Confirm your email address with the button below.',
+      cta: 'Confirm your email',
+      note: 'If you did not request this, you can ignore this email; nothing will happen.',
     },
     recovery: {
-      eyebrow: 'Security', title: 'Reset Password',
+      eyebrow: 'Security', title: 'Reset your password.',
       subtitle: 'Set a new password for your account.',
       preheader: 'Your secure link to reset your password is ready.',
-      body: 'Hello,<br><br>We received a password reset request for your account. Click the button below to set your new password.',
-      cta: 'Reset Password →',
-      note: 'If you didn\'t request this, your password won\'t change — your account is safe. This link expires shortly.',
+      body: 'Hello,<br><br>We received a request to reset the password for your account. Press the button below to set your new password.',
+      cta: 'Set a new password',
+      note: 'If you did not request this, your password will not change; your account is safe. The link expires shortly.',
     },
   },
   de: {
     fallback: 'Wenn die Schaltfläche nicht funktioniert, fügen Sie diesen Link in Ihren Browser ein:',
-    footerTag: 'Studio für digitale Architektur',
     confirm: {
-      eyebrow: 'Willkommen', title: 'E-Mail bestätigen',
-      subtitle: 'Nur noch ein Schritt, um Ihr Konto zu aktivieren.',
+      eyebrow: 'Willkommen', title: 'Bestätigen Sie Ihre <span style="white-space:nowrap;">E-Mail</span>-Adresse.',
+      subtitle: 'Nur noch ein Schritt, dann können Sie Ihr Konto nutzen.',
       preheader: 'Bestätigen Sie Ihre E-Mail-Adresse, um Ihr ErpolArt-Konto zu verifizieren.',
-      body: 'Hallo,<br><br>Willkommen bei ErpolArt. Um Ihr Konto zu nutzen, bestätigen Sie Ihre E-Mail-Adresse über die Schaltfläche unten.',
-      cta: 'E-Mail bestätigen →',
-      note: 'Falls Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren — es wird nichts unternommen.',
+      body: 'Guten Tag,<br><br>willkommen bei ErpolArt. Bestätigen Sie Ihre E-Mail-Adresse über die Schaltfläche unten.',
+      cta: 'E-Mail bestätigen',
+      note: 'Falls Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren; es passiert nichts.',
     },
     recovery: {
-      eyebrow: 'Sicherheit', title: 'Passwort zurücksetzen',
+      eyebrow: 'Sicherheit', title: 'Setzen Sie Ihr Passwort zurück.',
       subtitle: 'Legen Sie ein neues Passwort für Ihr Konto fest.',
       preheader: 'Ihr sicherer Link zum Zurücksetzen des Passworts ist bereit.',
-      body: 'Hallo,<br><br>Wir haben eine Anfrage zum Zurücksetzen des Passworts erhalten. Klicken Sie auf die Schaltfläche unten, um Ihr neues Passwort festzulegen.',
-      cta: 'Passwort zurücksetzen →',
-      note: 'Falls Sie dies nicht angefordert haben, bleibt Ihr Passwort unverändert — Ihr Konto ist sicher. Dieser Link läuft bald ab.',
+      body: 'Guten Tag,<br><br>wir haben eine Anfrage zum Zurücksetzen Ihres Passworts erhalten. Über die Schaltfläche unten legen Sie Ihr neues Passwort fest.',
+      cta: 'Neues Passwort festlegen',
+      note: 'Falls Sie dies nicht angefordert haben, bleibt Ihr Passwort unverändert; Ihr Konto ist sicher. Der Link läuft bald ab.',
     },
   },
 };
@@ -224,70 +220,76 @@ interface BrandEmailOpts {
 }
 
 function renderBrandEmail(o: BrandEmailOpts): string {
-  const accent = C.indigo;
-  const accent2 = C.cyan;
+  // Logo ve alt bilgideki bağlantı müşterinin dilindeki ana sayfaya gider
+  const home = `${SITE}${o.lang === 'tr' ? '' : `/${o.lang}`}`;
   return `<!DOCTYPE html>
-<html lang="${o.lang}">
+<html lang="${o.lang}" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="supported-color-schemes" content="dark">
+  <title>ErpolArt</title>
+  <!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>body, table, td, p, h1, h2, a, span { font-family: Arial, Helvetica, sans-serif !important; }</style><![endif]-->
+  <style>
+    :root { color-scheme: dark; supported-color-schemes: dark; }
+    a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+    u + .ea-body a, #MessageViewBody a { color: inherit; text-decoration: none; }
+    @media only screen and (max-width: 480px) {
+      .ea-wrap { padding: 20px 12px 28px !important; }
+      .ea-panel { padding: 24px 20px 26px !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:${C.page};-webkit-font-smoothing:antialiased;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${o.preheader}</div>
+<body class="ea-body" bgcolor="${C.page}" style="margin:0;padding:0;background-color:${C.page};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;mso-hide:all;">${o.preheader}</div>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-    style="background-color:${C.page};background-image:linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);background-size:40px 40px;padding:30px 12px;">
-    <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background-color:${C.card};border:1px solid ${C.border};border-radius:24px;overflow:hidden;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="width:100%;background-color:${C.page};">
+    <tr><td align="center" class="ea-wrap" style="padding:36px 16px 44px;">
+      <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 
-        <tr><td style="height:3px;font-size:0;line-height:0;background-color:${accent};background-image:linear-gradient(90deg, ${accent}, ${C.rose} 50%, ${accent2});">&nbsp;</td></tr>
+        <tr><td align="left" style="padding:0 2px 22px;">
+          <a href="${home}" target="_blank" style="text-decoration:none;"><img src="${SITE}/logo-beyaz.png" alt="ErpolArt" width="97" height="28" style="display:block;height:28px;width:auto;border:0;outline:none;text-decoration:none;font-family:${FONT};font-size:18px;line-height:28px;font-weight:700;color:${C.text};"></a>
+        </td></tr>
 
-        <tr>
-          <td align="center" style="background-color:${C.card};background-image:radial-gradient(circle at 28% 0%, rgba(92,115,255,0.26), transparent 58%), radial-gradient(circle at 82% 18%, rgba(0,230,210,0.16), transparent 52%);padding:38px 32px 30px;">
-            <img src="${SITE}/logo-beyaz.png" alt="ErpolArt" width="150" style="width:150px;max-width:58%;height:auto;display:block;margin:0 auto 22px;border:0;outline:none;text-decoration:none;">
-            <div style="font:700 10px ${FONT};letter-spacing:4px;text-transform:uppercase;color:${C.muted};margin-bottom:10px;">${o.eyebrow}</div>
-            <h1 style="margin:0;font:italic 800 28px ${FONT};letter-spacing:-0.5px;color:#ffffff;">
-              <span style="background:linear-gradient(90deg, ${accent}, #ffffff 55%, ${accent2});-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ffffff;">${o.title}</span>
-            </h1>
-            <p style="margin:10px 0 0;font:400 13px ${FONT};color:${C.soft};">${o.subtitle}</p>
-          </td>
-        </tr>
-
-        <tr><td style="padding:24px 32px 8px;font:500 14px ${FONT};color:${C.soft};line-height:1.7;">${o.bodyHtml}</td></tr>
-
-        <tr><td align="center" style="padding:8px 32px 4px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;">
-            <tr><td align="center" style="border-radius:14px;background-color:${accent};background-image:linear-gradient(135deg, ${accent}, ${accent2});">
-              <a href="${o.ctaUrl}" target="_blank" style="display:inline-block;padding:15px 34px;font:700 11px ${FONT};letter-spacing:2px;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:14px;">${o.ctaText}</a>
+        <tr><td class="ea-panel" bgcolor="${C.panel}" style="background-color:${C.panel};border:1px solid ${C.border};border-radius:14px;padding:36px 6% 38px;mso-padding-alt:36px 36px 38px 36px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+            <tr><td align="left">
+              <p style="margin:0 0 10px;font-family:${FONT};font-size:15px;line-height:1.4;font-weight:600;color:${C.peach};">${o.eyebrow}</p>
+              <h1 style="margin:0;font-family:${FONT};font-size:28px;line-height:1.18;font-weight:700;letter-spacing:-0.5px;color:${C.text};word-break:break-word;overflow-wrap:anywhere;">${o.title}</h1>
+              <p style="margin:12px 0 0;font-family:${FONT};font-size:16px;line-height:1.55;color:${C.body};">${o.subtitle}</p>
             </td></tr>
+
+            <tr><td align="left" style="padding:26px 0 0;font-family:${FONT};font-size:16px;line-height:1.55;color:${C.body};">${o.bodyHtml}</td></tr>
+
+            <tr><td align="left" style="padding:28px 0 0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr><td align="center" bgcolor="${C.text}" style="background-color:${C.text};border-radius:10px;mso-padding-alt:16px 28px;">
+                  <a href="${o.ctaUrl}" target="_blank" style="display:inline-block;padding:16px 28px;font-family:${FONT};font-size:16px;line-height:20px;font-weight:700;color:${C.page};text-decoration:none;border-radius:10px;">${o.ctaText}</a>
+                </td></tr>
+              </table>
+            </td></tr>
+
+            <tr><td align="left" style="padding:28px 0 0;font-family:${FONT};font-size:14px;line-height:1.55;color:${C.muted};">
+              <p style="margin:0 0 6px;">${STRINGS[o.lang].fallback}</p>
+              <p style="margin:0;word-break:break-all;"><a href="${o.ctaUrl}" target="_blank" style="color:${C.text};text-decoration:underline;">${o.ctaUrl}</a></p>
+            </td></tr>
+
+            ${o.noteHtml ? `
+            <tr><td align="left" style="padding:24px 0 0;">
+              <p style="margin:0;padding:18px 0 0;border-top:1px solid ${C.line};font-family:${FONT};font-size:14px;line-height:1.55;color:${C.muted};">${o.noteHtml}</p>
+            </td></tr>` : ''}
           </table>
         </td></tr>
 
-        <tr><td style="padding:18px 32px 4px;">
-          <p style="margin:0 0 6px;font:500 11px ${FONT};color:${C.muted};">${STRINGS[o.lang].fallback}</p>
-          <p style="margin:0;font:500 11px ${FONT};color:${accent};word-break:break-all;">${o.ctaUrl}</p>
+        <tr><td align="left" style="padding:22px 2px 0;font-family:${FONT};font-size:14px;line-height:1.6;color:${C.muted};">
+          <p style="margin:0;"><a href="mailto:hello@erpolart.com" style="color:${C.muted};text-decoration:none;">hello@erpolart.com</a> &nbsp;&middot;&nbsp; <a href="tel:+905309440701" style="color:${C.muted};text-decoration:none;white-space:nowrap;">+90 530 944 07 01</a></p>
+          <p style="margin:4px 0 0;">&copy; ErpolArt &nbsp;&middot;&nbsp; <a href="${home}" target="_blank" style="color:${C.muted};text-decoration:none;">erpolart.com</a></p>
         </td></tr>
-
-        ${o.noteHtml ? `
-        <tr><td style="padding:18px 32px 6px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.22);border-radius:14px;">
-            <tr><td style="padding:14px 18px;font:500 12px ${FONT};color:${C.soft};line-height:1.6;">${o.noteHtml}</td></tr>
-          </table>
-        </td></tr>` : ''}
-
-        <tr>
-          <td style="padding:26px 32px 30px;border-top:1px solid ${C.line};">
-            <img src="${SITE}/logo-beyaz.png" alt="ErpolArt" width="116" style="width:116px;max-width:48%;height:auto;display:block;margin:0 0 12px;border:0;outline:none;text-decoration:none;">
-            <p style="margin:0;font:500 12px ${FONT};color:${C.soft};line-height:1.7;">
-              <span style="color:${C.muted};">hello@erpolart.com &nbsp;|&nbsp; +90 530 944 07 01 &nbsp;|&nbsp; erpolart.com</span>
-            </p>
-          </td>
-        </tr>
 
       </table>
-      <div style="font:400 11px ${FONT};color:#4f4f5a;padding:18px 0 4px;letter-spacing:0.5px;">© ErpolArt · ${STRINGS[o.lang].footerTag} · erpolart.com</div>
+      <!--[if mso]></td></tr></table><![endif]-->
     </td></tr>
   </table>
 </body>

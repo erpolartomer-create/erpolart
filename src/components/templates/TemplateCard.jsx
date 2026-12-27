@@ -1,367 +1,329 @@
-import { forwardRef } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+/* eslint-disable react/prop-types -- proje genelinde PropTypes kullanılmıyor */
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowUpRight, ShieldCheck, ExternalLink, Info,
-  Crown, Star, Zap, Clock, Briefcase
-} from 'lucide-react';
-import useUIStore from '../../store/uiStore';
+import { ArrowUpRight, BadgeCheck, ExternalLink, KeyRound, Lock } from 'lucide-react';
+import { usePriceFormatter } from '../../hooks/useTemplates';
+
+// Şablon kartı: satılık hazır bir web sitesinin ürün ilanı.
+// Ekran görüntüsü ince bir tarayıcı çerçevesinde durur; kartın üzerine gelince
+// görsel çerçeveden uzunsa yukarıdan aşağı kayar (site geziliyormuş gibi), kısaysa hafifçe yakınlaşır.
+
+// Ekran alanının oranı (16:10, yükseklik / genişlik)
+const FRAME_RATIO = 10 / 16;
+// Görsel çerçeveden en az bu kadar (kare yüksekliği oranında) uzunsa kaydırılır
+const MIN_SCROLL = 0.08;
+
+// Her seviyenin tek vurgu rengi: tema token'ları açık/koyu temada kendiliğinden değişir.
+// Tailwind sınıfları derlemede taranabilsin diye tam metin olarak yazıldı.
+const TIERS = {
+  1: {
+    key: 'corporate',
+    line: 'from-transparent via-cyan to-transparent',
+    wash: 'from-cyan/[0.08]',
+    dot: 'bg-cyan',
+    accent: 'text-cyan',
+    chip: 'border-cyan/35 bg-cyan/10',
+    deco: 'decoration-cyan',
+    hover: 'hover:border-cyan/45 focus-within:border-cyan/45 hover:shadow-[0_30px_80px_-40px_var(--cyan)] focus-within:shadow-[0_30px_80px_-40px_var(--cyan)]',
+  },
+  2: {
+    key: 'pro',
+    line: 'from-transparent via-indigo to-transparent',
+    wash: 'from-indigo/[0.08]',
+    dot: 'bg-indigo',
+    accent: 'text-indigo',
+    chip: 'border-indigo/35 bg-indigo/10',
+    deco: 'decoration-indigo',
+    hover: 'hover:border-indigo/45 focus-within:border-indigo/45 hover:shadow-[0_30px_80px_-40px_var(--indigo)] focus-within:shadow-[0_30px_80px_-40px_var(--indigo)]',
+  },
+  3: {
+    key: 'premium',
+    line: 'from-transparent via-violet to-transparent',
+    wash: 'from-violet/[0.07]',
+    dot: 'bg-violet',
+    accent: 'text-violet',
+    chip: 'border-violet/35 bg-violet/10',
+    deco: 'decoration-violet',
+    hover: 'hover:border-violet/45 focus-within:border-violet/45 hover:shadow-[0_30px_80px_-40px_var(--violet)] focus-within:shadow-[0_30px_80px_-40px_var(--violet)]',
+  },
+  // En üst seviye: mürekkep rengi (koyu temada inci, açık temada siyah) + tam marka gradyanı
+  4: {
+    key: 'platinum',
+    line: 'from-cyan via-indigo to-violet',
+    wash: 'from-indigo/[0.08]',
+    dot: 'bg-white',
+    accent: 'text-white',
+    chip: 'border-white/30 bg-white/[0.06]',
+    deco: 'decoration-white',
+    hover: 'hover:border-white/30 focus-within:border-white/30 hover:shadow-[0_30px_80px_-40px_var(--indigo)] focus-within:shadow-[0_30px_80px_-40px_var(--indigo)]',
+  },
+};
+
+const BAR_HEIGHTS = ['h-1.5', 'h-2', 'h-2.5', 'h-3'];
+
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan';
+
+// "Gülüş Atölyesi" → "gulus-atolyesi", "Dental & Healthcare" → "dental-healthcare"
+const slugify = (value) =>
+  String(value || '')
+    .toLocaleLowerCase('tr')
+    .replace(/ı/g, 'i')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 
 const TemplateCard = forwardRef(({ template, index = 0 }, ref) => {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const theme = useUIStore((state) => state.theme);
-  const isDark = theme === 'dark';
+  const formatPrice = usePriceFormatter(i18n.language);
+  const reduceMotion = useReducedMotion();
 
-  const getTierConfig = (tierNum) => {
-    const n = Number(tierNum) || 2;
-
-    // ── Tier 4: PLATINUM ──────────────────────────────────────────
-    if (n === 4) return {
-      id: 'platinum',
-      name: t('templatesPage.tiers.platinum'),
-      cardBg: isDark ? '#07070c' : '#f8f8fc',
-      cardClass: isDark
-        ? 'border-white/15 shadow-[0_0_50px_-25px_rgba(255,255,255,0.2)] hover:border-white/55 hover:shadow-[0_0_90px_-20px_rgba(255,255,255,0.35)] transition-all duration-1000'
-        : 'border-black/8 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.12)] hover:border-black/20 hover:shadow-[0_16px_60px_-12px_rgba(0,0,0,0.18)] transition-all duration-1000',
-      badgeClass: 'bg-gradient-to-r from-slate-200 via-white to-slate-300 text-slate-950 shadow-[0_4px_20px_rgba(255,255,255,0.35)]',
-      dotColor: isDark ? 'bg-white' : 'bg-slate-700',
-      catColor: isDark ? 'text-slate-300' : 'text-slate-600',
-      priceColor: isDark ? 'text-white' : 'text-slate-900',
-      btnClass: isDark
-        ? 'bg-gradient-to-r from-slate-700 via-slate-500 to-slate-700 text-white hover:from-white hover:via-slate-100 hover:to-white hover:text-slate-950 shadow-lg shadow-black/40'
-        : 'bg-gradient-to-r from-slate-800 via-slate-700 to-slate-900 text-pure-white hover:from-slate-700 hover:via-slate-600 hover:to-slate-800 shadow-lg shadow-slate-900/25',
-      detailsBtnClass: isDark
-        ? 'bg-white/[0.04] border-white/[0.08] text-gray-500 hover:text-white hover:border-white/20 hover:bg-white/[0.07]'
-        : 'bg-black/[0.03] border-black/[0.08] text-gray-500 hover:text-slate-800 hover:border-slate-400/40 hover:bg-black/[0.06]',
-      shimmerColor: isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.06)',
-      clockColor: isDark ? 'text-slate-300' : 'text-slate-400',
-      Icon: Crown,
-      watermark: 'PLAT',
-      watermarkColor: isDark ? 'text-white/[0.04]' : 'text-black/[0.04]',
-      breath: 'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.15) 0%, transparent 70%)',
-    };
-
-    // ── Tier 3: PREMIUM ───────────────────────────────────────────
-    if (n === 3) return {
-      id: 'premium',
-      name: t('templatesPage.tiers.premium'),
-      cardBg: isDark ? '#0d0900' : '#fffdf5',
-      cardClass: isDark
-        ? 'border-amber-500/30 shadow-[0_0_50px_-25px_rgba(245,158,11,0.25)] hover:border-amber-400/80 hover:shadow-[0_0_80px_-15px_rgba(245,158,11,0.5)] transition-all duration-700'
-        : 'border-amber-300/50 shadow-[0_8px_40px_-12px_rgba(245,158,11,0.15)] hover:border-amber-400/80 hover:shadow-[0_16px_60px_-12px_rgba(245,158,11,0.3)] transition-all duration-700',
-      badgeClass: 'bg-gradient-to-r from-amber-300 via-amber-400 to-amber-600 text-slate-950 shadow-[0_4px_20px_rgba(245,158,11,0.55)]',
-      dotColor: 'bg-amber-400',
-      catColor: 'text-amber-500',
-      priceColor: isDark ? 'text-amber-400' : 'text-amber-600',
-      btnClass: isDark
-        ? 'bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 text-slate-950 hover:brightness-105 shadow-lg shadow-amber-600/30'
-        : 'bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-pure-white hover:brightness-105 shadow-lg shadow-amber-600/35',
-      detailsBtnClass: isDark
-        ? 'bg-white/[0.04] border-white/[0.08] text-gray-500 hover:text-amber-400 hover:border-amber-500/30 hover:bg-white/[0.07]'
-        : 'bg-black/[0.03] border-black/[0.08] text-gray-500 hover:text-amber-600 hover:border-amber-400/40 hover:bg-amber-50/50',
-      shimmerColor: isDark ? 'rgba(245,158,11,0.3)' : 'rgba(245,158,11,0.15)',
-      clockColor: 'text-amber-400',
-      Icon: Star,
-      watermark: 'GOLD',
-      watermarkColor: isDark ? 'text-amber-400/[0.06]' : 'text-amber-500/[0.08]',
-      ribbon: true,
-      breath: 'linear-gradient(to top, rgba(245,158,11,0.08), transparent)',
-      breathBottom: true,
-    };
-
-    // ── Tier 2: PRO ───────────────────────────────────────────────
-    if (n === 2) return {
-      id: 'pro',
-      name: t('templatesPage.tiers.pro'),
-      cardBg: isDark ? '#090910' : '#f7f7ff',
-      cardClass: isDark
-        ? 'border-indigo/15 hover:border-indigo/65 hover:shadow-[0_0_70px_-20px_rgba(59,88,255,0.4)] transition-all duration-700'
-        : 'border-indigo/20 shadow-[0_8px_40px_-12px_rgba(59,88,255,0.1)] hover:border-indigo/50 hover:shadow-[0_16px_60px_-12px_rgba(59,88,255,0.25)] transition-all duration-700',
-      badgeClass: 'bg-indigo text-pure-white shadow-[0_4px_15px_rgba(59,88,255,0.45)]',
-      dotColor: 'bg-indigo',
-      catColor: 'text-indigo',
-      priceColor: 'text-indigo',
-      btnClass: isDark
-        ? 'bg-gradient-to-r from-indigo-600 to-indigo-800 text-pure-white hover:brightness-110 shadow-lg shadow-indigo/25'
-        : 'bg-gradient-to-r from-indigo to-indigo-700 text-pure-white hover:brightness-110 shadow-lg shadow-indigo/30',
-      detailsBtnClass: isDark
-        ? 'bg-white/[0.04] border-white/[0.08] text-gray-500 hover:text-indigo hover:border-indigo/30 hover:bg-white/[0.07]'
-        : 'bg-black/[0.03] border-black/[0.08] text-gray-500 hover:text-indigo hover:border-indigo/30 hover:bg-indigo/[0.04]',
-      shimmerColor: isDark ? 'rgba(59,88,255,0.2)' : 'rgba(59,88,255,0.1)',
-      clockColor: 'text-cyan',
-      Icon: Zap,
-      watermark: 'PRO',
-      watermarkColor: isDark ? 'text-indigo/[0.07]' : 'text-indigo/[0.08]',
-    };
-
-    // ── Tier 1: CORPORATE ─────────────────────────────────────────
-    return {
-      id: 'corporate',
-      name: t('templatesPage.tiers.corporate'),
-      cardBg: isDark ? '#050a0d' : '#f4fbfd',
-      cardClass: isDark
-        ? 'border-cyan/15 hover:border-cyan/55 hover:shadow-[0_0_70px_-20px_rgba(0,230,210,0.3)] transition-all duration-700'
-        : 'border-cyan/25 shadow-[0_8px_40px_-12px_rgba(0,179,166,0.12)] hover:border-cyan/60 hover:shadow-[0_16px_60px_-12px_rgba(0,179,166,0.28)] transition-all duration-700',
-      badgeClass: isDark
-        ? 'bg-gradient-to-r from-cyan-400 via-teal-300 to-cyan-500 text-slate-950 shadow-[0_4px_15px_rgba(0,230,210,0.4)]'
-        : 'bg-gradient-to-r from-cyan-500 via-teal-400 to-cyan-600 text-pure-white shadow-[0_4px_15px_rgba(0,179,166,0.4)]',
-      dotColor: 'bg-cyan',
-      catColor: isDark ? 'text-cyan' : 'text-teal-600',
-      priceColor: isDark ? 'text-cyan' : 'text-teal-600',
-      btnClass: isDark
-        ? 'bg-gradient-to-r from-cyan-600 via-teal-500 to-cyan-700 text-pure-white hover:brightness-110 shadow-lg shadow-cyan/20'
-        : 'bg-gradient-to-r from-teal-500 via-cyan-500 to-teal-600 text-pure-white hover:brightness-110 shadow-lg shadow-teal-500/30',
-      detailsBtnClass: isDark
-        ? 'bg-white/[0.04] border-white/[0.08] text-gray-500 hover:text-cyan hover:border-cyan/30 hover:bg-cyan/[0.04]'
-        : 'bg-black/[0.03] border-black/[0.08] text-gray-500 hover:text-teal-600 hover:border-teal-400/40 hover:bg-teal-50/50',
-      shimmerColor: isDark ? 'rgba(0,230,210,0.2)' : 'rgba(0,179,166,0.12)',
-      clockColor: isDark ? 'text-cyan' : 'text-teal-500',
-      Icon: Briefcase,
-      watermark: 'CORP',
-      watermarkColor: isDark ? 'text-cyan/[0.06]' : 'text-teal-500/[0.07]',
-    };
-  };
-
-  const tier = getTierConfig(template.tier);
+  const level = Math.min(4, Math.max(1, Math.round(Number(template.tier) || 2)));
+  const tier = TIERS[level];
   const isSold = template.is_sold || template.status === 'sold';
+  const name = template.name || '';
+  const detailsHref = `/templates/${template.id}`;
 
-  const getLocalizedValue = (field, fallback) => {
-    const lang = i18n.language || 'tr';
+  // short_pitch (veya description) düz metin ya da {tr, en, de} JSON'u olabilir
+  const lang = String(i18n.resolvedLanguage || i18n.language || 'tr').split('-')[0];
+  const localize = (field) => {
     let data = field;
     if (typeof field === 'string' && field.trim().startsWith('{')) {
       try { data = JSON.parse(field); } catch { data = field; }
     }
-    if (typeof data === 'object' && data !== null) {
-      return data[lang] || data['en'] || data['tr'] || '';
-    }
-    return template[fallback] || data || '';
+    if (data && typeof data === 'object') return data[lang] || data.en || data.tr || '';
+    return typeof data === 'string' ? data : '';
   };
+  const pitch = localize(template.short_pitch) || localize(template.description);
 
-  const handleOpenDetails = () => navigate(`/templates/${template.id}`);
+  const sectorKey = slugify(template.category);
+  const sector = sectorKey
+    ? t(`tplCard.sectors.${sectorKey}`, { defaultValue: template.category })
+    : t('tplCard.sectorFallback');
+
+  const host = `${slugify(name) || 'site'}.erpolart.studio`;
+  // Yalnızca http(s) demo bağlantıları (javascript:/data: engeli)
+  const demoUrl = /^https?:\/\//i.test(String(template.demo_url || '')) ? template.demo_url : null;
+
+  const hasPrice = (parseFloat(String(template.price ?? '').replace(/[^0-9.]/g, '')) || 0) > 0;
+
+  // Ekran görüntüsü: oranını ölç, çerçeveden ne kadar uzun olduğuna göre kaydırma süresini belirle
+  const imageSrc = template.image_url || template.preview_image || '';
+  const imgRef = useRef(null);
+  const [imageFailed, setImageFailed] = useState(false);
+  const [overflow, setOverflow] = useState(0);
+
+  const measure = useCallback(() => {
+    const img = imgRef.current;
+    if (!img || !img.naturalWidth) return;
+    setOverflow(Math.max(0, img.naturalHeight / img.naturalWidth / FRAME_RATIO - 1));
+  }, []);
+
+  useEffect(() => {
+    setImageFailed(false);
+    setOverflow(0);
+    if (imgRef.current?.complete) measure();
+  }, [imageSrc, measure]);
+
+  const showImage = Boolean(imageSrc) && !imageFailed;
+  const scrollable = showImage && overflow > MIN_SCROLL;
+  // Bir ekran yüksekliği ≈ 2.4 sn; kısa sayfalar çok yavaş, uzun sayfalar çok uzun sürmesin
+  const panSeconds = Math.min(12, Math.max(1.6, overflow * 2.4));
+
+  const shotMotion = scrollable
+    ? 'motion-safe:group-hover:translate-y-[calc(100cqh_-_100%)] motion-safe:group-focus-within:translate-y-[calc(100cqh_-_100%)] group-hover:duration-(--pan) group-focus-within:duration-(--pan)'
+    : 'motion-safe:group-hover:scale-[1.04] motion-safe:group-focus-within:scale-[1.04]';
 
   return (
     <motion.div
       ref={ref}
       layout
-      initial={{ opacity: 0, y: 24 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.93 }}
-      transition={{ duration: 0.6, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-      className="h-full relative"
+      transition={{ duration: 0.6, delay: Math.min(index, 8) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      className="h-full"
     >
-      {/* ── PREMIUM: corner ribbon ── */}
-      {!isSold && tier.ribbon && (
-        <div className="absolute top-0 right-0 w-24 h-24 overflow-hidden rounded-tr-[2rem] z-[60] pointer-events-none">
-          <div className="absolute top-3.5 right-[-22px] bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 text-[7px] font-black uppercase tracking-[0.2em] px-8 py-1.5 rotate-45 shadow-md">
-            PREMIUM
+      <article
+        className={`group relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-muted-text/15 bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_40px_-28px_rgba(0,0,0,0.25)] transition-[border-color,box-shadow,translate] duration-500 ease-out motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1 ${tier.hover}`}
+      >
+        {/* Seviye rengi: üst çizgi + hafif renk yıkaması */}
+        <span aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 z-[2] h-px bg-gradient-to-r ${tier.line}`} />
+        <span aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b ${tier.wash} to-transparent`} />
+
+        {/* ── Tarayıcı çerçevesi ── */}
+        <div className="relative z-[1] p-2.5 pb-0">
+          <div className="overflow-hidden rounded-[0.95rem] border border-muted-text/15 bg-deep-black">
+            <div className="flex h-9 items-center gap-3 border-b border-muted-text/15 px-3.5">
+              <span aria-hidden className="flex shrink-0 gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-muted-text/30" />
+                <span className="h-2.5 w-2.5 rounded-full bg-muted-text/30" />
+                <span className="h-2.5 w-2.5 rounded-full bg-muted-text/30" />
+              </span>
+              <span aria-hidden className="flex h-6 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-muted-text/10 bg-surface px-2.5 text-[11px] font-medium text-muted-text">
+                <Lock size={10} className="shrink-0" />
+                <span className="truncate">{host}</span>
+              </span>
+              {demoUrl && (
+                <a
+                  href={demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-bold text-white/70 transition-colors hover:text-white ${FOCUS_RING}`}
+                >
+                  {t('tplCard.demo')}
+                  <span className="sr-only">: {name} ({t('tplCard.newTab')})</span>
+                  <ExternalLink size={11} aria-hidden />
+                </a>
+              )}
+            </div>
+
+            <div className="relative">
+              {/* Görsel alanı da detay sayfasına gider; klavye ve ekran okuyucu için asıl bağlantı başlıktadır */}
+              <Link
+                to={detailsHref}
+                tabIndex={-1}
+                aria-hidden="true"
+                className="group/shot relative block aspect-[16/10] overflow-hidden bg-deep-black [container-type:size]"
+              >
+                {showImage ? (
+                  <img
+                    ref={imgRef}
+                    src={imageSrc}
+                    alt={t('tplCard.shotAlt', { name })}
+                    loading="lazy"
+                    decoding="async"
+                    onLoad={measure}
+                    onError={() => setImageFailed(true)}
+                    style={{ '--pan': `${panSeconds}s` }}
+                    className={`absolute inset-x-0 top-0 h-auto min-h-full w-full object-cover object-top transition-[translate,scale,filter] duration-700 ease-[cubic-bezier(0.45,0,0.2,1)] ${shotMotion} ${isSold ? 'grayscale-[0.7] group-hover:grayscale-0' : ''}`}
+                  />
+                ) : (
+                  <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-cyan/10 via-indigo/10 to-violet/10 px-6 text-center font-display text-2xl font-black italic tracking-tighter text-white/40">
+                    {name}
+                  </span>
+                )}
+
+                {/* Uzun sayfalarda kaydırma çubuğu: sayfanın aşağı uzandığını gösterir, kaydırmayla birlikte iner */}
+                {scrollable && (
+                  <span
+                    aria-hidden
+                    style={{ '--pan': `${panSeconds}s`, height: `calc(${(100 / (1 + overflow)).toFixed(2)}% - 12px)` }}
+                    className="absolute right-1.5 top-1.5 w-1 rounded-full bg-pure-white/70 ring-1 ring-pure-black/20 transition-[translate] duration-700 ease-[cubic-bezier(0.45,0,0.2,1)] motion-safe:group-hover:translate-y-[calc(100cqh_-_100%_-_12px)] motion-safe:group-focus-within:translate-y-[calc(100cqh_-_100%_-_12px)] group-hover:duration-(--pan) group-focus-within:duration-(--pan)"
+                  />
+                )}
+
+                <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center opacity-0 transition-[opacity,translate] duration-300 motion-safe:translate-y-1.5 group-hover/shot:translate-y-0 group-hover/shot:opacity-100">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-pure-white/15 bg-pure-black/70 px-3.5 py-2 text-[11px] font-bold text-pure-white backdrop-blur-md">
+                    {t('tplCard.preview')}
+                    <ArrowUpRight size={13} />
+                  </span>
+                </span>
+              </Link>
+
+              {/* Durum: satışta mı, satıldı mı (ekran görüntüsünün üstünde, her temada okunur) */}
+              {isSold ? (
+                <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-pure-white px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.14em] text-pure-black shadow-lg">
+                  <BadgeCheck size={13} aria-hidden />
+                  {t('tplCard.sold')}
+                </span>
+              ) : (
+                <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-pure-white/15 bg-pure-black/65 px-3 py-1.5 text-[11px] font-bold text-pure-white backdrop-blur-md">
+                  <span aria-hidden className="h-2 w-2 rounded-full bg-emerald-400 ring-[3px] ring-emerald-400/25" />
+                  {t('tplCard.ready')}
+                </span>
+              )}
+            </div>
           </div>
         </div>
-      )}
 
-      {/* ── MAIN CARD ── */}
-      <div
-        className={`group relative flex flex-col h-full rounded-[2rem] overflow-hidden border ${tier.cardClass} ${isSold ? '!border-white/5 !shadow-none' : ''}`}
-        style={{ background: tier.cardBg }}
-      >
-        {/* Desaturate + dim when sold */}
-        <div className={`flex flex-col h-full transition-all duration-700 ${isSold ? 'grayscale-[0.65] brightness-[0.5]' : ''}`}>
-
-          {/* ─── IMAGE SECTION ─── */}
-          <div className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
-            <img
-              src={template.image_url || template.preview_image || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800'}
-              alt={template.name}
-              loading="lazy"
-              className={`absolute inset-0 w-full h-full object-cover object-top transition-transform duration-[3s] group-hover:scale-[1.06] ${isSold ? 'opacity-50' : 'opacity-100'}`}
-            />
-
-            {/* Seamless gradient: image fades into panel background */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `linear-gradient(to top, ${tier.cardBg} 0%, ${tier.cardBg}cc 8%, transparent 55%)`,
-              }}
-            />
-
-            {/* Tier badge — top left */}
-            <div className="absolute top-4 left-4 z-20">
-              <div className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-[0.18em] ${isSold ? 'bg-gray-800/50 text-gray-500 shadow-none' : tier.badgeClass}`}>
-                <tier.Icon size={11} fill="currentColor" />
-                {tier.name}
-              </div>
-            </div>
-
-            {/* Ready badge — top right (only for corporate & pro tiers) */}
-            {tier.id !== 'premium' && tier.id !== 'platinum' && (
-              <div className="absolute top-4 right-4 z-20">
-                <div className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[8px] font-black uppercase tracking-widest backdrop-blur-md border ${isSold ? 'bg-black/30 border-white/5 text-gray-700' : 'bg-black/50 border-white/10 text-pure-white'}`}>
-                  <Clock size={9} className={isSold ? 'text-gray-700' : `${tier.clockColor} animate-pulse`} />
-                  {t('templatesPage.modal.ready')}
-                </div>
-              </div>
-            )}
-
-            {/* Hover: central detail circle */}
-            {!isSold && (
-              <div
-                onClick={handleOpenDetails}
-                className="absolute inset-0 flex items-center justify-center z-10 opacity-0 group-hover:opacity-100 transition-all duration-500 cursor-pointer"
-              >
-                <div className="w-[72px] h-[72px] rounded-full bg-white/10 backdrop-blur-xl border border-white/25 flex flex-col items-center justify-center gap-1.5 scale-90 group-hover:scale-100 transition-transform duration-500">
-                  <ExternalLink size={20} className="text-white" />
-                  <span className="text-[7px] font-black uppercase tracking-widest text-white/80">{t('templatesPage.detailHover')}</span>
-                </div>
-              </div>
-            )}
+        {/* ── Bilgi ── */}
+        <div className="relative z-[1] flex flex-1 flex-col px-5 pb-5 pt-5 md:px-6 md:pb-6">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-white/60">
+              <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${tier.dot}`} />
+              <span className="truncate">{sector}</span>
+            </span>
+            <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-white ${tier.chip}`}>
+              <span aria-hidden className={`flex items-end gap-[2px] ${tier.accent}`}>
+                {BAR_HEIGHTS.map((h, i) => (
+                  <span key={h} className={`w-[3px] rounded-full bg-current ${h} ${i < level ? '' : 'opacity-25'}`} />
+                ))}
+              </span>
+              <span className="sr-only">{t('tplCard.tierSr', { level })} </span>
+              {t(`templatesPage.tiers.${tier.key}`)}
+            </span>
           </div>
 
-          {/* ─── INFO SECTION ─── */}
-          <div className="relative flex flex-col flex-1 px-6 pt-3 pb-6 overflow-hidden">
-
-            {/* Tier watermark behind content */}
-            <div
-              className={`absolute right-3 bottom-14 text-[72px] font-display font-black italic select-none pointer-events-none leading-none ${tier.watermarkColor}`}
+          <h3 className="mt-3 font-display text-[1.6rem] font-black italic leading-[1.05] tracking-tight text-white">
+            <Link
+              to={detailsHref}
+              className={`rounded-sm pr-1 decoration-2 underline-offset-4 transition-colors hover:underline ${tier.deco} ${FOCUS_RING}`}
             >
-              {tier.watermark}
-            </div>
+              {name}
+            </Link>
+          </h3>
 
-            {/* Category row */}
-            <div className="flex items-center gap-2 mb-3 relative z-10">
-              <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isSold ? 'bg-gray-700' : tier.dotColor} ${!isSold && tier.id !== 'pro' ? 'animate-pulse' : ''}`} />
-              <span className={`text-[9px] font-black uppercase tracking-[0.35em] ${isSold ? 'text-gray-700' : tier.catColor}`}>
-                {template.category?.toUpperCase() || 'DIGITAL ASSET'}
+          {pitch && (
+            <p className="mt-2.5 line-clamp-2 text-sm font-medium leading-relaxed text-white/65">{pitch}</p>
+          )}
+
+          {!isSold && (
+            <p className="mt-4 flex items-start gap-2.5 text-[12.5px] font-medium leading-snug text-white/65">
+              <KeyRound size={15} aria-hidden className={`mt-px shrink-0 ${tier.accent}`} />
+              <span>
+                <strong className="font-bold text-white">{t('tplCard.onceTitle')}</strong> {t('tplCard.onceText')}
               </span>
-              <div className={`h-px flex-1 ${isDark ? 'bg-white/[0.05]' : 'bg-black/[0.06]'}`} />
-            </div>
-
-            {/* Title */}
-            <h3
-              className={`text-[1.55rem] font-display font-black italic tracking-tight leading-tight mb-2.5 relative z-10 transition-all duration-500 ${
-                isSold
-                  ? 'text-gray-600'
-                  : isDark
-                    ? 'text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-white/50'
-                    : 'text-gray-900 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-gray-900 group-hover:to-gray-600'
-              }`}
-            >
-              {template.name}
-            </h3>
-
-            {/* Description */}
-            <p className={`text-[13px] leading-relaxed line-clamp-2 mb-5 relative z-10 ${isSold ? 'text-gray-700' : isDark ? 'text-gray-400/80' : 'text-gray-500'}`}>
-              {getLocalizedValue(template.short_pitch, 'description')}
             </p>
+          )}
 
-            {/* ── Bottom row: price + buttons ── */}
-            <div className="flex items-end gap-4 mt-auto relative z-10">
-              {/* Price */}
-              {!isSold && (
-                <div className="flex flex-col shrink-0">
-                  <span className="text-[8px] font-black uppercase tracking-[0.3em] text-gray-600 mb-0.5">{t('templatesPage.priceLabel')}</span>
-                  <span className={`text-2xl font-display font-black italic leading-none ${tier.priceColor}`}>
-                    ${template.price?.toString().replace('$', '')}
-                  </span>
-                </div>
-              )}
-
-              {/* Buttons */}
-              <div className={`flex gap-2 ${isSold ? 'w-full' : 'flex-1'}`}>
-                <button
-                  onClick={handleOpenDetails}
-                  className={`flex-1 py-3.5 rounded-xl border text-[9px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all duration-400 ${
-                    isSold
-                      ? 'bg-white/[0.02] border-white/5 text-gray-700'
-                      : tier.detailsBtnClass
-                  }`}
-                >
-                  <Info size={12} />
-                  {t('templatesPage.details')}
-                </button>
-
-                {!isSold && (
-                  <button
-                    onClick={() => navigate(`/checkout/${template.id}`)}
-                    className={`flex-1 py-3.5 rounded-xl text-[9px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 hover:scale-[1.02] active:scale-[0.99] transition-all duration-300 group/buy ${tier.btnClass}`}
+          <div className="mt-auto pt-5">
+            <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-muted-text/15 pt-4">
+              {isSold ? (
+                <>
+                  <div className="min-w-0">
+                    <p className="font-display text-xl font-black italic leading-none tracking-tight text-white/75">{t('tplCard.soldTitle')}</p>
+                    <p className="mt-1.5 text-[12.5px] font-medium leading-snug text-white/55">{t('tplCard.soldText')}</p>
+                  </div>
+                  <Link
+                    to="/templates#sablon-iste"
+                    className={`group/cta inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-3.5 text-[11px] font-black uppercase tracking-[0.18em] text-white transition-colors hover:border-white/50 ${FOCUS_RING}`}
+                  >
+                    {t('tplCard.requestSimilar')}
+                    <span className="sr-only normal-case">: {name}</span>
+                    <ArrowUpRight size={15} aria-hidden className="transition-transform group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5" />
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {hasPrice && (
+                    <div className="min-w-0">
+                      <span className="block text-[11px] font-black uppercase tracking-[0.2em] text-white/55">{t('templatesPage.priceLabel')}</span>
+                      <span className="mt-1.5 block pr-1 font-display text-[2rem] font-black italic leading-none tracking-tighter text-white">
+                        {formatPrice(template.price)}
+                      </span>
+                    </div>
+                  )}
+                  <Link
+                    to={`/checkout/${template.id}`}
+                    className={`group/buy inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-[11px] font-black uppercase tracking-[0.18em] text-deep-black shadow-lg transition-transform active:scale-[0.98] motion-safe:hover:scale-[1.03] ${hasPrice ? '' : 'w-full'} ${FOCUS_RING}`}
                   >
                     {t('latest.buyNow')}
-                    <ArrowUpRight size={12} className="group-hover/buy:translate-x-0.5 group-hover/buy:-translate-y-0.5 transition-transform duration-200" />
-                  </button>
-                )}
-              </div>
+                    <span className="sr-only normal-case">: {name}</span>
+                    <ArrowUpRight size={15} aria-hidden className="transition-transform group-hover/buy:-translate-y-0.5 group-hover/buy:translate-x-0.5" />
+                  </Link>
+                </>
+              )}
             </div>
-
-            {isSold && (
-              <p className="text-[9px] text-gray-700 font-bold uppercase tracking-[0.2em] text-center mt-3 italic relative z-10">
-                {t('templatesPage.similarRequest')}
-              </p>
-            )}
           </div>
         </div>
-
-        {/* ─── SOLD OVERLAY ─── */}
-        {isSold && (
-          <>
-            <div className="absolute inset-0 bg-black/15 backdrop-blur-[1px] z-[45] pointer-events-none" />
-            <div className="absolute inset-x-0 top-[14%] z-[60] flex items-center justify-center pointer-events-none px-6">
-              <motion.div
-                initial={{ scale: 1.1, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="relative w-full max-w-[270px] rotate-[-12deg]"
-              >
-                <div className="absolute inset-[-1px] bg-gradient-to-br from-white/25 via-transparent to-white/8 rounded-2xl blur-[1px]" />
-                <div className="bg-gray-950/95 backdrop-blur-3xl border border-white/8 p-6 rounded-2xl shadow-[0_0_60px_rgba(0,0,0,0.9)] flex flex-col items-center">
-                  <div className="w-12 h-12 mb-3 rounded-full border border-red-500/50 flex items-center justify-center bg-red-500/10 animate-pulse shadow-[0_0_35px_rgba(239,68,68,0.35)]">
-                    <ShieldCheck size={22} className="text-red-400" />
-                  </div>
-                  <p className="text-[11px] font-black text-white uppercase tracking-[0.4em] italic mb-1">{t('templatesPage.projectLabel')}</p>
-                  <p className="text-[22px] font-black text-white uppercase tracking-[0.2em] italic drop-shadow-[0_0_20px_rgba(255,255,255,0.35)]">
-                    {t('status.acquired')}
-                  </p>
-                  <motion.div
-                    animate={{ opacity: [0.3, 0.7, 0.3] }}
-                    transition={{ duration: 3, repeat: Infinity }}
-                    className="absolute bottom-[-30px] left-1/2 -translate-x-1/2 w-44 h-10 bg-red-600/25 blur-2xl rounded-full"
-                  />
-                </div>
-              </motion.div>
-            </div>
-          </>
-        )}
-
-        {/* ─── SHIMMER on hover (available only) ─── */}
-        {!isSold && (
-          <div className="absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-[2rem] overflow-hidden">
-            <motion.div
-              animate={{ x: ['-130%', '130%'] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: 'linear', repeatDelay: 1 }}
-              style={{ background: `linear-gradient(105deg, transparent 30%, ${tier.shimmerColor} 50%, transparent 70%)` }}
-              className="absolute inset-0"
-            />
-          </div>
-        )}
-
-        {/* ─── Tier ambient breath ─── */}
-        {!isSold && tier.breath && !tier.breathBottom && (
-          <motion.div
-            animate={{ opacity: [0.06, 0.14, 0.06] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute inset-0 pointer-events-none rounded-[2rem] overflow-hidden -z-0"
-            style={{ background: tier.breath }}
-          />
-        )}
-        {!isSold && tier.breath && tier.breathBottom && (
-          <motion.div
-            animate={{ opacity: [0.4, 0.8, 0.4] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none -z-0"
-            style={{ background: tier.breath }}
-          />
-        )}
-      </div>
+      </article>
     </motion.div>
   );
 });
+
+TemplateCard.displayName = 'TemplateCard';
 
 export default TemplateCard;

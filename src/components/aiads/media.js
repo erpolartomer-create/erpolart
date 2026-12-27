@@ -1,0 +1,66 @@
+// AI reklam sayfasının gösterim seti: public/ai-ads/ (showcase-site'tan kopyalandı).
+// TANEN, gösterim için oluşturulmuş kurgusal bir şarap markasıdır; görseller ve
+// film AI ile üretildi, müşteri işi değildir. Yollar köke göredir (/ai-ads/...),
+// dil öneki (/en, /de) altında da aynı dosyaları gösterir.
+
+export const FILM = {
+  poster: '/ai-ads/film/tanen-poster.webp',
+  hd: '/ai-ads/film/tanen-1080.mp4', // 1920×1080, 15 sn, sesli
+  sd: '/ai-ads/film/tanen-720.mp4', // 1280×720, dar ekranlar için
+};
+
+// Sektör filmleri: kurgusal işletmeler için AI ile üretilmiş dokuz örnek (1280×720, sesli).
+// Müşteri işi değildir; sayfada gösterim notu ile belirtilir.
+// Sıra: [kimlik, saniye, üretim tarihi]. En yeni ve en güçlü filmler önde.
+export const SECTOR_FILMS = [
+  ['villa-evening', 30, '2026-12-23'], ['villa-morning', 28, '2026-12-23'], ['supplement', 22, '2026-12-23'],
+  ['hotel', 30, '2026-12-21'], ['villa', 30, '2026-12-21'], ['restaurant', 30, '2026-12-21'],
+  ['clinic', 30, '2026-12-21'], ['beauty', 30, '2026-12-21'], ['product', 30, '2026-12-21'],
+].map(([id, seconds, date]) => ({
+  id,
+  seconds,
+  date,
+  src: `/ai-ads/sector/${id}.mp4`,
+  poster: `/ai-ads/sector/${id}-poster.webp`,
+}));
+
+// Açılış kesitleri: villa ve ürün filmlerinden sessiz döngüler.
+//   REEL       yatay 1280×720, AI reklam sayfasının perdesi
+//   REEL_TALL  dikey 432×768, anasayfa açılışındaki telefon
+export const REEL = { src: '/ai-ads/sector/reel-wide.mp4', poster: '/ai-ads/sector/reel-wide-poster.webp' };
+export const REEL_TALL = { src: '/ai-ads/sector/reel-tall.mp4', poster: '/ai-ads/sector/reel-tall-poster.webp' };
+
+// Önce / sonra: masaüstünde yatay (1920×1086), mobilde dikey 4:5 (1080×1350)
+export const COMPARE = {
+  desktop: { width: 1920, height: 1086, widths: [1280, 1920] },
+  mobile: { width: 1080, height: 1350, widths: [720, 1080] },
+  src: (kind, set, w) => `/ai-ads/compare/${kind}-${set}-${w}.webp`,
+  srcSet(kind, set) {
+    return this[set].widths.map((w) => `${this.src(kind, set, w)} ${w}w`).join(', ');
+  },
+};
+
+// Marka kartındaki renkler (görsellerdeki tonlardan seçildi)
+export const PALETTE = [
+  { id: 'aubergine', hex: '#4a1a2c' },
+  { id: 'cream', hex: '#e6d9c3' },
+  { id: 'copper', hex: '#b9774f' },
+];
+
+// Yüzey duvarı. Formatlar i18n anahtarında ':' kullanılamadığı için 9x16 biçiminde.
+export const FORMATS = ['9x16', '1x1', '16x9'];
+export const FORMAT_LABEL = { '9x16': '9:16', '1x1': '1:1', '16x9': '16:9' };
+export const FORMAT_SIZE = { '9x16': [540, 960], '1x1': [640, 640], '16x9': [960, 540] };
+
+// Sıra: yüzeyler sırayla dolaşılır (ana görsel, afiş, hikâye…), sonra her yüzeyin
+// ikinci ve üçüncü formatı gelir; aynı yüzeyin kareleri yan yana düşmez.
+export const WALL = [
+  ['hero', '16x9'], ['poster', '16x9'], ['story', '9x16'], ['table', '16x9'], ['shelf', '9x16'], ['label', '1x1'], ['packaging', '1x1'],
+  ['hero', '1x1'], ['poster', '9x16'], ['story', '1x1'], ['table', '1x1'], ['shelf', '16x9'], ['packaging', '9x16'],
+  ['hero', '9x16'], ['poster', '1x1'], ['table', '9x16'], ['shelf', '1x1'],
+].map(([surface, format]) => ({
+  id: `${surface}-${format}`,
+  surface,
+  format,
+  src: `/ai-ads/wall/${surface}-${format}.webp`,
+}));

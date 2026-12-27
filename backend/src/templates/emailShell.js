@@ -1,14 +1,21 @@
-// Ortak premium koyu e-posta kabuğu (sipariş onayıyla aynı marka dili).
-// Bildirim tipi mailler (ödeme başarısız, durum güncelleme, iletişim yanıtı,
-// admin bildirimleri) bu kabuğu kullanır. E-posta-uyumlu: tablo + inline stil.
+// Ortak e-posta kabuğu: sitenin "deniz" görünümünün e-postaya uyarlanmış hâli.
+// Bildirimler (ödeme, durum, iletişim yanıtı, teklif, yönetici bildirimleri) ve sipariş onayı bu kabuğu kullanır.
+// E-posta programlarına uygun: tablo düzeni, satır içi stil, düz renkler (Outlook rgba'yı yok sayar), web yazı tipi yok.
 
 const C = {
-  page: '#050508', card: '#0b0b12', inner: '#13131c',
-  border: 'rgba(255,255,255,0.08)', line: 'rgba(255,255,255,0.07)',
-  text: '#f1f1f4', soft: '#b9b9c4', muted: '#868694',
-  indigo: '#5C73FF', cyan: '#00E6D2', rose: '#FF2B6D', green: '#10b981', amber: '#f59e0b', red: '#ef4444',
+  page: '#0b1220',    // sayfa zemini
+  panel: '#111c31',   // içerik paneli
+  border: '#26324a',  // panelin kenarı
+  line: '#2b3852',    // satırlar arasındaki ince çizgi
+  text: '#ffffff',    // başlık ve değerler
+  body: '#d6dbe6',    // gövde metni
+  muted: '#9aa6ba',   // satır adları ve alt bilgi
+  peach: '#ffd9b8',   // başlığın üstündeki küçük etiket
+  success: '#4ade80', // olumlu durum
+  warn: '#ff8a73',    // uyarı ya da başarısızlık
 };
-const FONT = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+const FONT = "Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+// Yalnızca kod ve sipariş numarası için
 const MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
 const SITE = 'https://erpolart.com';
 
@@ -24,84 +31,128 @@ export const PALETTE = C;
 export const EMAIL_FONT = FONT;
 export const EMAIL_MONO = MONO;
 
-// Detay kartı (label/value satırları)
-export const kvRow = (label, value) => `
-  <tr>
-    <td style="padding:8px 0;border-bottom:1px solid ${C.line};font:600 12px ${FONT};color:${C.muted};width:42%;vertical-align:top;">${label}</td>
-    <td style="padding:8px 0;border-bottom:1px solid ${C.line};font:500 13px ${FONT};color:${C.text};vertical-align:top;">${value}</td>
-  </tr>`;
+// Müşteriye giden bağlantı onun dilindeki sayfaya gider: Türkçe önek almaz, İngilizce /en, Almanca /de alır.
+// Yönetici e-postalarındaki bağlantılar bununla kurulmaz (/admin/... hep Türkçedir).
+export const siteUrl = (lang, path = '') => {
+  const l = String(lang || 'tr').toLowerCase().slice(0, 2);
+  return `${SITE}${l === 'en' || l === 'de' ? `/${l}` : ''}${path}`;
+};
 
-export const detailCard = (rowsHtml, accent = C.indigo) => `
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${C.inner};border:1px solid ${C.border};border-left:3px solid ${accent};border-radius:14px;margin:4px 0 8px;">
-    <tr><td style="padding:16px 20px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${rowsHtml}</table>
-    </td></tr>
-  </table>`;
+// Satırdaki e-posta adresi için bağlantı: değer gibi görünür (altı çizilmez), tıklanınca yazışma açılır ve e-posta
+// programı adresi kendi mavisine boyamaz. Adrese benzemeyen metin için boş döner; çağıran metni düz yazar.
+const EMAIL_RX = /^[^\s@<>"'?&#%]+@[^\s@<>"'?&#%]+\.[^\s@<>"'?&#%]+$/;
+export const emailValue = (v) => (EMAIL_RX.test(String(v ?? ''))
+  ? `<a href="mailto:${escapeHtml(v)}" style="color:${C.text};text-decoration:none;">${escapeHtml(v)}</a>`
+  : '');
+
+// Bu uzunluğu aşan ya da birden çok satır tutan değer (mesaj, not, adres) adının altına, tam genişlikte yazılır;
+// telefonda dar bir sütuna sıkışmaz.
+const LONG_VALUE = 48;
+const ROW_TEXT = `font-family:${FONT};font-size:16px;`;
+
+// Ayrıntı satırı: ad solda (soluk), değer sağda (beyaz), üstünde ince çizgi. Her satır kendi tablosudur:
+// adı kısa olan satırda değere daha çok yer kalır, uzun bir e-posta adresi telefonda da sığar.
+export const kvRow = (label, value) => {
+  // Adres satıra sığmazsa @ işaretinden sonra bölünür (etiketlerin içine dokunulmaz)
+  const v = String(value ?? '').replace(/(<[^>]*>)|@/g, (m, tag) => tag || '@<wbr>');
+  const plain = v.replace(/<[^>]*>/g, '').replace(/&[#\w]+;/g, '.');
+  if (/<br\s*\/?>/i.test(v) || plain.length > LONG_VALUE) {
+    return `
+  <tr><td align="left" style="padding:13px 0;border-top:1px solid ${C.line};${ROW_TEXT}line-height:1.55;color:${C.text};word-break:break-word;overflow-wrap:anywhere;">
+    <p style="margin:0 0 4px;line-height:1.4;color:${C.muted};">${label}</p>${v}
+  </td></tr>`;
+  }
+  return `
+  <tr><td style="padding:0;border-top:1px solid ${C.line};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+      <tr>
+        <td align="left" valign="top" style="padding:13px 16px 13px 0;${ROW_TEXT}line-height:1.4;color:${C.muted};white-space:nowrap;">${label}</td>
+        <td align="right" valign="top" style="padding:13px 0;${ROW_TEXT}line-height:1.4;font-weight:600;color:${C.text};text-align:right;word-break:break-word;overflow-wrap:anywhere;">${v}</td>
+      </tr>
+    </table>
+  </td></tr>`;
+};
+
+// Satırların tablosu: kutu yok, yalnızca ince çizgiler. İkinci parametre eski görünümden kalmadır, kullanılmaz.
+export const detailCard = (rowsHtml) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;border-bottom:1px solid ${C.line};">${rowsHtml}</table>`;
 
 /**
- * Premium koyu marka maili gövdesi.
- * @param {object} o { lang, accent, eyebrow, title, subtitle, preheader, bodyHtml, ctaText, ctaUrl }
+ * E-postanın tamamı: üstte logo, ortada panel, altta iletişim satırı.
+ * @param {object} o { lang, accent, eyebrow, title, subtitle, preheader, bodyHtml, ctaText, ctaUrl, afterHtml, footerHtml }
+ * accent: başlığın üstündeki etiketin rengi (verilmezse şeftali; olumlu durumda PALETTE.success, uyarıda PALETTE.warn).
+ * afterHtml: düğmeden sonra panelin içinde kalan bölümler. footerHtml: iletişim satırının üstüne gelen yasal satırlar.
+ * Metin alanları HTML olarak yazılır; kullanıcıdan gelen değeri çağıran kaçışlar (escapeHtml).
  */
 export const renderBrandEmail = (o = {}) => {
   const {
-    lang = 'tr', accent = C.indigo, accent2 = C.cyan,
+    lang = 'tr', accent = C.peach,
     eyebrow = '', title = '', subtitle = '', preheader = '',
     bodyHtml = '', ctaText = '', ctaUrl = '',
+    afterHtml = '', footerHtml = '',
   } = o;
 
   const ctaBlock = ctaText && ctaUrl ? `
-    <tr><td align="center" style="padding:8px 32px 4px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;">
-        <tr><td align="center" style="border-radius:14px;background-color:${accent};background-image:linear-gradient(135deg, ${accent}, ${accent2});">
-          <a href="${ctaUrl}" target="_blank" style="display:inline-block;padding:15px 34px;font:700 11px ${FONT};letter-spacing:2px;text-transform:uppercase;color:#ffffff;text-decoration:none;border-radius:14px;">${ctaText}</a>
-        </td></tr>
-      </table>
-    </td></tr>` : '';
+            <tr><td align="left" style="padding:28px 0 0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr><td align="center" bgcolor="${C.text}" style="background-color:${C.text};border-radius:10px;mso-padding-alt:16px 28px;">
+                  <a href="${ctaUrl}" target="_blank" style="display:inline-block;padding:16px 28px;font-family:${FONT};font-size:16px;line-height:20px;font-weight:700;color:${C.page};text-decoration:none;border-radius:10px;">${ctaText}</a>
+                </td></tr>
+              </table>
+            </td></tr>` : '';
 
   return `<!DOCTYPE html>
-<html lang="${String(lang).slice(0, 2)}">
+<html lang="${String(lang || 'tr').slice(0, 2)}" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="supported-color-schemes" content="dark">
+  <title>ErpolArt</title>
+  <!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>body, table, td, p, h1, h2, a, span { font-family: Arial, Helvetica, sans-serif !important; }</style><![endif]-->
+  <style>
+    :root { color-scheme: dark; supported-color-schemes: dark; }
+    a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+    u + .ea-body a, #MessageViewBody a { color: inherit; text-decoration: none; }
+    @media only screen and (max-width: 480px) {
+      .ea-wrap { padding: 20px 12px 28px !important; }
+      .ea-panel { padding: 24px 20px 26px !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:${C.page};-webkit-font-smoothing:antialiased;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${preheader}</div>
+<body class="ea-body" bgcolor="${C.page}" style="margin:0;padding:0;background-color:${C.page};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;mso-hide:all;">${preheader}</div>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-    style="background-color:${C.page};background-image:linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);background-size:40px 40px;padding:30px 12px;">
-    <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background-color:${C.card};border:1px solid ${C.border};border-radius:24px;overflow:hidden;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.page}" style="width:100%;background-color:${C.page};">
+    <tr><td align="center" class="ea-wrap" style="padding:36px 16px 44px;">
+      <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 
-        <tr><td style="height:3px;font-size:0;line-height:0;background-color:${accent};background-image:linear-gradient(90deg, ${accent}, ${C.rose} 50%, ${accent2});">&nbsp;</td></tr>
+        <tr><td align="left" style="padding:0 2px 22px;">
+          <a href="${siteUrl(lang)}" target="_blank" style="text-decoration:none;"><img src="${SITE}/logo-beyaz.png" alt="ErpolArt" width="97" height="28" style="display:block;height:28px;width:auto;border:0;outline:none;text-decoration:none;font-family:${FONT};font-size:18px;line-height:28px;font-weight:700;color:${C.text};"></a>
+        </td></tr>
 
-        <tr>
-          <td align="center" style="background-color:${C.card};background-image:radial-gradient(circle at 28% 0%, rgba(92,115,255,0.26), transparent 58%), radial-gradient(circle at 82% 18%, rgba(0,230,210,0.16), transparent 52%);padding:38px 32px 30px;">
-            <img src="${SITE}/logo-beyaz.png" alt="ErpolArt" width="150" style="width:150px;max-width:58%;height:auto;display:block;margin:0 auto 22px;border:0;outline:none;text-decoration:none;">
-            ${eyebrow ? `<div style="font:700 10px ${FONT};letter-spacing:4px;text-transform:uppercase;color:${C.muted};margin-bottom:10px;">${eyebrow}</div>` : ''}
-            <h1 style="margin:0;font:italic 800 28px ${FONT};letter-spacing:-0.5px;color:#ffffff;">
-              <span style="background:linear-gradient(90deg, ${accent}, #ffffff 55%, ${accent2});-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ffffff;">${title}</span>
-            </h1>
-            ${subtitle ? `<p style="margin:10px 0 0;font:400 13px ${FONT};color:${C.soft};">${subtitle}</p>` : ''}
-          </td>
-        </tr>
+        <tr><td class="ea-panel" bgcolor="${C.panel}" style="background-color:${C.panel};border:1px solid ${C.border};border-radius:14px;padding:36px 6% 38px;mso-padding-alt:36px 36px 38px 36px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+            <tr><td align="left">
+              ${eyebrow ? `<p style="margin:0 0 10px;font-family:${FONT};font-size:15px;line-height:1.4;font-weight:600;color:${accent};">${eyebrow}</p>` : ''}
+              <h1 style="margin:0;font-family:${FONT};font-size:28px;line-height:1.18;font-weight:700;letter-spacing:-0.5px;color:${C.text};word-break:break-word;overflow-wrap:anywhere;">${title}</h1>
+              ${subtitle ? `<p style="margin:12px 0 0;font-family:${FONT};font-size:16px;line-height:1.55;color:${C.body};">${subtitle}</p>` : ''}
+            </td></tr>
+            ${bodyHtml ? `<tr><td align="left" style="padding:26px 0 0;font-family:${FONT};font-size:16px;line-height:1.55;color:${C.body};">${bodyHtml}</td></tr>` : ''}
+            ${ctaBlock}
+            ${afterHtml ? `<tr><td align="left" style="font-family:${FONT};font-size:16px;line-height:1.55;color:${C.body};">${afterHtml}</td></tr>` : ''}
+          </table>
+        </td></tr>
 
-        <tr><td style="padding:24px 32px 8px;font:500 14px ${FONT};color:${C.soft};line-height:1.7;">${bodyHtml}</td></tr>
-
-        ${ctaBlock}
-
-        <tr>
-          <td style="padding:26px 32px 30px;border-top:1px solid ${C.line};margin-top:10px;">
-            <img src="${SITE}/logo-beyaz.png" alt="ErpolArt" width="116" style="width:116px;max-width:48%;height:auto;display:block;margin:0 0 12px;border:0;outline:none;text-decoration:none;">
-            <p style="margin:0;font:500 12px ${FONT};color:${C.soft};line-height:1.7;">
-              <span style="color:${C.muted};">hello@erpolart.com &nbsp;|&nbsp; +90 530 944 07 01 &nbsp;|&nbsp; erpolart.com</span>
-            </p>
-          </td>
-        </tr>
+        <tr><td align="left" style="padding:22px 2px 0;font-family:${FONT};font-size:14px;line-height:1.6;color:${C.muted};">
+          ${footerHtml}
+          <p style="margin:0;"><a href="mailto:hello@erpolart.com" style="color:${C.muted};text-decoration:none;">hello@erpolart.com</a> &nbsp;&middot;&nbsp; <a href="tel:+905309440701" style="color:${C.muted};text-decoration:none;white-space:nowrap;">+90 530 944 07 01</a></p>
+          <p style="margin:4px 0 0;">&copy; ErpolArt &nbsp;&middot;&nbsp; <a href="${siteUrl(lang)}" target="_blank" style="color:${C.muted};text-decoration:none;">erpolart.com</a></p>
+        </td></tr>
 
       </table>
-      <div style="font:400 11px ${FONT};color:#4f4f5a;padding:18px 0 4px;letter-spacing:0.5px;">© ErpolArt · erpolart.com</div>
+      <!--[if mso]></td></tr></table><![endif]-->
     </td></tr>
   </table>
 </body>

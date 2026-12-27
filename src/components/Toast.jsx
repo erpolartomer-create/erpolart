@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react';
+import { getLocale } from '../lib/locale';
 
 // ── Global toast queue ──
 let toastListeners = [];
@@ -19,45 +20,16 @@ function emit(type, message, opts = {}) {
   toastListeners.forEach(fn => fn({ id, type, message, duration: opts.duration ?? 4000 }));
 }
 
-const ICONS = {
-  success: <CheckCircle2 size={16} />,
-  error:   <XCircle size={16} />,
-  warning: <AlertTriangle size={16} />,
-  info:    <Info size={16} />,
+// Renkler: sea-page.css → .sp-state
+const KINDS = {
+  success: [CheckCircle2, '#4ade80'],
+  error:   [XCircle, '#ff8a73'],
+  warning: [AlertTriangle, '#ffd9b8'],
+  info:    [Info, '#ffd9b8'],
 };
+const CLOSE = { tr: 'Bildirimi kapat', en: 'Close message', de: 'Meldung schließen' };
 
-const STYLES = {
-  success: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-  error:   'border-red-500/30 bg-red-500/10 text-red-400',
-  warning: 'border-amber-500/30 bg-amber-500/10 text-amber-400',
-  info:    'border-indigo-500/30 bg-indigo-500/10 text-indigo-400',
-};
-
-function ToastItem({ id, type, message, onRemove }) {
-  useEffect(() => {
-    // auto-remove handled by container; nothing to do here
-  }, []);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-      className={`flex items-start gap-3 px-4 py-3 rounded-xl border backdrop-blur-xl shadow-2xl max-w-sm text-sm ${STYLES[type]}`}
-    >
-      <span className="mt-0.5 shrink-0">{ICONS[type]}</span>
-      <span className="flex-1 leading-snug text-white/90">{message}</span>
-      <button
-        onClick={() => onRemove(id)}
-        aria-label="Bildirimi kapat"
-        className="shrink-0 opacity-50 hover:opacity-100 transition-opacity ml-1"
-      >
-        <X size={14} />
-      </button>
-    </motion.div>
-  );
-}
-
+// Görünüm: index.css → .toasts
 export function ToastContainer() {
   const [toasts, setToasts] = useState([]);
   const timers = useRef({});
@@ -80,13 +52,18 @@ export function ToastContainer() {
   }, [remove]);
 
   return createPortal(
-    <div className="fixed bottom-24 right-6 z-[99999] flex flex-col gap-2 items-end pointer-events-none">
-      <AnimatePresence mode="popLayout">
-        {toasts.map(t => (
-          <div key={t.id} className="pointer-events-auto">
-            <ToastItem {...t} onRemove={remove} />
-          </div>
-        ))}
+    <div className="toasts">
+      <AnimatePresence>
+        {toasts.map(({ id, type, message }) => {
+          const [Icon, color] = KINDS[type];
+          return (
+            <motion.div key={id} role={type === 'error' ? 'alert' : 'status'} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <Icon size={22} color={color} aria-hidden />
+              <p>{message}</p>
+              <button type="button" onClick={() => remove(id)} aria-label={CLOSE[getLocale()]}><X size={20} aria-hidden /></button>
+            </motion.div>
+          );
+        })}
       </AnimatePresence>
     </div>,
     document.body

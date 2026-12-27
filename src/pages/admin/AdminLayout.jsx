@@ -1,106 +1,119 @@
-import { useState } from 'react';
-import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom';
-import { LayoutDashboard, Layers, MessageSquare, Settings, LogOut, Menu, X, ChevronRight, ShoppingCart, Bot } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useSearchParams } from 'react-router-dom';
+import { ExternalLink, FileText, Inbox, LayoutDashboard, LogOut, Menu, MessagesSquare, Search, Settings, ShoppingBag, Users, X } from 'lucide-react';
 import useAdminAuthStore from '../../store/adminAuthStore';
+import useAdminData, { startAdmin, useCrm } from '../../store/adminDataStore';
+import AdminFind from '../../components/admin/AdminFind';
+import { closeSample, sampleOn } from '../../lib/sample';
+import { clock } from '../../lib/when';
+import '../../components/sea/sea.css';
+import '../../components/sea/sea-page.css';
+import './admin.css';
 
-const navItems = [
-  { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
-  { to: '/admin/orders', icon: ShoppingCart, label: 'Orders' },
-  { to: '/admin/templates', icon: Layers, label: 'Templates' },
-  { to: '/admin/messages', icon: MessageSquare, label: 'Messages' },
-  { to: '/admin/chat', icon: Bot, label: 'Live Support' },
-  { to: '/admin/settings', icon: Settings, label: 'Settings' },
+// İşin geliş sırası: yazan kişi → teklif → sipariş → müşteri
+const PAGES = [
+  ['/admin', LayoutDashboard, 'Genel bakış'],
+  ['/admin/messages', Inbox, 'Talepler'],
+  ['/admin/offers', FileText, 'Teklifler'],
+  ['/admin/orders', ShoppingBag, 'Siparişler'],
+  ['/admin/customers', Users, 'Müşteriler'],
+  ['/admin/chat', MessagesSquare, 'Sohbetler'],
+  ['/admin/settings', Settings, 'Ayarlar'],
 ];
+// Telefonda altta duran sayfalar; ötekiler Menü'dedir
+const THUMB = PAGES.filter(([to]) => ['/admin', '/admin/messages', '/admin/orders', '/admin/chat'].includes(to));
+const LEFT = { Email: 'e-posta adresini', Phone: 'telefon numarasını' };
+const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+
+const Live = () => {
+  const online = useAdminData((s) => s.online);
+  return <p className="ad-live" data-on={online}>{online ? 'Canlı bağlantı açık' : online === null ? 'Bağlanıyor…' : 'Canlı bağlantı yok'}</p>;
+};
+
+// Sohbette iletişim bilgisi bırakan ziyaretçi: hangi sayfada olursanız olun görünür
+const Caught = () => {
+  const [query] = useSearchParams();
+  const { alert, muted, mute } = useAdminData();
+  const close = () => useAdminData.setState({ alert: null });
+  if (!alert || query.get('oturum') === alert.sessionId) return null;
+  return (
+    <section className="ad-alert" role="alert">
+      <button type="button" className="ad-x" aria-label="Bildirimi kapat" onClick={close}><X size={22} aria-hidden /></button>
+      <h2>Bir ziyaretçi {LEFT[alert.type] ? `sohbette ${LEFT[alert.type]} bıraktı` : 'sohbette kendisine ulaşmanızı istedi'}</h2>
+      <p>“{alert.message}” <small>Saat {clock(alert.at)}</small></p>
+      <div className="dz-row">
+        <Link to={`/admin/chat?oturum=${encodeURIComponent(alert.sessionId)}`} className="dz-btn dz-btn-s" onClick={close}>Sohbeti aç</Link>
+        <button type="button" className="dz-btn dz-btn-s sp-ghost" onClick={() => mute(alert.sessionId, !muted[alert.sessionId])}>{muted[alert.sessionId] ? 'Botu yeniden aç' : 'Botu sustur, ben yazacağım'}</button>
+      </div>
+    </section>
+  );
+};
 
 const AdminLayout = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const navigate = useNavigate();
-  const { adminUser, logout } = useAdminAuthStore();
+  const menu = useRef(null);
+  const [find, setFind] = useState(false);
+  const logout = useAdminAuthStore((s) => s.logout);
+  const { lost, load } = useAdminData();
+  const { leads, orders, sessions } = useCrm();
 
-  const handleLogout = () => {
-    logout();
+  useEffect(startAdmin, []);
+  useEffect(() => {
+    const key = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); menu.current?.close(); setFind(true); } };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, []);
+
+  const waiting = {
+    '/admin/messages': leads.filter((l) => l.stage === 'new').length,
+    '/admin/orders': orders.filter((o) => ['paid', 'processing'].includes(o.status) || o.news).length,
+    '/admin/chat': sessions.filter((s) => s.unread).length,
   };
+  const link = ([to, Icon, name]) => (
+    <NavLink key={to} to={to} end={to === '/admin'}>
+      <Icon size={20} aria-hidden /><span>{name}</span>
+      {waiting[to] > 0 && <b>{waiting[to]}<span className="sr-only"> yeni</span></b>}
+    </NavLink>
+  );
+  const logo = <Link to="/admin" className="dz-logo"><img src="/logo-beyaz.png" alt="ErpolArt yönetim" width="110" height="34" /></Link>;
+  const site = <a href="/" target="_blank" rel="noopener noreferrer"><ExternalLink size={20} aria-hidden /><span>Siteyi aç</span></a>;
+  const out = <button type="button" onClick={logout}><LogOut size={20} aria-hidden /><span>Çıkış yap</span></button>;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] flex dark">
-      {/* Mobile Overlay */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
-      )}
-
-      {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-72 bg-[#0f0f18] border-r border-white/5 flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-
-        {/* Logo */}
-        <div className="p-6 border-b border-white/5">
-          <div className="flex items-center justify-between">
-            <Link to="/admin" className="flex flex-col">
-              <img src="/logo-beyaz.png" alt="ErpolArt Yönetim Paneli Logo" className="h-7 w-auto object-contain" />
-              <p className="text-[8px] font-black text-indigo uppercase tracking-[0.4em] mt-2 ml-0.5">Admin Terminal</p>
-            </Link>
-            <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-500 hover:text-white">
-              <X size={20} />
-            </button>
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 p-4 space-y-1">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3.5 rounded-xl text-[11px] font-bold uppercase tracking-[0.15em] transition-all group ${isActive
-                  ? 'bg-indigo/10 text-indigo border border-indigo/20'
-                  : 'text-gray-500 hover:text-white hover:bg-white/5 border border-transparent'
-                }`
-              }
-            >
-              <item.icon size={18} />
-              <span>{item.label}</span>
-              <ChevronRight size={12} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-            </NavLink>
-          ))}
-        </nav>
-
-        {/* Bottom */}
-        <div className="p-4 border-t border-white/5">
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.15em] text-gray-500 hover:text-red-400 hover:bg-red-500/5 transition-all w-full border border-transparent hover:border-red-500/20"
-          >
-            <LogOut size={18} />
-            <span>Exit Admin</span>
-          </button>
-        </div>
+    <div className="dz dz-page ad">
+      <aside className="ad-side" aria-label="Yönetim menüsü">
+        {logo}
+        <button type="button" className="ad-seekbtn" onClick={() => setFind(true)}><Search size={19} aria-hidden /> Ara <kbd>{mac ? '⌘ K' : 'Ctrl K'}</kbd></button>
+        <nav className="ad-nav" aria-label="Yönetim">{PAGES.map(link)}</nav>
+        <div className="ad-nav">{site}{out}</div>
+        <Live />
       </aside>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-h-screen">
-        {/* Top Bar */}
-        <header className="h-16 border-b border-white/5 bg-[#0a0a0f]/80 backdrop-blur-xl flex items-center justify-between px-6 sticky top-0 z-30">
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden text-gray-400 hover:text-white">
-            <Menu size={22} />
-          </button>
-          <div className="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em] hidden sm:block">
-            ErpolArt Admin Panel
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-[10px] font-bold text-gray-500 hidden sm:block">{adminUser?.email || 'Administrator'}</span>
-            <div className="w-8 h-8 rounded-full bg-indigo/20 border border-indigo/30 flex items-center justify-center text-indigo font-black text-xs">
-              {adminUser?.email?.charAt(0)?.toUpperCase() || 'A'}
-            </div>
-          </div>
-        </header>
+      <header className="dz-bar ad-bar" data-solid="true">
+        {logo}
+        <button type="button" className="ad-icon" aria-label="Ara" onClick={() => setFind(true)}><Search size={24} aria-hidden /></button>
+      </header>
 
-        {/* Page Content */}
-        <main className="flex-1 p-6 lg:p-10 overflow-auto">
-          <Outlet />
-        </main>
-      </div>
+      <main className="ad-main">
+        {import.meta.env.DEV && sampleOn() && <p className="ad-sample">Örnek verilerle geziyorsunuz: kişiler ve tutarlar uydurma, hiçbir şey gönderilmez. <button type="button" className="underline" onClick={closeSample}>Örnekten çık</button></p>}
+        {lost && <p className="ad-sample" role="alert">Kayıtlar yenilenemedi, ekrandakiler eski olabilir. <button type="button" className="underline" onClick={() => load()}>Tekrar dene</button></p>}
+        <Caught />
+        <Outlet />
+      </main>
+
+      <nav className="ad-foot" aria-label="Yönetim">
+        {THUMB.map(link)}
+        <button type="button" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu size={20} aria-hidden /><span>Menü</span></button>
+      </nav>
+      <dialog ref={menu} className="dz-menu ad-menu" aria-label="Menü" onClick={(e) => { if (e.target === menu.current || e.target.closest('a')) menu.current.close(); }}>
+        <div>
+          <button type="button" className="dz-burger" aria-label="Menüyü kapat" onClick={() => menu.current?.close()}><X size={28} aria-hidden /></button>
+          <nav className="ad-nav" aria-label="Bütün sayfalar">{PAGES.map(link)}</nav>
+          <div className="ad-nav">{site}{out}</div>
+          <Live />
+        </div>
+      </dialog>
+
+      {find && <AdminFind pages={PAGES} onClose={() => setFind(false)} />}
     </div>
   );
 };

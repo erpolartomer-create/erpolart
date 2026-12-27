@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { absoluteUrl } from '../lib/locale';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -14,7 +15,7 @@ import ScrollReveal from '../components/ScrollReveal';
 const ProjectDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   
   const project = projects.find(p => p.id === parseInt(id));
 
@@ -28,20 +29,20 @@ const ProjectDetailPage = () => {
   if (!project) return null;
 
   const seoTitle = `${project.title} - ErpolArt`;
-  const seoUrl = `https://erpolart.com/projects/${project.id}`;
-  const seoImage = project.image?.startsWith('http') ? project.image : 'https://erpolart.com/og-image.webp';
+  const seoUrl = absoluteUrl(`/projects/${project.id}`, i18n.language);
+  const seoImage = project.image?.startsWith('http') ? project.image : 'https://erpolart.com/og-image.jpg';
 
   return (
     <div className="bg-deep-black min-h-screen pt-32 pb-24 relative overflow-hidden transition-colors duration-500">
       <Helmet>
         <title>{seoTitle}</title>
+        {/* Tasarım denemeleri, müşteri işi değil: arama sonuçlarında yer almaz */}
+        <meta name="robots" content="noindex, follow" />
         <meta name="description" content={project.description} />
-        <link rel="canonical" href={seoUrl} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ErpolArt" />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={project.description} />
-        <meta property="og:url" content={seoUrl} />
         <meta property="og:image" content={seoImage} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={seoTitle} />
@@ -165,7 +166,7 @@ const ProjectDetailPage = () => {
                  Case Study Overview
               </div>
               <h2 className="text-3xl lg:text-5xl font-display font-black text-white tracking-tighter mb-8 leading-tight italic">
-                 Architecting <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo via-violet to-cyan">Digital Dominance.</span>
+                 Architecting <br /><span className="hl-build">Digital Dominance.</span>
               </h2>
               <p className="text-gray-400 text-lg leading-[1.8] font-medium mb-12">
                  This project represents our commitment to handwritten logic and zero-copy design. We translated the brand's core values into a high-performance digital ecosystem centered on user conversion and architectural stability.

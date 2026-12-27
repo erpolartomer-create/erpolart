@@ -13,6 +13,7 @@ import { supabase } from '../../lib/supabase';
 import { TemplateGridSkeleton } from '../Skeleton';
 
 import TemplateCard from './TemplateCard';
+import { useTemplates } from '../../hooks/useTemplates';
 
 const categories = [
   { id: 'All', key: 'all', icon: Layout },
@@ -35,30 +36,8 @@ const TemplateGrid = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  const [templates, setTemplates] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchTemplates = async () => {
-      try {
-        const { data } = await supabase.from('templates').select('*').eq('project_code', 'erpolart');
-        
-        // Map database columns to frontend expected fields to avoid touching UI
-        const mappedData = (data || []).map(t => ({
-          ...t,
-          preview_image: t.image_url || t.preview_image,
-          short_pitch: t.description || t.short_pitch
-        }));
-        
-        setTemplates(mappedData);
-      } catch (error) {
-        console.error('Error fetching templates:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTemplates();
-  }, []);
+  // Paylaşılan, önbellekli kaynak (anasayfa vitrini ve prerender ile aynı veri)
+  const { templates, loading } = useTemplates();
 
   const filteredTemplates = templates.filter(template => {
     if (activeCategory === 'All') return true;

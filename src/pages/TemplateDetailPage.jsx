@@ -10,6 +10,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '../lib/supabase';
+import { getSeededTemplate } from '../hooks/useTemplates';
+import { absoluteUrl } from '../lib/locale';
 import ScrollReveal from '../components/ScrollReveal';
 
 // High-Fidelity Tech Icons
@@ -155,8 +157,9 @@ const TemplateDetailPage = () => {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
-  const [template, setTemplate] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Derleme sırasındaki HTML üretiminde veri önceden verilir (bkz. hooks/useTemplates → seedTemplates)
+  const [template, setTemplate] = useState(() => getSeededTemplate(id));
+  const [loading, setLoading] = useState(() => !getSeededTemplate(id));
 
   const getLocalizedValue = (field, fallbackField) => {
     const lang = i18n.language || 'tr';
@@ -192,19 +195,17 @@ const TemplateDetailPage = () => {
   const seoDescription = getLocalizedValue(template.short_pitch, 'description');
   const seoImage = template.image_url || template.preview_image || 'https://erpolart.com/og-image.webp';
   const seoTitle = `${template.name} - Premium Template | ErpolArt`;
-  const seoUrl = `https://erpolart.com/templates/${id}`;
+  const seoUrl = absoluteUrl(`/templates/${id}`, i18n.language);
 
   return (
     <div className="bg-deep-black min-h-screen pt-32 pb-44 lg:pb-24 relative w-full transition-colors duration-500 overflow-x-clip">
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDescription} />
-        <link rel="canonical" href={seoUrl} />
         <meta property="og:type" content="product" />
         <meta property="og:site_name" content="ErpolArt" />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
-        <meta property="og:url" content={seoUrl} />
         <meta property="og:image" content={seoImage} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={seoTitle} />

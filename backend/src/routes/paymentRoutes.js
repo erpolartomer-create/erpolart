@@ -3,7 +3,6 @@ import rateLimit from 'express-rate-limit';
 import {
   getAllOrders,
   createOrder,
-  createPayTRToken,
   createPayTRDirectToken,
   paytrCallback,
   paymentSuccessRedirect,
@@ -12,6 +11,7 @@ import {
   getExchangeRates,
   getInstallmentRates,
 } from '../controllers/paymentController.js';
+import { emailProposal } from '../controllers/proposalController.js';
 import { adminProtect, customerProtect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -36,11 +36,10 @@ const binLimiter = rateLimit({
 // Sipariş oluşturma — üyelik zorunlu (giriş yapmış müşteri). user_id req.user'dan gelir.
 router.post('/orders', payLimiter, customerProtect, createOrder);
 
-// PayTR iFrame token — giriş zorunlu; sipariş sahipliği controller'da doğrulanır
-// (sipariş ID bilen herkesin müşteri e-postasını/token'ı almasını engeller)
-router.post('/payment/paytr-token', payLimiter, customerProtect, createPayTRToken);
-
-// PayTR Direkt API token — giriş zorunlu; form doğrudan paytr.com/odeme'ye POST atar
+// PayTR Direkt API token — giriş zorunlu; sipariş sahipliği controller'da doğrulanır
+// (sipariş ID bilen herkesin müşteri e-postasını/token'ı almasını engeller).
+// Form doğrudan paytr.com/odeme'ye POST atar.
+// (Eski iFrame token ucu /payment/paytr-token kaldırıldı — frontend kullanmıyordu.)
 router.post('/payment/paytr-direct-token', payLimiter, customerProtect, createPayTRDirectToken);
 
 // PayTR BIN sorgulama (public — kart markası/banka tespiti, taksit için)
@@ -57,9 +56,12 @@ router.post('/payment/paytr-callback', paytrCallback);
 
 // PayTR sonuç yönlendirmeleri (PayTR POST/GET ile çağırır → 302 frontend'e)
 router.all('/payment/success/:orderId', paymentSuccessRedirect);
+router.all('/payment/success/:orderId/:lang', paymentSuccessRedirect);
 router.all('/payment/fail', paymentFailRedirect);
+router.all('/payment/fail/:lang', paymentFailRedirect);
 
 // Admin
 router.get('/admin/orders', adminProtect, getAllOrders);
+router.post('/admin/proposals/:id/email', adminProtect, emailProposal);
 
 export default router;

@@ -9,10 +9,12 @@ export const createFakeDb = () => {
     tables: {},
     users: {},      // token → user
     log: [],        // çalıştırılan her sorgu
+    errorOn: null,  // (sorgu) => hata nesnesi | null — DB hatası / eksik kolon benzetimi
     reset() {
       this.tables = {};
       this.users = {};
       this.log = [];
+      this.errorOn = null;
     },
     lastOf(table, op) {
       return [...this.log].reverse().find((q) => q.table === table && (!op || q.op === op));
@@ -22,11 +24,19 @@ export const createFakeDb = () => {
   const rowsOf = (table) => (db.tables[table] ||= []);
 
   const builder = (table) => {
-    const q = { table, op: 'select', select: '*', filters: [], ors: [], body: null, single: false, returning: false };
-    const match = (row) => q.filters.every(([c, v]) => row[c] === v);
+    const q = { table, op: 'select', select: '*', filters: [], ins: [], ors: [], nulls: [], body: null, single: false, returning: false };
+    // "order_details->>proposal_id" gibi JSON yolu: Postgres'teki gibi metin döner, alan yoksa eşleşmez
+    const val = (row, c) => {
+      if (!c.includes('->>')) return row[c];
+      const [col, key] = c.split('->>'); const x = row[col]?.[key];
+      return x == null ? undefined : String(x);
+    };
+    const match = (row) => q.filters.every(([c, v]) => val(row, c) === v) && q.ins.every(([c, vs]) => vs.includes(val(row, c))) && q.nulls.every((c) => val(row, c) == null);
 
     const exec = async () => {
       db.log.push(JSON.parse(JSON.stringify(q)));
+      const forced = db.errorOn?.(q);
+      if (forced) return { data: null, error: forced, count: null };
       const rows = rowsOf(table);
       let data;
       if (q.op === 'select') {
@@ -56,6 +66,8 @@ export const createFakeDb = () => {
       upsert(body) { q.op = 'insert'; q.body = body; return b; },
       delete() { q.op = 'delete'; return b; },
       eq(c, v) { q.filters.push([c, v]); return b; },
+      is(c, v) { if (v === null) q.nulls.push(c); else q.filters.push([c, v]); return b; },
+      in(c, vs) { q.ins.push([c, [...vs]]); return b; },
       or(v) { q.ors.push(v); return b; },
       order() { return b; },
       limit() { return b; },

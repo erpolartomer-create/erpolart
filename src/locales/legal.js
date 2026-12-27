@@ -40,7 +40,7 @@ export const legalTranslations = {
       defectIntro: "In the following cases, you can apply to hello@erpolart.com within 48 hours of purchase:",
       df1: "Inability to open the purchased digital file or the content being corrupted.",
       df2: "Failure to deliver the product at all due to an error originating from the Seller.",
-      defectOutro: "These situations are examined by the technical team; compensation is only applied for undelivered or technically defective products.",
+      defectOutro: "These situations are examined by the Seller; compensation is only applied for undelivered or technically defective products.",
       jurisdictionTitle: "7. AUTHORIZED COURT AND ENFORCEMENT OFFICE",
       jurisdictionText: "Antalya Courts and Enforcement Offices are authorized in disputes that may arise from this form and the related Distance Selling Agreement.",
       acceptBtn: "I have read and understood"
@@ -70,7 +70,7 @@ export const legalTranslations = {
       gp1: "The Buyer accepts and declares that they have read, understood and given the necessary confirmation in electronic environment regarding the preliminary information form about the basic qualifications, sales price, payment method and delivery conditions of the product subject to the contract on erpolart.com.",
       gp2: "The digital product subject to the contract is delivered digitally to the Buyer's membership account or specified e-mail address instantly or within the specified delivery period after the full completion of the payment.",
       gp3: "The Seller is responsible for delivering the product/service subject to the contract completely and in accordance with the specified qualifications.",
-      gp4: "In case of a technical defect or delivery error caused by the Seller, the Buyer can apply to hello@erpolart.com within 48 hours from the purchase. The situation is examined by the technical team and appropriate compensation is applied.",
+      gp4: "In case of a technical defect or delivery error caused by the Seller, the Buyer can apply to hello@erpolart.com within 48 hours from the purchase. The situation is examined by the Seller and appropriate compensation is applied.",
       article7: "ARTICLE 7 – AUTHORIZED COURT",
       jurisdictionText: "Antalya Courts and Enforcement Offices are authorized in all disputes that may arise from the implementation of this contract.",
       backToHome: "Back to Home"
@@ -107,7 +107,7 @@ export const legalTranslations = {
       backToHome: "Back to Home"
     },
     kvkk: {
-      title: "KVKK Clarification Text",
+      title: "Personal data notice (KVKK)",
       lastUpdate: "Last Update: May 11, 2026",
       controller: "Data Controller Information",
       intro: "In our capacity as the data controller under the Personal Data Protection Law No. 6698 ('KVKK'), as ErpolArt, we process your personal data within the purposes and legal grounds explained below.",
@@ -161,7 +161,7 @@ export const legalTranslations = {
       a3Desc: "A refund or replacement applies only under the following conditions:",
       a3Li1: "The purchased digital file being completely unopenable or technically corrupted.",
       a3Li2: "Failure to deliver the product access to the Buyer due to a technical error caused by ErpolArt.",
-      a3Outro: "For such situations, the Buyer must apply to hello@erpolart.com within 48 hours of purchase. The technical team evaluates the situation within 24 hours and provides a solution or refund if deemed appropriate.",
+      a3Outro: "For such situations, the Buyer must apply to hello@erpolart.com within 48 hours of purchase. ErpolArt evaluates the situation within 24 hours and provides a solution or refund if deemed appropriate.",
       article4: "4. Unauthorized Uses and License Violations",
       a4Desc: "If the purchased template or software is illegally distributed, shared on different platforms, or reproduced, the license belonging to the Buyer will be permanently canceled without a refund, and legal action will be initiated.",
       backToHome: "Back to Home"
@@ -208,7 +208,7 @@ export const legalTranslations = {
       defectIntro: "In den folgenden Fällen können Sie sich innerhalb von 48 Stunden nach dem Kauf an hello@erpolart.com wenden:",
       df1: "Unfähigkeit, die gekaufte digitale Datei zu öffnen oder der Inhalt ist beschädigt.",
       df2: "Nichterbringung des Produkts überhaupt aufgrund eines vom Verkäufer verursachten Fehlers.",
-      defectOutro: "Diese Situationen werden vom technischen Team untersucht; eine Entschädigung wird nur für nicht gelieferte oder technisch fehlerhafte Produkte gewährt.",
+      defectOutro: "Diese Situationen werden vom Verkäufer untersucht; eine Entschädigung wird nur für nicht gelieferte oder technisch fehlerhafte Produkte gewährt.",
       jurisdictionTitle: "7. GERICHTSSTAND UND VOLLSTRECKUNGSBEHÖRDE",
       jurisdictionText: "Die Gerichte und Vollstreckungsbehörden in Antalya sind für Streitigkeiten zuständig, die aus diesem Formular und dem zugehörigen Fernabsatzvertrag entstehen können.",
       acceptBtn: "Ich habe gelesen und verstanden"
@@ -238,7 +238,7 @@ export const legalTranslations = {
       gp1: "Der Käufer akzeptiert und erklärt, dass er das Vorabinformationsformular zu den grundlegenden Eigenschaften, dem Verkaufspreis, der Zahlungsmethode und den Lieferbedingungen des vertragsgegenständlichen Produkts auf erpolart.com gelesen, verstanden und die erforderliche Bestätigung in elektronischer Umgebung abgegeben hat.",
       gp2: "Das vertragsgegenständliche digitale Produkt wird dem Mitgliedskonto des Käufers oder der angegebenen E-Mail-Adresse sofort oder innerhalb der angegebenen Lieferfrist nach vollständigem Abschluss der Zahlung digital geliefert.",
       gp3: "Der Verkäufer ist verantwortlich für die vollständige Lieferung des vertragsgegenständlichen Produkts/Dienstes in Übereinstimmung mit den angegebenen Eigenschaften.",
-      gp4: "Im Falle eines vom Verkäufer verursachten technischen Defekts oder Lieferfehlers kann sich der Käufer innerhalb von 48 Stunden ab dem Kauf an hello@erpolart.com wenden. Die Situation wird vom technischen Team untersucht und eine angemessene Entschädigung angewendet.",
+      gp4: "Im Falle eines vom Verkäufer verursachten technischen Defekts oder Lieferfehlers kann sich der Käufer innerhalb von 48 Stunden ab dem Kauf an hello@erpolart.com wenden. Die Situation wird vom Verkäufer untersucht und eine angemessene Entschädigung angewendet.",
       article7: "ARTIKEL 7 – GERICHTSSTAND",
       jurisdictionText: "Die Gerichte und Vollstreckungsbehörden in Antalya sind für alle Streitigkeiten zuständig, die sich aus der Umsetzung dieses Vertrages ergeben können.",
       backToHome: "Zurück zur Startseite"
@@ -275,7 +275,7 @@ export const legalTranslations = {
       backToHome: "Zurück zur Startseite"
     },
     kvkk: {
-      title: "Datenschutzrichtlinie (KVKK/DSGVO)",
+      title: "Informationen zur Datenverarbeitung (KVKK)",
       lastUpdate: "Letzte Aktualisierung: 11. Mai 2026",
       controller: "Informationen zum Datenverantwortlichen",
       intro: "In unserer Eigenschaft als Datenverantwortlicher im Rahmen des Gesetzes zum Schutz personenbezogener Daten Nr. 6698 ('KVKK') verarbeiten wir als ErpolArt Ihre personenbezogenen Daten im Rahmen der unten erläuterten Zwecke und rechtlichen Grundlagen.",
@@ -329,7 +329,7 @@ export const legalTranslations = {
       a3Desc: "Eine Rückerstattung oder ein Ersatz gilt nur unter den folgenden Bedingungen:",
       a3Li1: "Die gekaufte digitale Datei lässt sich absolut nicht öffnen oder ist technisch beschädigt.",
       a3Li2: "Nichterbringung des Produktzugangs für den Käufer aufgrund eines von ErpolArt verursachten technischen Fehlers.",
-      a3Outro: "In solchen Situationen muss sich der Käufer innerhalb von 48 Stunden nach dem Kauf an hello@erpolart.com wenden. Das technische Team bewertet die Situation innerhalb von 24 Stunden und bietet gegebenenfalls eine Lösung oder Rückerstattung an.",
+      a3Outro: "In solchen Situationen muss sich der Käufer innerhalb von 48 Stunden nach dem Kauf an hello@erpolart.com wenden. ErpolArt bewertet die Situation innerhalb von 24 Stunden und bietet gegebenenfalls eine Lösung oder Rückerstattung an.",
       article4: "4. Unbefugte Nutzung und Lizenzverletzungen",
       a4Desc: "Wenn die gekaufte Vorlage oder Software illegal verteilt, auf anderen Plattformen geteilt oder reproduziert wird, wird die dem Käufer gehörende Lizenz dauerhaft und ohne Rückerstattung gekündigt und rechtliche Schritte werden eingeleitet.",
       backToHome: "Zurück zur Startseite"
@@ -376,7 +376,7 @@ export const legalTranslations = {
       defectIntro: "Aşağıdaki durumlarda satın alımdan itibaren 48 saat içinde hello@erpolart.com adresine başvurabilirsiniz:",
       df1: "Satın alınan dijital dosyanın açılamaması veya içeriğin bozuk olması.",
       df2: "Satıcı kaynaklı bir hata nedeniyle ürünün hiç teslim edilememesi.",
-      defectOutro: "Bu durumlar teknik ekip tarafından incelenir; yalnızca teslim edilemeyen veya teknik olarak kusurlu ürünler için telafi uygulanır.",
+      defectOutro: "Bu durumlar Satıcı tarafından incelenir; yalnızca teslim edilemeyen veya teknik olarak kusurlu ürünler için telafi uygulanır.",
       jurisdictionTitle: "7. YETKİLİ MAHKEME VE İCRA DAİRESİ",
       jurisdictionText: "Bu formdan ve ilgili Mesafeli Satış Sözleşmesi'nden doğabilecek uyuşmazlıklarda Antalya Mahkemeleri ve İcra Daireleri yetkilidir.",
       acceptBtn: "Okudum, Anladım"
@@ -406,7 +406,7 @@ export const legalTranslations = {
       gp1: "Alıcı, erpolart.com üzerinde sözleşme konusu ürünün temel nitelikleri, satış fiyatı, ödeme şekli ve teslimat koşullarına ilişkin ön bilgilendirme formunu okuduğunu, anladığını ve elektronik ortamda gerekli onayı verdiğini kabul ve beyan eder.",
       gp2: "Sözleşme konusu dijital ürün; ödemenin eksiksiz tamamlanmasının ardından Alıcı'nın üyelik hesabına veya belirttiği e-posta adresine anında ya da belirtilen teslimat süresi içinde dijital olarak iletilir.",
       gp3: "Satıcı, sözleşme konusu ürün/hizmetin eksiksiz ve belirtilen niteliklere uygun biçimde teslim edilmesinden sorumludur.",
-      gp4: "Teknik kusur veya Satıcı kaynaklı teslimat hatası durumunda Alıcı, satın alımdan itibaren 48 saat içinde hello@erpolart.com adresine başvurabilir. Durum teknik ekip tarafından incelenerek uygun telafi uygulanır.",
+      gp4: "Teknik kusur veya Satıcı kaynaklı teslimat hatası durumunda Alıcı, satın alımdan itibaren 48 saat içinde hello@erpolart.com adresine başvurabilir. Durum Satıcı tarafından incelenerek uygun telafi uygulanır.",
       article7: "MADDE 7 – YETKİLİ MAHKEME",
       jurisdictionText: "Bu sözleşmenin uygulanmasından doğabilecek her türlü uyuşmazlıkta Antalya Mahkemeleri ve İcra Daireleri yetkilidir.",
       backToHome: "Ana Sayfaya Dön"
@@ -497,7 +497,7 @@ export const legalTranslations = {
       a3Desc: "Sadece aşağıdaki koşulların varlığı halinde ücret iadesi veya ürün değişimi uygulanır:",
       a3Li1: "Satın alınan dijital dosyanın kesinlikle açılamıyor veya teknik olarak bozuk (corrupted) olması.",
       a3Li2: "ErpolArt kaynaklı sistemsel bir hata sebebiyle ürün erişiminin Alıcı'ya hiç teslim edilememiş olması.",
-      a3Outro: "Bu gibi durumlar için Alıcı, satın alımdan itibaren 48 saat içinde hello@erpolart.com adresine başvurmalıdır. Teknik ekip durumu 24 saat içinde değerlendirir ve uygun bulunması halinde telafi veya iade sağlar.",
+      a3Outro: "Bu gibi durumlar için Alıcı, satın alımdan itibaren 48 saat içinde hello@erpolart.com adresine başvurmalıdır. ErpolArt durumu 24 saat içinde değerlendirir ve uygun bulunması halinde telafi veya iade sağlar.",
       article4: "4. Yetkisiz Kullanım ve Lisans İhlali",
       a4Desc: "Satın alınan şablonun veya yazılımın illegal yollarla dağıtılması, farklı platformlarda paylaşılması veya çoğaltılması durumunda Alıcı'ya ait lisans iade yapılmaksızın kalıcı olarak iptal edilir ve yasal işlem başlatılır.",
       backToHome: "Ana Sayfaya Dön"

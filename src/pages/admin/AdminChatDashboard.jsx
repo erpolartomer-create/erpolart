@@ -1,435 +1,152 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { Helmet } from 'react-helmet-async';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  MessageSquare, User, Bot, Send, Shield,
-  Zap, ZapOff, Search, Circle, Volume2, VolumeX
-} from 'lucide-react';
-import { supabaseAdmin } from '../../lib/supabaseAdmin';
-import { io } from 'socket.io-client';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, FileText, Send, Volume2, VolumeX } from 'lucide-react';
+import useAdminData, { useCrm } from '../../store/adminDataStore';
+import { Mail, Page, Records } from '../../components/admin/AdminParts';
+import { useOpen } from '../../components/admin/adminTools';
+import { chatsWith, dial, guessLang, mailHref, mailKey, telLink } from '../../data/crm';
+import { quickReplies } from '../../locales/replies';
+import { clock, seen } from '../../lib/when';
+import { setSound, soundOn, unlock } from '../../lib/ding';
 
-// Kalıcı AudioContext — ilk kullanıcı etkileşiminde unlock edilir
-let _audioCtx = null;
-const getAudioCtx = () => {
-  if (!_audioCtx) {
-    _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  return _audioCtx;
+/* eslint-disable react/prop-types */
+
+const WHO = { user: 'Ziyaretçi', admin: 'Siz' }; // kalanı bottur
+const dayName = (d) => {
+  const ago = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+  return ago < 1 ? 'Bugün' : ago === 1 ? 'Dün' : new Date(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
 };
+// Sunucunun sohbete düştüğü iç kayıt ("[LEAD CAPTURED - Phone] …") okunur yazılır
+const systemText = (s) => (/^\[LEAD CAPTURED/.test(s) ? 'İletişim bilgisi Talepler’e kaydedildi' : s);
 
-// Sayfaya ilk tıklamada AudioContext'i unlock et (tarayıcı politikası)
-const unlockAudio = () => {
-  try {
-    const ctx = getAudioCtx();
-    if (ctx.state === 'suspended') ctx.resume();
-  } catch (_) {}
-  document.removeEventListener('click', unlockAudio);
-  document.removeEventListener('keydown', unlockAudio);
-};
-document.addEventListener('click', unlockAudio);
-document.addEventListener('keydown', unlockAudio);
+const Chat = ({ session: s, onBack }) => {
+  const { chats, muted, online, mute, say, openChat, readChat } = useAdminData();
+  const { people, leads } = useCrm();
+  const [text, setText] = useState('');
+  const log = useRef(null);
+  const box = useRef(null);
+  const stick = useRef(true); // en alttaysa yeni mesajda da altta kalır; yukarıyı okuyorsanız yeriniz değişmez
 
-const playNotificationSound = () => {
-  try {
-    const ctx = getAudioCtx();
-    if (ctx.state === 'suspended') {
-      // Henüz unlock olmadıysa sessizce dön (kullanıcı tıklamamış)
-      return;
-    }
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.35, ctx.currentTime);
-    masterGain.connect(ctx.destination);
+  const rows = useMemo(() => chats.filter((m) => m.session_id === s.id).reverse(), [chats, s.id]);
+  const lang = guessLang(rows.filter((m) => m.role === 'user').map((m) => m.content).join(' '));
+  const lead = leads.find((l) => l.session === s.id);
+  const person = people.find((p) => p.orders.some((o) => o.user_id && `user_${o.user_id}` === s.id) || (s.email && p.key === mailKey(s.email)) || (dial(s.phone) && dial(p.phone) === dial(s.phone)));
+  const quiet = Boolean(muted[s.id]);
 
-    // İki tonlu "ding ding" efekti
-    [[880, 0, 0.12], [1100, 0.13, 0.1]].forEach(([freq, delay, dur]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-      gain.gain.setValueAtTime(0, ctx.currentTime + delay);
-      gain.gain.linearRampToValueAtTime(1, ctx.currentTime + delay + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
-      osc.connect(gain);
-      gain.connect(masterGain);
-      osc.start(ctx.currentTime + delay);
-      osc.stop(ctx.currentTime + delay + dur + 0.05);
-    });
-  } catch (_) {
-    // AudioContext desteklenmiyorsa sessizce geç
-  }
+  useEffect(() => {
+    openChat(s.id);
+    const back = () => { if (!document.hidden) readChat(s.id); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [s.id, openChat, readChat]);
+  useLayoutEffect(() => { const el = log.current; if (stick.current) el.scrollTop = el.scrollHeight; }, [rows.length]);
+  // Kutu yazdıkça büyür (en çok admin.css'teki sınıra kadar)
+  useLayoutEffect(() => { const el = box.current; el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; }, [text]);
+
+  const send = (e) => {
+    e?.preventDefault();
+    const content = text.trim();
+    if (!content) return;
+    stick.current = true;
+    setText('');
+    say(s.id, content);
+  };
+  // Klavyede Enter gönderir, Shift + Enter alt satıra geçer; telefonda Enter hep alt satırdır
+  const keys = (e) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || !window.matchMedia('(pointer: fine)').matches) return;
+    e.preventDefault();
+    send();
+  };
+
+  return (
+    <>
+      <header>
+        <div>
+          <button type="button" className="dz-link ad-back" onClick={onBack}><ArrowLeft size={20} aria-hidden /> Bütün sohbetler</button>
+          <h2><Mail>{s.name}</Mail></h2>
+          <small>{quiet ? 'Bot susturuldu, yalnızca siz yazıyorsunuz' : 'Sorulara bot cevap veriyor'}</small>
+        </div>
+        <button type="button" className="dz-btn dz-btn-s sp-ghost" onClick={() => mute(s.id, !quiet)}>{quiet ? 'Botu yeniden aç' : 'Botu sustur'}</button>
+        {(s.email || s.phone || person) && (
+          <p className="ad-act">
+            {s.email && <a href={mailHref(s.email)}><Mail>{s.email}</Mail></a>}
+            {s.phone && <a href={telLink(s.phone)}>{s.phone}</a>}
+            {person && <Link to={`/admin/customers?musteri=${encodeURIComponent(person.key)}`}>Müşteri kartı</Link>}
+            {(lead || person?.email) && <Link to={`/admin/offers?yeni=1&${lead ? `talep=${lead.id}` : `kime=${encodeURIComponent(person.key)}`}`}><FileText size={18} aria-hidden /> Teklif hazırla</Link>}
+          </p>
+        )}
+      </header>
+
+      <div ref={log} className="ad-log" role="log" aria-live="polite" aria-label="Yazışma" tabIndex={0} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90; }}>
+        {rows.map((m, i) => {
+          const key = m.id || m.local || `${m.role}${m.created_at}`;
+          const name = dayName(m.created_at);
+          const first = !i || dayName(rows[i - 1].created_at) !== name;
+          return [
+            first && <h3 key={`g${key}`}>{name}</h3>,
+            m.role === 'system' ? <p key={key}>{systemText(m.content)}</p> : (
+              <div key={key} data-who={m.role}>
+                <p>{m.content}</p>
+                {m.failed
+                  ? <small className="sp-error">Kaydedilemedi. <button type="button" className="underline" onClick={() => say(s.id, m.content, m.local)}>Tekrar dene</button></small>
+                  : <small>{WHO[m.role] || 'Bot'}, {clock(m.created_at)}</small>}
+              </div>
+            ),
+          ];
+        })}
+      </div>
+
+      <form className="ad-write" onSubmit={send}>
+        {online === false && <p className="ad-sub">Canlı bağlantı yok. Yazdığınız kaydedilir, ziyaretçi sohbeti açıksa biraz gecikmeyle görür.</p>}
+        <div className="ad-chips" role="group" aria-label="Hazır cevaplar">
+          {quickReplies()[lang].map((q) => <button key={q} type="button" onClick={() => { setText(text ? `${text.trimEnd()} ${q}` : q); box.current.focus(); }}>{q}</button>)}
+        </div>
+        <div className="dz-field">
+          <textarea ref={box} rows={1} aria-label="Cevabınız" placeholder="Cevabınızı yazın" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={keys} />
+          <button type="submit" className="dz-btn dz-btn-s" disabled={!text.trim()}><Send size={18} aria-hidden /> Gönder</button>
+        </div>
+      </form>
+    </>
+  );
 };
 
 const AdminChatDashboard = () => {
-  const [sessions, setSessions] = useState([]);
-  const [selectedSession, setSelectedSession] = useState(null);
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [isMuted, setIsMuted] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [soundEnabled, setSoundEnabled] = useState(() => {
-    return localStorage.getItem('adminChatSound') !== 'off';
-  });
-  const [unreadSessions, setUnreadSessions] = useState(new Set());
-  const socketRef = useRef(null);
-  const messagesEndRef = useRef(null);
-  const selectedSessionRef = useRef(null);
-  const soundEnabledRef = useRef(soundEnabled);
-
-  // soundEnabled değişince ref'i güncelle (socket callback'lerinde güncel değeri okur)
-  useEffect(() => {
-    soundEnabledRef.current = soundEnabled;
-    localStorage.setItem('adminChatSound', soundEnabled ? 'on' : 'off');
-  }, [soundEnabled]);
-
-  // Ref'i senkronize tut (socket callback'lerinde güncel değeri okumak için)
-  useEffect(() => {
-    selectedSessionRef.current = selectedSession;
-  }, [selectedSession]);
-
-  // ── 1. Tek Seferlik Socket Bağlantısı ──
-  useEffect(() => {
-    const socketUrl = window.location.hostname === 'localhost' ? 'http://localhost:5001' : import.meta.env.VITE_API_URL;
-    socketRef.current = io(socketUrl);
-
-    supabaseAdmin.auth.getSession().then(({ data: { session } }) => {
-      if (session?.access_token) {
-        socketRef.current.emit('admin_join', session.access_token);
-      }
-    });
-
-    // Gelen mesajları dinle
-    socketRef.current.on('new_message', (payload) => {
-      const current = selectedSessionRef.current;
-
-      // Kullanıcı mesajı gelince ses çal
-      if (payload.role === 'user' && soundEnabledRef.current) {
-        playNotificationSound();
-      }
-
-      if (current && payload.sessionId === current) {
-        setMessages(prev => {
-          // Mükerrer kontrol
-          const isDupe = prev.some(m =>
-            m.content === payload.content && m.role === payload.role &&
-            Math.abs(new Date(m.created_at || 0) - new Date(payload.timestamp || 0)) < 2000
-          );
-          if (isDupe) return prev;
-          return [...prev, { ...payload, created_at: payload.timestamp }];
-        });
-      } else if (payload.role === 'user') {
-        // Farklı oturumdan mesaj geldi → unread badge ekle
-        setUnreadSessions(prev => new Set([...prev, payload.sessionId]));
-      }
-
-      // Session listesini hafif güncelle (tam DB sorgusu yerine)
-      setSessions(prev => {
-        const idx = prev.findIndex(s => s.id === payload.sessionId);
-        const updated = {
-          id: payload.sessionId,
-          lastMessage: payload.content,
-          timestamp: payload.timestamp || new Date().toISOString(),
-          role: payload.role
-        };
-        if (idx >= 0) {
-          const copy = [...prev];
-          copy[idx] = { ...copy[idx], ...updated };
-          // En son mesaj olan oturumu öne taşı
-          const [item] = copy.splice(idx, 1);
-          copy.unshift(item);
-          return copy;
-        }
-        return [updated, ...prev];
-      });
-    });
-
-    socketRef.current.on('bot_status_update', ({ sessionId, isMuted: muted }) => {
-      if (selectedSessionRef.current === sessionId) {
-        setIsMuted(muted);
-      }
-    });
-
-    return () => {
-      if (socketRef.current) socketRef.current.disconnect();
-    };
-  }, []); // Boş dependency — tek sefer çalışır
-
-  // ── 2. Oturumları DB'den Çek (Sadece sayfa açılışında) ──
-  useEffect(() => {
-    const fetchSessions = async () => {
-      try {
-        const { data, error } = await supabaseAdmin
-          .from('chat_messages')
-          .select('session_id, role, content, created_at, user_id')
-          .order('created_at', { ascending: false });
-        if (error) throw error;
-
-        const uniqueSessions = [];
-        const seen = new Set();
-        data.forEach(msg => {
-          if (!seen.has(msg.session_id)) {
-            seen.add(msg.session_id);
-            uniqueSessions.push({
-              id: msg.session_id,
-              lastMessage: msg.content,
-              timestamp: msg.created_at,
-              userId: msg.user_id,
-              role: msg.role
-            });
-          }
-        });
-        setSessions(uniqueSessions);
-      } catch (err) {
-        console.error('Error fetching sessions:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchSessions();
-  }, []);
-
-  // ── 3. Seçilen Oturumun Mesajlarını Çek ──
-  useEffect(() => {
-    if (!selectedSession) return;
-
-    const fetchMessages = async () => {
-      try {
-        const { data, error } = await supabaseAdmin
-          .from('chat_messages')
-          .select('*')
-          .eq('session_id', selectedSession)
-          .order('created_at', { ascending: true });
-        if (error) throw error;
-        setMessages(data || []);
-      } catch (err) {
-        console.error('Error fetching messages:', err);
-      }
-    };
-
-    fetchMessages();
-    // Seçilen oturumun unread badge'ini temizle
-    setUnreadSessions(prev => {
-      const next = new Set(prev);
-      next.delete(selectedSession);
-      return next;
-    });
-    if (socketRef.current) {
-      socketRef.current.emit('join_session', selectedSession);
-      // Sunucudan gerçek mute durumunu sorgula
-      socketRef.current.emit('check_mute_status', selectedSession);
-    }
-  }, [selectedSession]);
-
-  // ── Scroll ──
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  // ── 4. Admin Mesaj Gönder ──
-  const handleSendMessage = useCallback(async (e) => {
-    e?.preventDefault();
-    if (!input.trim() || !selectedSession) return;
-
-    const adminMessage = input.trim();
-    setInput('');
-
-    const now = new Date().toISOString();
-
-    // 1. Önce local state'e ekle (anında görünsün)
-    setMessages(prev => [...prev, { role: 'admin', content: adminMessage, created_at: now }]);
-
-    // 2. Socket ile müşteriye gönder
-    if (socketRef.current) {
-      socketRef.current.emit('admin_send_message', {
-        sessionId: selectedSession,
-        content: adminMessage
-      });
-    }
-
-    // 3. DB'ye kaydet
-    try {
-      await supabaseAdmin.from('chat_messages').insert([{
-        session_id: selectedSession,
-        role: 'admin',
-        content: adminMessage
-      }]);
-    } catch (err) {
-      console.error('Error saving admin message:', err);
-    }
-  }, [input, selectedSession]);
-
-  // ── 5. Mute/Unmute Toggle ──
-  const handleToggleMute = useCallback(() => {
-    if (!selectedSession || !socketRef.current) return;
-    const newMuteState = !isMuted;
-    setIsMuted(newMuteState);
-    socketRef.current.emit(newMuteState ? 'mute_bot' : 'unmute_bot', selectedSession);
-  }, [isMuted, selectedSession]);
-
-  const filteredSessions = sessions.filter(s => 
-    s.id.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    (s.lastMessage && s.lastMessage.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const { sessions } = useCrm();
+  const chats = useAdminData((s) => s.chats);
+  const [open, setOpen] = useOpen('oturum'); // bildirimler ve Talepler de bu adresle açar
+  const [q, setQ] = useState('');
+  const [sound, setOn] = useState(soundOn);
+  const shown = chatsWith(q, sessions, chats);
+  const current = open && (sessions.find((s) => s.id === open) || { id: open, name: `${open.startsWith('user_') ? 'Üye' : 'Ziyaretçi'} ${open.replace(/^(user_|guest_)/, '').slice(0, 5)}` });
+  const flip = () => { unlock(); setSound(!sound); setOn(!sound); };
 
   return (
-    <div className="h-[calc(100vh-160px)] flex gap-6">
-      <Helmet>
-        <title>Admin Chat - ErpolArt</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
-      {/* Sidebar */}
-      <div className="w-80 flex flex-col bg-[#0f0f18] border border-white/5 rounded-2xl overflow-hidden">
-        <div className="p-4 border-b border-white/5 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[9px] font-black text-gray-600 uppercase tracking-widest">Live Sessions</span>
-            <button
-              onClick={() => { unlockAudio(); setSoundEnabled(p => !p); }}
-              title={soundEnabled ? 'Sesi Kapat' : 'Sesi Aç'}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider border transition-all ${
-                soundEnabled
-                  ? 'bg-indigo/10 border-indigo/20 text-indigo hover:bg-indigo/20'
-                  : 'bg-white/5 border-white/10 text-gray-500 hover:bg-white/10'
-              }`}
-            >
-              {soundEnabled ? <Volume2 size={11} /> : <VolumeX size={11} />}
-              {soundEnabled ? 'Sound On' : 'Muted'}
-            </button>
-          </div>
-          <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-            <input type="text" placeholder="Search sessions..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-white/[0.03] border border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-white outline-none focus:border-indigo/50 transition-all" />
-          </div>
-        </div>
-        <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-white/5">
-          {loading ? (
-            <div className="p-8 text-center text-gray-500 text-xs">Loading sessions...</div>
-          ) : filteredSessions.length === 0 ? (
-            <div className="p-8 text-center text-gray-500 text-xs">No active sessions found.</div>
-          ) : (
-            filteredSessions.map(session => (
-              <div key={session.id} onClick={() => setSelectedSession(session.id)}
-                className={`p-4 border-b border-white/[0.02] cursor-pointer transition-all hover:bg-white/[0.02] ${selectedSession === session.id ? 'bg-indigo/10 border-l-4 border-l-indigo' : unreadSessions.has(session.id) ? 'border-l-4 border-l-amber-500 bg-amber-500/5' : ''}`}>
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full animate-pulse ${unreadSessions.has(session.id) ? 'bg-amber-400' : 'bg-emerald-500'}`} />
-                    <span className="text-[10px] font-black text-white uppercase tracking-wider truncate max-w-[100px]">
-                      {session.id.replace(/^(user_|guest_)/, '').substring(0, 10)}...
-                    </span>
-                    {unreadSessions.has(session.id) && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-black text-[8px] font-black">NEW</span>
-                    )}
-                  </div>
-                  <span className="text-[8px] text-gray-600 font-bold">
-                    {new Date(session.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </div>
-                <p className="text-[10px] text-gray-500 truncate italic">
-                  {session.role === 'user' ? '👤' : session.role === 'admin' ? '🛡️' : '🤖'} {session.lastMessage}
-                </p>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* Main Chat */}
-      <div className="flex-1 flex flex-col bg-[#0f0f18] border border-white/5 rounded-2xl overflow-hidden relative">
-        <AnimatePresence mode="wait">
-          {!selectedSession ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="flex-1 flex flex-col items-center justify-center text-center p-12">
-              <div className="w-20 h-20 bg-indigo/10 rounded-full flex items-center justify-center mb-6 text-indigo/40 border border-indigo/20">
-                <MessageSquare size={40} />
-              </div>
-              <h3 className="text-xl font-black text-white uppercase tracking-widest mb-2 italic">Select a Terminal</h3>
-              <p className="text-gray-500 text-xs font-medium max-w-xs">İzlemek veya müdahale etmek istediğiniz canlı sohbet oturumunu sol menüden seçin.</p>
-            </motion.div>
-          ) : (
-            <motion.div key={selectedSession} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-              className="flex-1 flex flex-col h-full">
-              {/* Header */}
-              <div className="p-4 border-b border-white/5 bg-white/[0.01] flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-indigo/10 border border-indigo/20 flex items-center justify-center text-indigo"><User size={20} /></div>
-                  <div>
-                    <h4 className="text-sm font-black text-white uppercase tracking-tighter">Session: {selectedSession.substring(0, 16)}...</h4>
-                    <p className="text-[9px] text-gray-500 font-bold flex items-center gap-1 uppercase">
-                      <Circle size={8} className="fill-emerald-500 text-emerald-500" /> Live Interaction
-                    </p>
-                  </div>
-                </div>
-                <button onClick={handleToggleMute}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all border ${isMuted 
-                    ? 'bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20' 
-                    : 'bg-indigo/10 border-indigo/20 text-indigo hover:bg-indigo/20'}`}>
-                  {isMuted ? <ZapOff size={14} /> : <Zap size={14} />}
-                  {isMuted ? 'AI Muted' : 'AI Active'}
-                </button>
-              </div>
-
-              {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin scrollbar-thumb-white/5 bg-[#0a0a0f]/50">
-                {messages.map((msg, i) => {
-                  // System mesajları (lead capture) ortada küçük banner olarak göster
-                  if (msg.role === 'system') {
-                    return (
-                      <div key={`${i}-${msg.created_at}`} className="flex justify-center">
-                        <div className="px-4 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-400 text-[9px] font-black uppercase tracking-widest">
-                          {msg.content}
-                        </div>
-                      </div>
-                    );
-                  }
-                  return (
-                  <div key={`${i}-${msg.created_at}`} className={`flex ${msg.role === 'user' ? 'justify-start' : 'justify-end'}`}>
-                    <div className={`flex gap-4 max-w-[70%] ${msg.role === 'user' ? '' : 'flex-row-reverse'}`}>
-                      <div className={`w-8 h-8 rounded-lg shrink-0 flex items-center justify-center border ${msg.role === 'user'
-                        ? 'bg-white/5 border-white/10 text-white'
-                        : msg.role === 'admin' ? 'bg-indigo border-indigo text-white'
-                        : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500'}`}>
-                        {msg.role === 'user' ? <User size={14} /> : msg.role === 'admin' ? <Shield size={14} /> : <Bot size={14} />}
-                      </div>
-                      <div className="space-y-1">
-                        <div className={`p-4 rounded-2xl text-xs leading-relaxed font-medium ${msg.role === 'user'
-                          ? 'bg-[#0f0f18] text-gray-300 border border-white/5 rounded-tl-none'
-                          : msg.role === 'admin' ? 'bg-indigo text-white rounded-tr-none shadow-lg shadow-indigo/20'
-                          : 'bg-emerald-500/5 text-emerald-100 border border-emerald-500/20 rounded-tr-none'}`}>
-                          {msg.content}
-                        </div>
-                        <div className={`text-[8px] font-black text-gray-600 uppercase tracking-widest ${msg.role === 'user' ? 'text-left' : 'text-right'}`}>
-                          {msg.role === 'admin' ? 'ADMIN' : msg.role === 'user' ? 'CLIENT' : 'AI'} • {new Date(msg.created_at || Date.now()).toLocaleTimeString()}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  );
-                })}
-                <div ref={messagesEndRef} />
-              </div>
-
-              {/* Input */}
-              <form onSubmit={handleSendMessage} className="p-4 border-t border-white/5 bg-white/[0.01]">
-                <div className="relative flex items-center gap-3">
-                  <div className="flex-1 relative">
-                    <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
-                      placeholder="Type a manual command or intervention..."
-                      className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4 text-xs text-white outline-none focus:border-indigo/50 transition-all pr-12" />
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                      <div className={`w-2 h-2 rounded-full ${isMuted ? 'bg-red-500' : 'bg-emerald-500'} animate-pulse`} />
-                    </div>
-                  </div>
-                  <button type="submit" disabled={!input.trim()}
-                    className="w-12 h-12 bg-indigo hover:bg-indigo-600 disabled:opacity-50 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-indigo/20 transition-all active:scale-95">
-                    <Send size={18} />
+    <Page
+      title="Sohbetler"
+      action={<button type="button" className="dz-btn dz-btn-s sp-ghost" aria-pressed={sound} onClick={flip}>{sound ? <Volume2 size={19} aria-hidden /> : <VolumeX size={19} aria-hidden />} {sound ? 'Ses açık' : 'Ses kapalı'}</button>}
+    >
+      <Records of="chats" none="Henüz sohbet yok. Sitedeki sohbet kutusuna yazılanlar burada görünür.">
+        <div className="ad-split ad-room" data-open={!!current}>
+          <div className="ad-hold">
+            <label className="sp-field"><span className="sr-only">Sohbetlerde ara</span><input type="search" placeholder="Sohbetlerde ara" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+            {!shown.length && <p className="ad-none" role="status">Aramanıza uyan sohbet yok.</p>}
+            <ul className="ad-pick">
+              {shown.map((s) => (
+                <li key={s.id}>
+                  <button type="button" aria-current={open === s.id || undefined} onClick={() => setOpen(s.id, { replace: Boolean(open) })}>
+                    <b>{s.unread && <i className="ad-new" role="img" aria-label="Okunmadı" />}<span>{s.name}</span><small>{seen(s.at)}</small></b>
+                    <small>{s.found || `${WHO[s.last.role] || 'Bot'}: ${s.last.content}`}</small>
                   </button>
-                </div>
-              </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="ad-chat">
+            {current ? <Chat key={current.id} session={current} onBack={() => setOpen(null)} /> : <p className="ad-none">Okumak ya da cevap yazmak için soldan bir sohbet seçin.</p>}
+          </div>
+        </div>
+      </Records>
+    </Page>
   );
 };
 

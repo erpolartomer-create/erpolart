@@ -14,12 +14,10 @@ const SaaSPage = () => {
       <Helmet>
         <title>{t('saasPage.seo.title')}</title>
         <meta name="description" content={t('saasPage.seo.description')} />
-        <link rel="canonical" href="https://erpolart.com/saas" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ErpolArt" />
         <meta property="og:title" content={t('saasPage.seo.title')} />
         <meta property="og:description" content={t('saasPage.seo.description')} />
-        <meta property="og:url" content="https://erpolart.com/saas" />
         <meta property="og:image" content="https://erpolart.com/og-image.webp" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={t('saasPage.seo.title')} />
