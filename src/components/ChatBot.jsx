@@ -33,6 +33,65 @@ const renderContent = (text) => {
   });
 };
 
+// ── Cevabı parçalara ayırır: düz paragraflar, madde listeleri ve fiyat kutuları ──
+// Bot fiyatları "- Ad: ₺4.500 — kısa not" biçiminde, satır satır yazar (bkz. backend systemPrompt.js).
+// İçinde tutar geçen maddeler kutu olur; tutarsız maddeler sade liste, gerisi paragraf kalır.
+const BULLET = /^\s*(?:[-•*]|\d+[.)])\s+/;
+const PRICE = /(?:[₺$€]\s?\d[\d.,]*|\d[\d.,]*\s?(?:₺|TL|USD|\$|€))(?:\s?\/\s?[^\s,.;)]+)?/;
+const trimEdge = (v) => v.replace(/^[\s:：–—\-·,(]+|[\s:：–—\-·,(]+$/g, '').replace(/^\)\s*/, '');
+const bare = (v) => v.replace(/\*\*/g, '');
+
+const priceOf = (line) => {
+  const m = line.match(PRICE);
+  if (!m) return null;
+  const name = trimEdge(bare(line.slice(0, m.index)));
+  const rest = trimEdge(line.slice(m.index + m[0].length));
+  if (!name) return null;
+  return { name, price: m[0].replace(/\s+/g, ' '), rest };
+};
+
+const blocksOf = (text) => {
+  const out = [];
+  let para = [];
+  let list = [];
+  const flushPara = () => { const v = para.join('\n').trim(); if (v) out.push({ kind: 'text', text: v }); para = []; };
+  const flushList = () => {
+    if (!list.length) return;
+    const priced = list.map(priceOf);
+    // En az iki tutarlı madde ve hepsi tutarlıysa kutu; yoksa sade liste
+    if (list.length >= 2 && priced.every(Boolean)) out.push({ kind: 'prices', items: priced });
+    else out.push({ kind: 'list', items: list });
+    list = [];
+  };
+  text.split('\n').forEach((line) => {
+    if (BULLET.test(line)) { flushPara(); list.push(line.replace(BULLET, '').trim()); }
+    else { flushList(); para.push(line); }
+  });
+  flushPara(); flushList();
+  return out;
+};
+
+const renderRich = (text) => {
+  if (!text) return null;
+  return blocksOf(text).map((b, i) => {
+    if (b.kind === 'prices') {
+      return (
+        <ul key={i} className="chat-prices">
+          {b.items.map((it, j) => (
+            <li key={j}>
+              <span>{it.name}</span>
+              <b>{it.price}</b>
+              {it.rest && <small>{renderContent(it.rest)}</small>}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    if (b.kind === 'list') return <ul key={i} className="chat-list">{b.items.map((it, j) => <li key={j}>{renderContent(it)}</li>)}</ul>;
+    return <p key={i}>{renderContent(b.text)}</p>;
+  });
+};
+
 // Ziyaretçiye gösterilen roller. 'system' satırları (ör. "[LEAD CAPTURED …]") yalnızca
 // yönetim paneli içindir; eskiden geçmiş yüklenince ziyaretçinin sohbetinde bot balonu olarak görünüyordu.
 const VISIBLE_ROLES = new Set(['user', 'assistant', 'admin']);
@@ -352,7 +411,7 @@ const ChatBot = () => {
               {messages.map((msg, i) => (
                 <div key={i} className="chat-msg" data-who={msg.role}>
                   <span className={msg.role === 'admin' ? 'chat-name' : 'sr-only'}>{t(msg.role === 'user' ? 'chat.you' : msg.role === 'admin' ? 'chat.team' : 'chat.bot')}</span>
-                  {renderContent(msg.content)}
+                  {msg.role === 'user' ? renderContent(msg.content) : renderRich(msg.content)}
                 </div>
               ))}
 

@@ -22,6 +22,17 @@
 .chat-start button:hover { border-top-color: #ffd9b8; color: #ffd9b8; }
 .chat-msg { align-self: flex-start; max-width: 88%; padding: 0.65rem 1rem; border-radius: 14px 14px 14px 4px; background: rgb(255 255 255 / 0.12); white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-msg[data-who='user'] { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #fff; color: #0b1220; font-weight: 500; }
+/* Cevabın parçaları: paragraf, sade liste, fiyat kutuları */
+.chat-msg:not([data-who='user']) { display: flex; flex-direction: column; gap: 0.6rem; }
+.chat-msg:has(.chat-prices) { align-self: stretch; max-width: none; }
+.chat-list { display: grid; gap: 0.35rem; }
+.chat-list li { position: relative; padding-left: 1.1rem; }
+.chat-list li::before { content: ''; position: absolute; left: 0.15rem; top: 0.62em; width: 0.38rem; height: 0.38rem; border-radius: 50%; background: #ffd9b8; }
+.chat-prices { display: grid; gap: 0.45rem; white-space: normal; }
+.chat-prices li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.15rem 0.9rem; padding: 0.7rem 0.85rem; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 12px; background: rgb(11 18 32 / 0.45); }
+.chat-prices span { font-weight: 600; line-height: 1.3; }
+.chat-prices b { color: #ffd9b8; font-size: 1.125rem; font-weight: 680; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
+.chat-prices small { grid-column: 1 / -1; color: #d3dae6; font-size: 0.9375rem; line-height: 1.4; }
 .chat-msg a { text-decoration: underline; text-underline-offset: 0.2em; }
 .chat-msg strong { font-weight: 680; }
 .chat-name { display: block; color: #ffd9b8; font-weight: 640; }
