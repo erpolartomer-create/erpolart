@@ -14,7 +14,7 @@ export const FILM = {
 // Sıra: [kimlik, saniye, üretim tarihi, dikey sürüm var mı]. Dikey çekilen filmlerin yatay dosyasında
 // kenarlar bulanık doldurulur; telefonda tam ekran dikey dosyayı (‑tall) açar.
 export const SECTOR_FILMS = [
-  ['kalkan360', 30, '2026-12-26', true], ['kuytu', 47, '2026-12-27'], ['usre', 38, '2026-12-27', true], ['villatarifi', 60, '2026-12-27', true],
+  ['kalkan360', 30, '2026-12-26', true], ['kuytu', 47, '2026-12-27'], ['usre', 38, '2026-12-27', true], ['villatarifi', 60, '2026-12-27', true], ['elixir', 59, '2026-12-28', true], ['usul', 56, '2026-12-28', true],
   ['villa-evening', 30, '2026-12-23'], ['villa-morning', 28, '2026-12-23'], ['supplement', 22, '2026-12-23'],
 ].map(([id, seconds, date, tall]) => ({
   id,

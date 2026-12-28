@@ -112,7 +112,7 @@ const tr = {
       label: 'Sektör filmleri',
       title1: 'Sizin sektörünüz için',
       title2: 'nasıl görünür?',
-      lead: 'Villa kiralama, otel, okul ve ürün markaları için 22–60 saniyelik reklam filmleri. İlk dördü müşterilerimiz için yaptığımız işler. Hiçbirinde kamera, ekip ya da çekim günü yok.',
+      lead: 'Villa kiralama, otel, okul, diş kliniği ve ürün markaları için 22–60 saniyelik reklam filmleri. İlk dördü müşterilerimiz için yaptığımız işler. Hiçbirinde kamera, ekip ya da çekim günü yok.',
       meta: '{{s}} sn · sesli',
       replay: 'Tekrar izle',
       next: 'Sıradaki',
@@ -121,7 +121,7 @@ const tr = {
       list: 'Sektör filmleri',
       cta: 'Benim işletmem için',
       noteLabel: 'Filmler hakkında',
-      note: 'Kalkan360, Kuytu, Usre Okulları ve VillaTarifi filmleri müşteri işidir. Diğer üç film gösterim içindir, içlerindeki işletmeler kurgusaldır. Filmlerin tamamı AI ile üretildi, görünen kişiler gerçek değildir.',
+      note: 'Kalkan360, Kuytu, Usre Okulları ve VillaTarifi filmleri müşteri işidir. Listenin sonundaki üç film (iki villa filmi ve takviye filmi) gösterim içindir, içlerindeki işletmeler kurgusaldır. Filmlerin tamamı AI ile üretildi, görünen kişiler gerçek değildir.',
       items: {
         kalkan360: {
           sector: 'Kalkan360',
@@ -150,6 +150,20 @@ const tr = {
           title: 'VillaTarifi · “Herkese göre bir villa”',
           text: 'Tablete toplanan üç kuşak, telefondaki danışman, tepsi tepsi sarma, çitin üstünden bakan şnorkelli komşu ve kalabalık bir akşam sofrası. Villa kiralama markası için 60 saniyelik mizahi film.',
           label: 'VillaTarifi villa kiralama markası için reklam filmi: tablete bakan aile, kulaklıklı müşteri danışmanı, sarma hazırlayan büyükanne, çitin üstünden bakan şnorkelli adam, terasta akşam yemeği ve şezlongda dinlenen kadın.',
+        },
+        elixir: {
+          sector: 'Elixir Hotel & Spa',
+          short: 'Kaybolan bavul',
+          title: 'Elixir Hotel & Spa · “Bavul nerede?”',
+          text: 'Tatilin son sabahı bavul ortadan kaybolur. Baba onu yatağın altında, hamamda, taş fırının başında ve havuzda arar; sonunda gitmek istemeyen kendisi olur. Kalkan’daki otel için 59 saniyelik mizahi film.',
+          label: 'Elixir Hotel & Spa için reklam filmi: lobide bavulunu arayan baba ve kızı, ahşap yataklı oda, hamam, taş fırında ekmek, havuza düşen baba, kabanada kırmızı bavulla uzanan anne, akşam sofrası ve gece bavulu içeri götüren resepsiyon görevlisi.',
+        },
+        usul: {
+          sector: 'Usul · diş kliniği',
+          short: 'Gülüşünden tanırım',
+          title: 'Usul Diş Kliniği · “Gülüşünden tanırım”',
+          text: 'Bir diş hekimi insanların yüzünü unutur, gülüşünü unutmaz: sergide eski bir hasta, kasklı kurye, kahvecideki genç kız ve bıyığını kesen kendi eşi. Diş kliniği için 56 saniyelik film.',
+          label: 'Usul Diş Kliniği için reklam filmi: sergi açılışında gülen beyaz saçlı adam, kahve barında barista, kaskının siperini açan kurye, porselen dişe son katı süren fırça, deniz kenarında akşam yemeği ve akşam ışığında klinik girişi.',
         },
         'villa-evening': {
           sector: 'Villa · akşam',
@@ -314,7 +328,7 @@ const en = {
       label: 'Sector films',
       title1: 'What would it look like',
       title2: 'for your business?',
-      lead: 'Ad films of 22 to 60 seconds for villa rental, a hotel, a school and product brands. The first four are work we made for clients. None involved a camera, crew or shoot day.',
+      lead: 'Ad films of 22 to 60 seconds for villa rental, hotels, a school, a dental clinic and product brands. The first four are work we made for clients. None involved a camera, crew or shoot day.',
       meta: '{{s}} s · with sound',
       replay: 'Watch again',
       next: 'Next',
@@ -323,7 +337,7 @@ const en = {
       list: 'Sector films',
       cta: 'For my business',
       noteLabel: 'About these films',
-      note: 'The Kalkan360, Kuytu, Usre Schools and VillaTarifi films are client work. The other three are showcase films and the businesses in them are fictional. Every film was generated with AI and the people shown are not real.',
+      note: 'The Kalkan360, Kuytu, Usre Schools and VillaTarifi films are client work. The last three in the list (the two villa films and the supplement film) are showcase films and the businesses in them are fictional. Every film was generated with AI and the people shown are not real.',
       items: {
         kalkan360: {
           sector: 'Kalkan360',
@@ -352,6 +366,20 @@ const en = {
           title: 'VillaTarifi · “A villa for everyone”',
           text: 'Three generations around a tablet, an adviser on the phone, trays of stuffed vine leaves, a neighbour in a snorkel peering over the fence and a crowded evening table. A 60-second comic film for a villa rental brand.',
           label: 'Ad film for the villa rental brand VillaTarifi: a family looking at a tablet, a customer adviser with a headset, a grandmother preparing stuffed vine leaves, a man in a snorkel looking over a fence, dinner on the terrace and a woman resting on a sunbed.',
+        },
+        elixir: {
+          sector: 'Elixir Hotel & Spa',
+          short: 'The missing suitcase',
+          title: 'Elixir Hotel & Spa · “Where’s the suitcase?”',
+          text: 'On the last morning of the holiday the suitcase vanishes. The father looks for it under the bed, in the Turkish bath, by the stone oven and in the pool, and ends up being the one who does not want to leave. A 59-second comedy film for a hotel in Kalkan.',
+          label: 'Ad film for Elixir Hotel & Spa: a father and daughter looking for a suitcase in the lobby, a room with a timber bed, the Turkish bath, bread from a stone oven, the father falling into the pool, the mother in a cabana with the red suitcase, an evening table and the receptionist wheeling the suitcase back inside at night.',
+        },
+        usul: {
+          sector: 'Usul · dental clinic',
+          short: 'I know that smile',
+          title: 'Usul Dental Clinic · “I know that smile”',
+          text: 'A dentist forgets faces but never a smile: a former patient at an exhibition, a courier in a helmet, the girl at the coffee bar and her own husband, who has shaved off his moustache. A 56-second film for a dental clinic.',
+          label: 'Ad film for Usul Dental Clinic: a white-haired man laughing at an exhibition opening, a barista at a coffee bar, a courier lifting his visor, a brush finishing a porcelain tooth, dinner by the sea and the clinic entrance at dusk.',
         },
         'villa-evening': {
           sector: 'Villa · evening',
@@ -516,7 +544,7 @@ const de = {
       label: 'Branchenfilme',
       title1: 'Wie sähe das',
       title2: 'für Ihr Unternehmen aus?',
-      lead: 'Werbefilme mit 22 bis 60 Sekunden für Villenvermietung, Hotel, Schule und Produktmarken. Die ersten vier sind Kundenprojekte. Keiner brauchte Kamera, Team oder Drehtag.',
+      lead: 'Werbefilme mit 22 bis 60 Sekunden für Villenvermietung, Hotels, Schule, Zahnklinik und Produktmarken. Die ersten vier sind Kundenprojekte. Keiner brauchte Kamera, Team oder Drehtag.',
       meta: '{{s}} Sek. · mit Ton',
       replay: 'Noch einmal',
       next: 'Weiter',
@@ -525,7 +553,7 @@ const de = {
       list: 'Branchenfilme',
       cta: 'Für mein Unternehmen',
       noteLabel: 'Zu diesen Filmen',
-      note: 'Die Filme für Kalkan360, Kuytu, die Usre-Schulen und VillaTarifi sind Kundenprojekte. Die anderen drei sind Demofilme, die Betriebe darin sind fiktiv. Alle Filme wurden mit KI erzeugt, die gezeigten Personen sind nicht real.',
+      note: 'Die Filme für Kalkan360, Kuytu, die Usre-Schulen und VillaTarifi sind Kundenprojekte. Die letzten drei der Liste (die beiden Villenfilme und der Film zum Nahrungsergänzungsmittel) sind Demofilme, die Betriebe darin sind fiktiv. Alle Filme wurden mit KI erzeugt, die gezeigten Personen sind nicht real.',
       items: {
         kalkan360: {
           sector: 'Kalkan360',
@@ -554,6 +582,20 @@ const de = {
           title: 'VillaTarifi · „Für jeden die passende Villa“',
           text: 'Drei Generationen vor dem Tablet, eine Beraterin am Telefon, Bleche voller gefüllter Weinblätter, ein Nachbar mit Schnorchel am Zaun und eine volle Abendtafel. Ein humorvoller 60-Sekunden-Film für eine Villenvermietung.',
           label: 'Werbefilm für die Villenvermietung VillaTarifi: eine Familie vor dem Tablet, eine Kundenberaterin mit Headset, eine Großmutter mit gefüllten Weinblättern, ein Mann mit Schnorchel am Zaun, Abendessen auf der Terrasse und eine Frau auf der Sonnenliege.',
+        },
+        elixir: {
+          sector: 'Elixir Hotel & Spa',
+          short: 'Der verschwundene Koffer',
+          title: 'Elixir Hotel & Spa · „Wo ist der Koffer?“',
+          text: 'Am letzten Urlaubsmorgen ist der Koffer weg. Der Vater sucht ihn unter dem Bett, im Hamam, am Steinofen und im Pool, und am Ende ist er es, der nicht abreisen will. Ein humorvoller 59-Sekunden-Film für ein Hotel in Kalkan.',
+          label: 'Werbefilm für Elixir Hotel & Spa: Vater und Tochter suchen in der Lobby einen Koffer, Zimmer mit Holzbett, Hamam, Brot aus dem Steinofen, der Vater fällt in den Pool, die Mutter liegt mit dem roten Koffer in einer Cabana, Abendtafel und die Rezeptionistin, die den Koffer nachts wieder hineinrollt.',
+        },
+        usul: {
+          sector: 'Usul · Zahnklinik',
+          short: 'Am Lächeln erkannt',
+          title: 'Zahnklinik Usul · „Ich erkenne dich am Lächeln“',
+          text: 'Eine Zahnärztin vergisst Gesichter, aber kein Lächeln: ein früherer Patient auf einer Vernissage, ein Kurier mit Helm, das Mädchen in der Kaffeebar und ihr eigener Mann ohne Schnurrbart. Ein 56-Sekunden-Film für eine Zahnklinik.',
+          label: 'Werbefilm für die Zahnklinik Usul: ein lachender weißhaariger Mann auf einer Vernissage, eine Barista in der Kaffeebar, ein Kurier, der sein Visier öffnet, ein Pinsel an einem Porzellanzahn, Abendessen am Meer und der Klinikeingang in der Dämmerung.',
         },
         'villa-evening': {
           sector: 'Villa · Abend',
