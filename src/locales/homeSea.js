@@ -31,7 +31,7 @@ const tr = {
   film: {
     title: 'Reklam filminiz, çekim günü olmadan.',
     text: 'Gördüğünüz her kareyi yapay zekâyla ürettik; işletmeler kurgusaldır. Sizin filminiz 3–7 iş gününde hazır olur.',
-    on: 'Sesli izle', off: 'Sesi kapat', all: 'Dokuz filmin tamamı', still: 'Örnek villa reklam filminden bir kare',
+    on: 'Sesli izle', off: 'Sesi kapat', all: 'Filmlerin tamamı', still: 'Örnek villa reklam filminden bir kare',
   },
   offer: [
     { title: 'Ana sayfanızı 48 saat içinde tasarlarız.', text: 'Ücretsiz. İşletmenizi kısaca anlatmanız yeterli.' },
@@ -108,7 +108,7 @@ const en = {
   film: {
     title: 'Your ad film, without a shooting day.',
     text: 'We made every frame you see with AI; the businesses are fictional. Your film is ready in 3–7 working days.',
-    on: 'Watch with sound', off: 'Mute', all: 'See all nine films', still: 'A frame from the sample villa ad film',
+    on: 'Watch with sound', off: 'Mute', all: 'See all the films', still: 'A frame from the sample villa ad film',
   },
   offer: [
     { title: 'We design your homepage within 48\u00a0hours.', text: 'For free. Just tell us briefly about your business.' },
@@ -185,7 +185,7 @@ const de = {
   film: {
     title: 'Ihr Werbefilm, ganz ohne Drehtag.',
     text: 'Jedes Bild haben wir mit KI erzeugt; die Unternehmen sind erfunden. Ihr Film ist in 3–7 Werktagen fertig.',
-    on: 'Mit Ton ansehen', off: 'Ton aus', all: 'Alle neun Filme', still: 'Ein Bild aus dem Beispielfilm für eine Villa',
+    on: 'Mit Ton ansehen', off: 'Ton aus', all: 'Alle Filme ansehen', still: 'Ein Bild aus dem Beispielfilm für eine Villa',
   },
   offer: [
     { title: 'Ihre Startseite entwerfen wir in 48\u00a0Stunden.', text: 'Kostenlos. Erzählen Sie uns kurz von Ihrem Unternehmen.' },

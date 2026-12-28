@@ -17,7 +17,7 @@ import API from '../services/api';
 
 /* eslint-disable react/prop-types */
 
-// Reklam filmi sayfası: denizdeki perde → dokuz film aynı perdede → aynı reklam üç formatta → süre ve fiyat
+// Reklam filmi sayfası: denizdeki perde → filmler aynı perdede → aynı reklam üç formatta → süre ve fiyat
 // (3B rakam) → klasik çekimden farkı → süreç → marka → sorular → brief. Sahne: scene.js → stage('film')
 // Metinler: seaPages.js, aiAds.* ve aiVideo.* (paket fiyat ve içerikleri site.js'te).
 const SITE = 'https://erpolart.com';
@@ -108,7 +108,7 @@ const AiVideoPage = () => {
   const openFull = () => {
     const v = whole.current; if (!v) return;
     sea.current?.film(null); setSound(false);
-    v.src = film.src; v.controls = true; v.play().catch(() => {});
+    v.src = (film.tall && window.matchMedia('(max-width: 899px)').matches) ? film.tall : film.src; v.controls = true; v.play().catch(() => {});
     if (v.requestFullscreen) v.requestFullscreen().catch(() => v.pause()); else v.webkitEnterFullscreen?.();
   };
   useEffect(() => {

@@ -9,18 +9,19 @@ export const FILM = {
   sd: '/ai-ads/film/tanen-720.mp4', // 1280×720, dar ekranlar için
 };
 
-// Sektör filmleri: kurgusal işletmeler için AI ile üretilmiş dokuz örnek (1280×720, sesli).
-// Müşteri işi değildir; sayfada gösterim notu ile belirtilir.
-// Sıra: [kimlik, saniye, üretim tarihi]. En yeni ve en güçlü filmler önde.
+// Filmler (1280×720, sesli). İlk dördü müşteri işidir; son üçü kurgusal işletmeler için gösterim filmidir.
+// Sayfadaki not bunu açıkça söyler (locales/aiAds.js → sectors.note).
+// Sıra: [kimlik, saniye, üretim tarihi, dikey sürüm var mı]. Dikey çekilen filmlerin yatay dosyasında
+// kenarlar bulanık doldurulur; telefonda tam ekran dikey dosyayı (‑tall) açar.
 export const SECTOR_FILMS = [
+  ['kalkan360', 30, '2026-12-26', true], ['kuytu', 47, '2026-12-27'], ['usre', 38, '2026-12-27', true], ['villatarifi', 60, '2026-12-27', true],
   ['villa-evening', 30, '2026-12-23'], ['villa-morning', 28, '2026-12-23'], ['supplement', 22, '2026-12-23'],
-  ['hotel', 30, '2026-12-21'], ['villa', 30, '2026-12-21'], ['restaurant', 30, '2026-12-21'],
-  ['clinic', 30, '2026-12-21'], ['beauty', 30, '2026-12-21'], ['product', 30, '2026-12-21'],
-].map(([id, seconds, date]) => ({
+].map(([id, seconds, date, tall]) => ({
   id,
   seconds,
   date,
   src: `/ai-ads/sector/${id}.mp4`,
+  tall: tall ? `/ai-ads/sector/${id}-tall.mp4` : null,
   poster: `/ai-ads/sector/${id}-poster.webp`,
 }));
 

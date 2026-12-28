@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { SECTOR_FILMS } from './media';
 
 // Sektör filmleri: villa, otel, restoran, klinik, güzellik merkezi ve ürün markaları için
-// dokuz örnek reklam filmi (22–30 saniye).
+// reklam filmleri (22–60 saniye).
 // - Üstte tam genişlikte perde, altında film şeridi (telefonda yana kayar), sonra künye ve çağrı.
 // - Hiçbiri kendiliğinden oynamaz; ziyaretçi seçince sesli başlar (kullanıcı eylemi).
 // - Film bitince perdede "tekrar izle" ve "sıradaki film" çıkar; kendiliğinden geçmez.
@@ -179,7 +179,7 @@ const SectorFilms = ({ ctaTo = '#brief' }) => {
         </div>}
       </div>
 
-      {/* Film şeridi: telefonda ve tablette yana kayar, masaüstünde dokuzu birden görünür */}
+      {/* Film şeridi: telefonda ve tablette yana kayar, masaüstünde hepsi birden görünür */}
       <ul
         ref={rail}
         aria-label={t('aiAds.sectors.list')}

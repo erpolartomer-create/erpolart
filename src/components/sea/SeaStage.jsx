@@ -99,6 +99,9 @@ const SeaStage = ({ id, portrait, live, onEngine, children }) => {
         // Telefonda: bölüm yerine oturana kadar üstte sahne görünür ('peek'); başlık sahnedeki nesnenin üstüne
         // çıkmadan perde bütünüyle kapanır (eskiden ekranın %12'si kadar bekliyor, başlık açık renkli nesnenin üstünde kalıyordu)
         if (slim && shade === 'wash') shade = 'peek' in pick.el.dataset && y < pick.top + vh * 0.04 ? 'peek' : 'full';
+        // Geniş ekranda: açık perdeli bölümün altından koyu perdeli akış bölümü girmeye başladıysa perde kapanır;
+        // yoksa alttaki bölümün yazıları, ortadaki bölüm değişene kadar parlak denizin üstünde kalıyordu
+        else if (shade === 'wash' && Object.values(box).some((s) => !s.pin && !s.el.dataset.veil && s.top > pick.top && y + vh * 0.94 > s.top)) shade = 'full';
       }
       if (shade !== shadeNow) { shadeNow = shade; veilEl.dataset.veil = shade; html.toggleAttribute('data-scene', shade !== 'full'); }
       setBeat((p) => (Object.keys(next).every((k) => p[k] === next[k]) ? p : next));
