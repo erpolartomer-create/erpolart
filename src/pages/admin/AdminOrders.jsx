@@ -160,6 +160,7 @@ const Detail = ({ order: o, busy, onStatus, onClose }) => {
           ['Tahsil edilen', o.paid_amount != null ? `${Number(o.paid_amount).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ${o.paid_currency || 'TL'}` : paid ? 'Kayıtlı tutar yok' : 'Henüz yok'],
           ['Ödeme şekli', o.paid_amount != null ? (o.installment_count > 1 ? `${o.installment_count} taksit` : 'Tek çekim') : null],
           ['PayTR işlem no', o.paytr_merchant_oid],
+          ['Fatura adresi', o.order_details?.address],
         ]} />
       </section>
 

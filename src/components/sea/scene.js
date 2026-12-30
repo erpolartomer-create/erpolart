@@ -145,6 +145,8 @@ const GUIDES = {
   hotel: { words: ['%15', '15%'], need: { draws: ['site', 'booking', 'grid', 'panel'] }, first: (tr, s) => ({ ...pair(s), pl: 0 }), blocks: [{ n: 1 }, { site: 1, pl: 1 }, { site: 1, pl: 2 }, { site: 1, pl: 3 }] },
   villa: { words: ['4', '7464', '%15', '15%'], need: { works: true, draws: ['booking'] }, first: () => ({ wr: 1, w: 1 }), blocks: [{ wr: 1, w: 2 }, { site: 1, pl: 0 }, { n: 2 }, { n: 3 }] },
   local: { words: ['3'], need: { works: true, draws: ['site'] }, first: () => ({ wr: 1, w: 4 }), blocks: [{ n: 1 }, { phone: 1 }, { wr: 1, w: 5 }] },
+  antalya: { words: ['48', '3'], need: { works: true, fleet: true, draws: ['site'] }, first: () => ({ wr: 1, w: 1 }), blocks: [{ pg: 5, big: 1 }, { n: 2 }, { n: 1 }, { wr: 1, w: 2 }] },
+  film: { words: ['15', '30', '60'], need: { draws: ['site'] }, first: () => ({ n: 2 }), blocks: [{ n: 1 }, { n: 2 }, { site: 1, pl: 0 }, { n: 3 }, { site: 1, pl: 1 }] },
 };
 const guideStage = (id, tr) => {
   const g = GUIDES[id];

@@ -12,7 +12,7 @@ const tr = {
     title: 'Web sitesi ve reklam filmi, tek\u00a0elden.',
     lead: 'Otel, villa, restoran, klinik ve mağazalar için. Fiyatı baştan bilirsiniz, ilk tasarım ücretsizdir.',
     ask: 'İşletmenizin adını yazın, sitenizi\u00a0görün.', placeholder: 'İşletmenizin adı', show: 'Göster', kind: 'İşletme türü',
-    still: 'Elixir Hotel & Spa web sitesi',
+    still: 'Kalkan360 web sitesi',
   },
   site: [
     { title: 'Telefonda da aynı kolaylıkla.', text: 'Siteniz kendi alan adınızda yayınlanır, telefonda da bilgisayarda da hızlı açılır.' },
@@ -31,7 +31,7 @@ const tr = {
   film: {
     title: 'Reklam filminiz, çekim günü olmadan.',
     text: 'Gördüğünüz her kareyi yapay zekâyla ürettik; işletmeler kurgusaldır. Sizin filminiz 3–7 iş gününde hazır olur.',
-    on: 'Sesli izle', off: 'Sesi kapat', all: 'Filmlerin tamamı', still: 'Örnek villa reklam filminden bir kare',
+    on: 'Sesli izle', off: 'Sesi kapat', all: 'Filmlerin tamamı', still: 'Kapadokya’daki bir otel için yaptığımız reklam filminden bir kare',
   },
   offer: [
     { title: 'Ana sayfanızı 48 saat içinde tasarlarız.', text: 'Ücretsiz. İşletmenizi kısaca anlatmanız yeterli.' },
@@ -75,7 +75,7 @@ const tr = {
       otel: { brand: 'Mavi Koy Otel', label: 'Otel', slogan: 'Denize karşı, acelesi olmayan günler.', menu: ['Odalar', 'Restoran', 'Galeri', 'İletişim'], fields: [['Giriş', '12 Haziran'], ['Çıkış', '17 Haziran'], ['Misafir', '2 yetişkin']], act: 'Rezervasyon yap', cal: 'Oda takvimi', rows: [['Deniz manzaralı oda', '5 gece'], ['Bahçe katı', '3 gece'], ['Aile odası', '7 gece']] },
       restoran: { brand: 'Zeytin Dalı', label: 'Restoran', slogan: 'Odun ateşinde, mevsiminde.', menu: ['Menü', 'Hakkımızda', 'Galeri', 'İletişim'], fields: [['Tarih', '12 Haziran'], ['Saat', '20.30'], ['Kişi', '4 kişi']], act: 'Masa ayırt', cal: 'Masa takvimi', rows: [['Teras, 4 kişi', '20.30'], ['Salon, 2 kişi', '21.00'], ['Teras, 6 kişi', '21.30']] },
       klinik: { brand: 'Likya Diş Kliniği', label: 'Klinik', slogan: 'Gülüşünüz için doğru zaman.', menu: ['Tedaviler', 'Hekimler', 'Sorular', 'İletişim'], fields: [['Bölüm', 'Kontrol'], ['Tarih', '12 Haziran'], ['Saat', '10.00']], act: 'Randevu al', cal: 'Randevu takvimi', rows: [['Kontrol', '10.00'], ['Diş temizliği', '11.30'], ['Muayene', '14.00']] },
-      magaza: { brand: 'Taş Değirmen', label: 'Mağaza', slogan: 'Üreticisinden kapınıza.', menu: ['Ürünler', 'Hikâyemiz', 'Kargo', 'İletişim'], fields: [['Ürün', 'Erken hasat'], ['Boy', '500 ml'], ['Adet', '2']], act: 'Sepete ekle', cal: 'Sipariş takvimi', rows: [['Erken hasat 500 ml', '2 adet'], ['Hediye kutusu', '1 adet'], ['Teneke 5 L', '1 adet']] },
+      magaza: { brand: 'Atelier', label: 'Mağaza', slogan: 'El yapımı, kapınıza kadar.', menu: ['Ürünler', 'Hikâyemiz', 'Kargo', 'İletişim'], fields: [['Ürün', 'Seramik kupa'], ['Renk', 'Krem'], ['Adet', '2']], act: 'Sepete ekle', cal: 'Sipariş takvimi', rows: [['Seramik kupa', '2 adet'], ['Tabak takımı', '1 adet'], ['Keten peçete', '1 adet']] },
     },
   },
 };
@@ -89,7 +89,7 @@ const en = {
     title: 'Your website and your ad film, from one\u00a0studio.',
     lead: 'For hotels, villas, restaurants, clinics and shops. You know the price up front, and the first design is free.',
     ask: 'Type your business name and see your\u00a0site.', placeholder: 'Your business name', show: 'Show me', kind: 'Type of business',
-    still: 'Elixir Hotel & Spa website',
+    still: 'Kalkan360 website',
   },
   site: [
     { title: 'Just as easy on a phone.', text: 'Your site runs on your own domain and opens fast on phones and computers.' },
@@ -108,7 +108,7 @@ const en = {
   film: {
     title: 'Your ad film, without a shooting day.',
     text: 'We made every frame you see with AI; the businesses are fictional. Your film is ready in 3–7 working days.',
-    on: 'Watch with sound', off: 'Mute', all: 'See all the films', still: 'A frame from the sample villa ad film',
+    on: 'Watch with sound', off: 'Mute', all: 'See all the films', still: 'A frame from the ad film we made for a hotel in Cappadocia',
   },
   offer: [
     { title: 'We design your homepage within 48\u00a0hours.', text: 'For free. Just tell us briefly about your business.' },
@@ -152,7 +152,7 @@ const en = {
       otel: { brand: 'Blue Cove Hotel', label: 'Hotel', slogan: 'Slow days, facing the sea.', menu: ['Rooms', 'Restaurant', 'Gallery', 'Contact'], fields: [['Check-in', '12 June'], ['Check-out', '17 June'], ['Guests', '2 adults']], act: 'Book now', cal: 'Room calendar', rows: [['Sea view room', '5 nights'], ['Garden floor', '3 nights'], ['Family room', '7 nights']] },
       restoran: { brand: 'Olive Branch', label: 'Restaurant', slogan: 'In season, over a wood fire.', menu: ['Menu', 'About', 'Gallery', 'Contact'], fields: [['Date', '12 June'], ['Time', '20:30'], ['Party', '4 people']], act: 'Book a table', cal: 'Table calendar', rows: [['Terrace, 4 people', '20:30'], ['Main room, 2 people', '21:00'], ['Terrace, 6 people', '21:30']] },
       klinik: { brand: 'Lycia Dental', label: 'Clinic', slogan: 'The right time for your smile.', menu: ['Treatments', 'Doctors', 'Questions', 'Contact'], fields: [['Visit', 'Check-up'], ['Date', '12 June'], ['Time', '10:00']], act: 'Book a visit', cal: 'Appointments', rows: [['Check-up', '10:00'], ['Cleaning', '11:30'], ['Examination', '14:00']] },
-      magaza: { brand: 'Stone Mill', label: 'Shop', slogan: 'From the maker to your door.', menu: ['Products', 'Our story', 'Delivery', 'Contact'], fields: [['Product', 'Early harvest'], ['Size', '500 ml'], ['Quantity', '2']], act: 'Add to cart', cal: 'Orders', rows: [['Early harvest 500 ml', '2 items'], ['Gift box', '1 item'], ['Tin 5 L', '1 item']] },
+      magaza: { brand: 'Atelier', label: 'Shop', slogan: 'Made by hand, sent to your door.', menu: ['Products', 'Our story', 'Delivery', 'Contact'], fields: [['Product', 'Ceramic mug'], ['Colour', 'Cream'], ['Quantity', '2']], act: 'Add to cart', cal: 'Orders', rows: [['Ceramic mug', '2 items'], ['Plate set', '1 item'], ['Linen napkins', '1 item']] },
     },
   },
 };
@@ -166,7 +166,7 @@ const de = {
     title: 'Website und Werbefilm aus einer\u00a0Hand.',
     lead: 'Für Hotels, Ferienhäuser, Restaurants, Praxen und Geschäfte. Der Preis steht vorab fest, der erste Entwurf ist kostenlos.',
     ask: 'Namen eingeben und Ihre Website\u00a0sehen.', placeholder: 'Ihr Unternehmen', show: 'Zeigen', kind: 'Art des Unternehmens',
-    still: 'Website des Elixir Hotel & Spa',
+    still: 'Website von Kalkan360',
   },
   site: [
     { title: 'Auf dem Handy genauso einfach.', text: 'Ihre Website läuft auf Ihrer eigenen Domain und öffnet auf Handy und Computer schnell.' },
@@ -185,7 +185,7 @@ const de = {
   film: {
     title: 'Ihr Werbefilm, ganz ohne Drehtag.',
     text: 'Jedes Bild haben wir mit KI erzeugt; die Unternehmen sind erfunden. Ihr Film ist in 3–7 Werktagen fertig.',
-    on: 'Mit Ton ansehen', off: 'Ton aus', all: 'Alle Filme ansehen', still: 'Ein Bild aus dem Beispielfilm für eine Villa',
+    on: 'Mit Ton ansehen', off: 'Ton aus', all: 'Alle Filme ansehen', still: 'Ein Bild aus dem Werbefilm, den wir für ein Hotel in Kappadokien gemacht haben',
   },
   offer: [
     { title: 'Ihre Startseite entwerfen wir in 48\u00a0Stunden.', text: 'Kostenlos. Erzählen Sie uns kurz von Ihrem Unternehmen.' },
@@ -229,7 +229,7 @@ const de = {
       otel: { brand: 'Hotel Blaue Bucht', label: 'Hotel', slogan: 'Ruhige Tage mit Blick aufs Meer.', menu: ['Zimmer', 'Restaurant', 'Galerie', 'Kontakt'], fields: [['Anreise', '12. Juni'], ['Abreise', '17. Juni'], ['Gäste', '2 Erwachsene']], act: 'Buchen', cal: 'Zimmerkalender', rows: [['Zimmer mit Meerblick', '5 Nächte'], ['Gartenzimmer', '3 Nächte'], ['Familienzimmer', '7 Nächte']] },
       restoran: { brand: 'Olivenzweig', label: 'Restaurant', slogan: 'Saisonal, über Holzfeuer.', menu: ['Karte', 'Über uns', 'Galerie', 'Kontakt'], fields: [['Datum', '12. Juni'], ['Uhrzeit', '20:30'], ['Gäste', '4 Personen']], act: 'Reservieren', cal: 'Tischkalender', rows: [['Terrasse, 4 Personen', '20:30'], ['Saal, 2 Personen', '21:00'], ['Terrasse, 6 Personen', '21:30']] },
       klinik: { brand: 'Zahnpraxis Lykia', label: 'Praxis', slogan: 'Zeit für Ihr Lächeln.', menu: ['Leistungen', 'Ärzte', 'Fragen', 'Kontakt'], fields: [['Termin', 'Kontrolle'], ['Datum', '12. Juni'], ['Uhrzeit', '10:00']], act: 'Termin', cal: 'Terminkalender', rows: [['Kontrolle', '10:00'], ['Zahnreinigung', '11:30'], ['Untersuchung', '14:00']] },
-      magaza: { brand: 'Steinmühle', label: 'Shop', slogan: 'Vom Hersteller zu Ihnen.', menu: ['Produkte', 'Über uns', 'Versand', 'Kontakt'], fields: [['Produkt', 'Frühe Ernte'], ['Größe', '500 ml'], ['Menge', '2']], act: 'Kaufen', cal: 'Bestellungen', rows: [['Frühe Ernte 500 ml', '2 Stück'], ['Geschenkbox', '1 Stück'], ['Kanister 5 L', '1 Stück']] },
+      magaza: { brand: 'Atelier', label: 'Shop', slogan: 'Von Hand gemacht, zu Ihnen geliefert.', menu: ['Produkte', 'Über uns', 'Versand', 'Kontakt'], fields: [['Produkt', 'Keramiktasse'], ['Farbe', 'Creme'], ['Menge', '2']], act: 'Kaufen', cal: 'Bestellungen', rows: [['Keramiktasse', '2 Stück'], ['Tellerset', '1 Stück'], ['Leinenservietten', '1 Stück']] },
     },
   },
 };

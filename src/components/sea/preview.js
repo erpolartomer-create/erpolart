@@ -8,13 +8,12 @@
 import { getLocale } from '../../lib/locale';
 
 // host: tarayıcı çubuğundaki adres · name: sayfadaki "Yaptığımız site: …" notunda geçen ad
-const ELIXIR = { host: 'elixirhotelkalkan.com', name: 'Elixir Hotel & Spa' };
 const K360 = { host: 'kalkan360.com', name: 'Kalkan360' };
 // Yönetim paneli: kendi yaptığımız Villa Yönetim Sistemi'nin gerçek takvim ekranı (Türkçe dışındaki dillerde İngilizce arayüz)
 const VYS = { host: 'Villa Yönetim Sistemi', name: 'Villa Yönetim Sistemi', system: true };
 export const REAL = {
-  site: { src: '/deniz/elixir-ekran.webp', ...ELIXIR },
-  phone: { src: '/deniz/elixir-m.webp', ...ELIXIR },
+  site: { src: '/deniz/kalkan360-ekran.webp', ...K360 },
+  phone: { src: '/deniz/kalkan360-m.webp', ...K360 },
   grid: { src: '/deniz/kalkan360-liste.webp', ...K360 },
   booking: { src: '/deniz/kalkan360-takvim.webp', ...K360 },
   panel: { src: '/deniz/vys-panel.webp', other: '/deniz/vys-panel-en.webp', ...VYS },
@@ -26,7 +25,7 @@ export const SECTORS = [
   { id: 'otel', photo: '/ai-ads/sector/villa-morning-poster.webp', at: 0.5, font: '500 {}px Outfit' },
   { id: 'restoran', photo: '/ai-ads/sector/restaurant-poster.webp', at: 0.4, font: '700 {}px Archivo' },
   { id: 'klinik', photo: '/ai-ads/sector/clinic-poster.webp', at: 0.55, font: '600 {}px "Plus Jakarta Sans"' },
-  { id: 'magaza', photo: '/ai-ads/sector/product-poster.webp', at: 0.45, font: '650 {}px Archivo' },
+  { id: 'magaza', photo: '/deniz/magaza-foto.webp', at: 0.5, font: '650 {}px Archivo' },
 ];
 export const SIZE = { wide: [1600, 1000], tall: [660, 1430] };
 
@@ -151,7 +150,9 @@ export const paintBar = (c, label) => {
 };
 
 // ── İç sayfaların ek ekranları. Yazıların hepsi yukarıdaki sözlükten gelir; geri kalanı çizgi ve görseldir.
-const SHOTS = ['villa-morning', 'villa', 'hotel', 'restaurant', 'villa-evening', 'product'].map((k) => `/ai-ads/sector/${k}-poster.webp`);
+const SHOTS = [...['villa-morning', 'villa', 'hotel', 'restaurant', 'villa-evening'].map((k) => `/ai-ads/sector/${k}-poster.webp`), '/deniz/magaza-foto.webp'];
+// Mağaza ekranı: örnek bir çevrimiçi mağaza arayüzü (Higgsfield ile üretildi; gerçek bir müşteri sitesi değildir)
+const SHOP_SHOT = '/deniz/magaza-ekran.webp';
 const lines = (g, x, y, widths, fill = '#d5dae2', gap = 40, h = 14) => widths.forEach((w, i) => box(g, x, y + i * gap, w, h, 7, fill));
 const top = (g, s, name, ink = '#10141c') => {
   const [W] = SIZE.wide;
@@ -226,12 +227,13 @@ export const paint = async (canvases, sectorId, rawName, t, kinds = ['site', 'bo
   const name = typed || s.brand || t.empty;
   const shots = await Promise.all(kinds.map((k) => (real && realOf(k, typed, look.id) ? loadPhoto(srcOf(REAL[k])) : null)));
   const img = await loadPhoto(s.photo);
+  const shopShot = kinds.includes('shop') ? await loadPhoto(SHOP_SHOT) : null;
   const pics = kinds.some((k) => ['grid', 'split', 'mosaic', 'shop', 'board'].includes(k)) ? await Promise.all(SHOTS.map(loadPhoto)) : [];
   await Promise.all([`${s.font.replace('{}', 80)}`, UI(700, 30), UI(500, 30)].map((f) => document.fonts?.load(f, `${name}ışğİ`).catch(() => {})));
   kinds.forEach((id, i) => {
     const [W, H] = SIZE[id === 'phone' ? 'tall' : 'wide'];
     const g = canvases[i].getContext('2d'); g.save(); g.scale(canvases[i].width / W, canvases[i].height / H);
-    if (shots[i] && id === 'phone') shotPhone(g, shots[i]); else if (shots[i]) cover(g, shots[i], 0, 0, W, H); else DRAW[id](g, s, name, img, pics);
+    if (shots[i] && id === 'phone') shotPhone(g, shots[i]); else if (shots[i]) cover(g, shots[i], 0, 0, W, H); else if (id === 'shop' && shopShot && !typed) cover(g, shopShot, 0, 0, W, H); else DRAW[id](g, s, name, img, pics);
     g.restore();
   });
   return shots.map(Boolean);

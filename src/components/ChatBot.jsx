@@ -391,6 +391,7 @@ const ChatBot = () => {
             className="chat-panel"
           >
             <div className="chat-head">
+              <span className="chat-orb" aria-hidden />
               <div>
                 <h2>ErpolArt</h2>
                 <p>{t('chat.online')}{left <= 5 ? `, ${t('chat.left', { count: left })}` : ''}</p>

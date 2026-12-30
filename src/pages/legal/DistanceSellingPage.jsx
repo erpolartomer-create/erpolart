@@ -40,6 +40,7 @@ const DistanceSellingPage = () => {
             <li>{t('legal.preInfo.s2')}</li>
             <li>{t('legal.preInfo.s3')}</li>
             <li>{t('legal.preInfo.s4')}</li>
+            <li>{t('legal.preInfo.s5')}</li>
           </ul>
           <p>{t('legal.distanceSelling.servicesOutro')}</p>
         </section>
@@ -68,6 +69,7 @@ const DistanceSellingPage = () => {
             <li>{t('legal.distanceSelling.gp2')}</li>
             <li>{t('legal.distanceSelling.gp3')}</li>
             <li>{t('legal.distanceSelling.gp4')}</li>
+            <li>{t('legal.distanceSelling.gp5')}</li>
           </ul>
         </section>
 

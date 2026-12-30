@@ -10,7 +10,7 @@ export const legalTranslations = {
     preInfo: {
       title: "PRELIMINARY INFORMATION FORM",
       subtitle: "Prepared in accordance with Article 5 of the Distance Contracts Regulation.",
-      lastUpdate: "Last Update: May 11, 2026",
+      lastUpdate: "Last Update: December 29, 2026",
       sellerTitle: "1. SELLER INFORMATION",
       sellerName: "Title: FİDAN ÜNAL ERPOLAT - ERPOLART MİMARLIK",
       sellerAddress: "Address: Pınarlı Mah. 24096 Sk. Kapı No: 19 A Aksu / ANTALYA",
@@ -22,6 +22,7 @@ export const legalTranslations = {
       s2: "Custom web design and development services",
       s3: "Automation systems and SaaS software development",
       s4: "Monthly server hosting and system maintenance services (subscription based)",
+      s5: "AI ad film production (15, 30 and 60 second films)",
       servicesOutro: "Digital products are delivered electronically to the customer's account or specified email address immediately after payment is completed.",
       priceTitle: "3. PRICING, TAX AND PAYMENT",
       priceIntro: "The total price of the relevant product or service, including VAT, is clearly displayed on the order summary screen.",
@@ -47,7 +48,7 @@ export const legalTranslations = {
     },
     distanceSelling: {
       title: "Distance Selling Agreement",
-      lastUpdate: "Last Update: May 11, 2026",
+      lastUpdate: "Last Update: December 29, 2026",
       article1: "ARTICLE 1 – PARTIES",
       seller: "SELLER",
       buyer: "BUYER",
@@ -71,6 +72,7 @@ export const legalTranslations = {
       gp2: "The digital product subject to the contract is delivered digitally to the Buyer's membership account or specified e-mail address instantly or within the specified delivery period after the full completion of the payment.",
       gp3: "The Seller is responsible for delivering the product/service subject to the contract completely and in accordance with the specified qualifications.",
       gp4: "In case of a technical defect or delivery error caused by the Seller, the Buyer can apply to hello@erpolart.com within 48 hours from the purchase. The situation is examined by the Seller and appropriate compensation is applied.",
+      gp5: "Prices are shown in Turkish lira (₺) on the Turkish pages and in US dollars ($) on the English and German pages. Payment is collected through PayTR in the currency and amount shown on the payment screen before you confirm. If your card uses another currency, the conversion is made by the bank that issued your card.",
       article7: "ARTICLE 7 – AUTHORIZED COURT",
       jurisdictionText: "Antalya Courts and Enforcement Offices are authorized in all disputes that may arise from the implementation of this contract.",
       backToHome: "Back to Home"
@@ -178,7 +180,7 @@ export const legalTranslations = {
     preInfo: {
       title: "FERNABSATZVERTRAG VORABINFORMATIONSFORMULAR",
       subtitle: "Erstellt in Übereinstimmung mit Artikel 5 der Verordnung über Fernabsatzverträge.",
-      lastUpdate: "Letzte Aktualisierung: 11. Mai 2026",
+      lastUpdate: "Letzte Aktualisierung: 29. Dezember 2026",
       sellerTitle: "1. VERKÄUFERINFORMATIONEN",
       sellerName: "Titel: FİDAN ÜNAL ERPOLAT - ERPOLART MİMARLIK",
       sellerAddress: "Adresse: Pınarlı Mah. 24096 Sk. Kapı No: 19 A Aksu / ANTALYA",
@@ -190,6 +192,7 @@ export const legalTranslations = {
       s2: "Individuelle Webdesign- und Entwicklungsdienste",
       s3: "Automatisierungssysteme und SaaS-Softwareentwicklung",
       s4: "Monatliche Server-Hosting- und Systemwartungsdienste (abonnementbasiert)",
+      s5: "Produktion von KI-Werbefilmen (15, 30 und 60 Sekunden)",
       servicesOutro: "Digitale Produkte werden nach Abschluss der Zahlung elektronisch an das Konto oder die angegebene E-Mail-Adresse des Kunden geliefert.",
       priceTitle: "3. PREISGESTALTUNG, STEUER UND ZAHLUNG",
       priceIntro: "Der Gesamtpreis des entsprechenden Produkts oder der entsprechenden Dienstleistung, einschließlich MwSt., wird auf dem Bestellübersichtsbildschirm deutlich angezeigt.",
@@ -215,7 +218,7 @@ export const legalTranslations = {
     },
     distanceSelling: {
       title: "Fernabsatzvertrag",
-      lastUpdate: "Letzte Aktualisierung: 11. Mai 2026",
+      lastUpdate: "Letzte Aktualisierung: 29. Dezember 2026",
       article1: "ARTIKEL 1 – PARTEIEN",
       seller: "VERKÄUFER",
       buyer: "KÄUFER",
@@ -239,6 +242,7 @@ export const legalTranslations = {
       gp2: "Das vertragsgegenständliche digitale Produkt wird dem Mitgliedskonto des Käufers oder der angegebenen E-Mail-Adresse sofort oder innerhalb der angegebenen Lieferfrist nach vollständigem Abschluss der Zahlung digital geliefert.",
       gp3: "Der Verkäufer ist verantwortlich für die vollständige Lieferung des vertragsgegenständlichen Produkts/Dienstes in Übereinstimmung mit den angegebenen Eigenschaften.",
       gp4: "Im Falle eines vom Verkäufer verursachten technischen Defekts oder Lieferfehlers kann sich der Käufer innerhalb von 48 Stunden ab dem Kauf an hello@erpolart.com wenden. Die Situation wird vom Verkäufer untersucht und eine angemessene Entschädigung angewendet.",
+      gp5: "Die Preise werden auf den türkischen Seiten in türkischer Lira (₺) und auf den englischen und deutschen Seiten in US-Dollar ($) angezeigt. Die Zahlung wird über PayTR in der Währung und Höhe eingezogen, die vor der Bestätigung auf dem Zahlungsbildschirm angezeigt werden. Lautet Ihre Karte auf eine andere Währung, rechnet die kartenausgebende Bank um.",
       article7: "ARTIKEL 7 – GERICHTSSTAND",
       jurisdictionText: "Die Gerichte und Vollstreckungsbehörden in Antalya sind für alle Streitigkeiten zuständig, die sich aus der Umsetzung dieses Vertrages ergeben können.",
       backToHome: "Zurück zur Startseite"
@@ -346,7 +350,7 @@ export const legalTranslations = {
     preInfo: {
       title: "ÖN BİLGİLENDİRME FORMU",
       subtitle: "6502 Sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği Madde 5 uyarınca hazırlanmıştır.",
-      lastUpdate: "Son Güncelleme: 11 Mayıs 2026",
+      lastUpdate: "Son Güncelleme: 29 Aralık 2026",
       sellerTitle: "1. SATICI BİLGİLERİ",
       sellerName: "Unvan: FİDAN ÜNAL ERPOLAT - ERPOLART MİMARLIK",
       sellerAddress: "Adres: Pınarlı Mah. 24096 Sk. Kapı No: 19 A Aksu / ANTALYA",
@@ -358,6 +362,7 @@ export const legalTranslations = {
       s2: "Özel tasarım web sitesi geliştirme hizmeti",
       s3: "Otomasyon sistemleri ve SaaS yazılım geliştirme",
       s4: "Aylık sunucu barındırma ve sistem bakım hizmetleri (abonelik tabanlı)",
+      s5: "Yapay zekâ reklam filmi üretimi (15, 30 ve 60 saniyelik filmler)",
       servicesOutro: "Dijital ürünler; ödeme tamamlandıktan sonra müşteri hesabına veya belirtilen e-posta adresine elektronik ortamda teslim edilir.",
       priceTitle: "3. FİYAT, VERGİ VE ÖDEME BİLGİLERİ",
       priceIntro: "Satın alma sırasında ilgili ürün veya hizmetin KDV dahil toplam fiyatı sipariş özeti ekranında açıkça gösterilmektedir.",
@@ -383,7 +388,7 @@ export const legalTranslations = {
     },
     distanceSelling: {
       title: "Mesafeli Satış Sözleşmesi",
-      lastUpdate: "Son Güncelleme: 11 Mayıs 2026",
+      lastUpdate: "Son Güncelleme: 29 Aralık 2026",
       article1: "MADDE 1 – TARAFLAR",
       seller: "SATICI",
       buyer: "ALICI",
@@ -407,6 +412,7 @@ export const legalTranslations = {
       gp2: "Sözleşme konusu dijital ürün; ödemenin eksiksiz tamamlanmasının ardından Alıcı'nın üyelik hesabına veya belirttiği e-posta adresine anında ya da belirtilen teslimat süresi içinde dijital olarak iletilir.",
       gp3: "Satıcı, sözleşme konusu ürün/hizmetin eksiksiz ve belirtilen niteliklere uygun biçimde teslim edilmesinden sorumludur.",
       gp4: "Teknik kusur veya Satıcı kaynaklı teslimat hatası durumunda Alıcı, satın alımdan itibaren 48 saat içinde hello@erpolart.com adresine başvurabilir. Durum Satıcı tarafından incelenerek uygun telafi uygulanır.",
+      gp5: "Fiyatlar Türkçe sayfalarda Türk lirası (₺), İngilizce ve Almanca sayfalarda ABD doları ($) olarak gösterilir. Tahsilat, onaydan önce ödeme ekranında gösterilen para birimi ve tutar üzerinden PayTR aracılığıyla yapılır. Kartınızın para birimi farklıysa çevrimi kartı veren banka yapar.",
       article7: "MADDE 7 – YETKİLİ MAHKEME",
       jurisdictionText: "Bu sözleşmenin uygulanmasından doğabilecek her türlü uyuşmazlıkta Antalya Mahkemeleri ve İcra Daireleri yetkilidir.",
       backToHome: "Ana Sayfaya Dön"

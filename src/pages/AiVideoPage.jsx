@@ -187,7 +187,7 @@ const AiVideoPage = () => {
                     <ul aria-label={t('aiAds.sectors.list')}>
                       {SECTOR_FILMS.map((f, i) => (
                         <li key={f.id}>
-                          <button type="button" aria-pressed={i === at} onClick={() => show(i)}><img src={f.poster} alt="" width="320" height="180" loading="lazy" /><span>{item(f.id, 'sector')}</span></button>
+                          <button type="button" aria-pressed={i === at} onClick={() => show(i)}><img src={f.thumb} alt="" width="320" height="180" loading="lazy" /><span>{item(f.id, 'sector')}</span></button>
                         </li>
                       ))}
                     </ul>

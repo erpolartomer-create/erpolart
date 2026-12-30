@@ -6,14 +6,16 @@
 //  · {$300} → sayfada yerel para biçimi. table: 'pages' | 'extras' | 'care' → fiyat kuralından üretilir;
 //    'films' → film paketleri ve aylık plan (fiyatlar src/locales/site.js'ten okunur). more: { to, label } → site içi bağlantı.
 import { getBasePrice as base, EXTRA_PRICES as X, TRY_PER_USD } from './webPricing.js';
+import { FILMS } from './offers.js';
 
-export const UPDATED = '2026-12-26';
+export const UPDATED = '2026-12-28';
 // Metinlerdeki {p1}, {$p3} gibi işaretler buradan dolar; fiyat değişince metinler de değişir.
 //   {p1} → düz sayı (Türkçede ₺ karşılığı: 7.500, diğer dillerde $: 150) · {$p1} → sayfada yerel para biçimi
 const V = {
   p1: base(1), p3: base(3), p5: base(5), p10: base(10), p20: base(20), res: X.reservation, lang: X.multilang, lang2: 2 * X.multilang,
   rest: base(3) + X.reservation, // 3 sayfa + rezervasyon
   hotel: base(5) + X.reservation + 2 * X.multilang, // 5 sayfa + rezervasyon + 2 ek dil
+  f15: FILMS.s15.usd, f30: FILMS.s30.usd, f60: FILMS.s60.usd, soc: 350, // film paketleri (offers.js) ve aylık sosyal medya (site.js → aiVideo.monthly.price)
 };
 const RATE = 15; const TURNOVER = 100000;
 
@@ -106,6 +108,50 @@ const tr = {
       { q: 'İngilizce site hazırlıyor musunuz?', a: 'Evet. Türkçe, İngilizce ve Almanca çalışıyoruz. Her ek dil ₺{lang} tutar.' },
       { q: 'Google Haritalar’da nasıl çıkarım?', a: 'Harita sonuçları için Google İşletme Profili gerekir. Adres, telefon ve çalışma saatlerinin profilde ve sitede aynı olması, profilin siteye bağlanması ve düzenli yorum alınması başlangıçtır.' },
       { q: 'Kaş dışına da çalışıyor musunuz?', a: 'Evet. Bütün süreç uzaktan yürür; Türkiye’nin her yerine ve yurt dışına çalışıyoruz.' },
+    ],
+  },
+  film: {
+    nav: 'AI reklam filmi',
+    cta: 'Filmim için yazın', calc: 'Paketleri görün', calcTo: '/ai-video#paketler',
+    title: 'Yapay Zekâ Reklam Filmi: Fiyat, Süre ve Süreç | ErpolArt',
+    desc: 'Yapay zekâyla üretilen reklam filmi ne kadar tutar, kaç günde biter? 15, 30 ve 60 saniyelik paketlerin fiyatı, içeriği ve müşteri işleri.',
+    h1: 'Yapay zekâyla reklam filmi',
+    answer: 'ErpolArt’ta yapay zekâyla üretilen 15 saniyelik reklam filmi {$f15}, 30 saniyelik film {$f30}, 60 saniyelik film {$f60} tutar ve 3–7 iş gününde teslim edilir. Kamera, ekip ve çekim günü gerekmez; filmdeki kişiler gerçek değildir.',
+    blocks: [
+      { h: 'Paketler ve fiyatlar', p: ['Fiyat film başınadır ve tek seferliktir. Her pakette senaryo ve storyboard, seslendirme, lisanslı müzik, altyazı, dikey, kare ve yatay format ile ticari kullanım hakkı vardır.'], table: 'films', more: { to: '/ai-video#paketler', label: 'Paketlerin içeriğini görün' } },
+      { h: 'Süreye göre ne değişir?', cmp: { head: ['Paket', 'Sahne, teslim ve revizyon'], rows: [['15 saniye', '3–4 sahne · 3 iş günü · 1 revizyon turu'], ['30 saniye', '6–8 sahne · 5 iş günü · 2 revizyon turu'], ['60 saniye', '12–15 sahne · 7 iş günü · 2 revizyon turu']] } },
+      { h: 'Film nasıl üretilir?', steps: ['Markanızı, ürününüzü ve filmin kime sesleneceğini dinleriz; logonuz ve fotoğraflarınız referans olur.', 'Senaryoyu ve sahne sahne storyboard’u yazıp onayınıza sunarız.', 'Sahneleri yapay zekâyla üretir, aralarından seçer ve kurgularız.', 'Seslendirme, müzik ve altyazıyı ekler; dikey, kare ve yatay sürümleri hazırlarız.', 'Revizyonlarınızı uygular, dosyaları teslim ederiz.'], after: 'Yönü, seçimi ve son kontrolü biz yaparız; neyin yapay zekâyla üretildiğini size açıkça söyleriz.' },
+      { h: 'Klasik çekimden farkı', cmp: { head: ['Konu', 'Yapay zekâyla üretim'], rows: [['Kamera, ekip, mekân', 'Gerekmez'], ['Oyuncu', 'Yok; görünen kişiler yapay zekâyla üretilir'], ['Hava ve sezon', 'Etkilemez; kışın yaz filmi üretilebilir'], ['Fiyat', 'Baştan belli, süreye göre sabit'], ['Gerçek kişi ya da olay', 'Gösterilmez; bunun için klasik çekim gerekir']] } },
+      { h: 'Yayındaki müşteri filmleri', p: ['Villa kiralama, otel ve okul alanında müşterilerimiz için ürettiğimiz filmleri sesli olarak izleyebilirsiniz.'], list: ['Kalkan360: villa kiralama sitesi, 30 saniye', 'Kuytu: Kapadokya’da otel, 47 saniye', 'Usre Okulları: okul, 38 saniye', 'VillaTarifi: villa kiralama markası, 60 saniye'], more: { to: '/ai-video', label: 'Filmleri izleyin' } },
+    ],
+    faq: [
+      { q: 'Yapay zekâ reklam filmi ne kadar tutar?', a: '15 saniyelik film ₺{f15}, 30 saniyelik film ₺{f30}, 60 saniyelik film ₺{f60} tutar. Fiyat film başınadır ve işe başlamadan bellidir.' },
+      { q: 'Film kaç günde teslim edilir?', a: '15 saniyelik film 3, 30 saniyelik film 5, 60 saniyelik film 7 iş gününde teslim edilir.' },
+      { q: 'Filmi reklamda kullanabilir miyim?', a: 'Evet. Her pakette ticari kullanım hakkı vardır; filmi sosyal medyada, sitenizde ve reklamlarda kullanabilirsiniz.' },
+      { q: 'Filmdeki insanlar gerçek mi?', a: 'Hayır. Görünen kişiler yapay zekâyla üretilir, gerçek kişiler değildir.' },
+      { q: 'Instagram ve YouTube için ayrı dosya alıyor muyum?', a: 'Evet. Film dikey, kare ve yatay olarak teslim edilir.' },
+      { q: 'Sosyal medya hesabımı da yönetiyor musunuz?', a: 'Evet. Sosyal medya yönetimi aylık ₺{soc} tutar; reklam bütçesi bu ücrete dahil değildir.' },
+    ],
+  },
+  antalya: {
+    nav: 'Antalya web tasarım',
+    title: 'Antalya Web Tasarım: Sabit Fiyat, 48 Saatte Tasarım | ErpolArt',
+    desc: 'Antalya merkezli web tasarım stüdyosu. Tek sayfalık site ₺{p1}, KDV dahil. Ana sayfa tasarımı 48 saatte ücretsiz; yayındaki siteleri inceleyin.',
+    h1: 'Antalya’da web tasarım',
+    answer: 'ErpolArt, Antalya merkezli bir web tasarım ve yazılım stüdyosudur. Tek sayfalık site {$p1}, beş sayfalık site {$p5} tutar; fiyat işe başlamadan yazılı olarak kesinleşir. Ana sayfa tasarımı 48 saat içinde ve ücretsiz hazırlanır.',
+    works: ['Elixir Hotel & Spa', 'Yılmaz Vero Villaları', 'Kalkan360', 'Kalkan Tadilat', 'Oğuz Oto Lastik'],
+    blocks: [
+      { h: 'Antalya’da web sitesi fiyatları', p: ['Tutarlar tek seferliktir ve KDV dahildir. Şehre ya da ilçeye göre fiyat farkı yoktur.'], table: 'pages', more: { to: '/projects#fiyat', label: 'Kendi sitenizin fiyatını hesaplayın' } },
+      { h: 'Turizm şehrinde site kaç dilde olmalı?', p: ['Antalya’da otel, villa, restoran ve tur işletmelerinin müşterisinin önemli bir kısmı yurt dışından gelir. Misafir kendi dilinde arama yapar; Google da ona kendi dilindeki sayfayı gösterir. Tarayıcının otomatik çevirisi bu aramalarda sayfanızı öne çıkarmaz.', 'Türkçe, İngilizce ve Almanca çalışıyoruz. Her ek dil {$lang} tutar ve ayrı adreste yayınlanır.'] },
+      { h: 'Süreç nasıl işler?', steps: ['İşletmenizi dinleriz; görüşme telefonla ya da görüntülü yapılır.', 'Ana sayfanızı 48 saat içinde ücretsiz tasarlarız. Beğenmezseniz hiçbir şey ödemezsiniz.', 'Kapsamı ve sabit fiyatı yazıya dökeriz.', 'Çoğu siteyi 5–14 iş gününde teslim ederiz.', 'Kaynak kodu ve bütün erişim bilgilerini size veririz.'] },
+      { h: 'İşletmeye göre sitenin ana işi', cmp: { head: ['İşletme', 'Sitenin ana işi'], rows: [['Otel ve pansiyon', 'Komisyonsuz, doğrudan rezervasyon almak'], ['Villa kiralama', 'Müsaitliği göstermek ve talep toplamak'], ['Restoran', 'Menüyü göstermek ve masa ayırtmak'], ['Usta ve servis', 'Tek dokunuşla aratmak, WhatsApp’tan talep almak'], ['Mağaza', 'Ürünü online satmak']] } },
+    ],
+    faq: [
+      { q: 'Antalya’da web sitesi yaptırmak ne kadar?', a: 'Tek sayfalık site ₺{p1}, üç sayfalık site ₺{p3}, beş sayfalık site ₺{p5} tutar; KDV dahildir. Rezervasyon sistemi ₺{res} ekler.' },
+      { q: 'Yüz yüze görüşmek gerekir mi?', a: 'Hayır. Bütün süreç telefon, görüntülü görüşme ve yazışmayla yürür; Antalya’nın bütün ilçelerine, Türkiye’nin her yerine ve yurt dışına çalışıyoruz.' },
+      { q: 'Site ne kadar sürede biter?', a: 'İlk tasarım 48 saat içinde hazır olur. Çoğu site 5–14 iş gününde teslim edilir.' },
+      { q: 'Site bana mı ait olur?', a: 'Evet. Kaynak kod ve erişim bilgileri size teslim edilir; lisans ücreti yoktur.' },
+      { q: 'Google’da “Antalya” aramalarında çıkar mıyım?', a: 'Site, Google’ın ve yapay zekâ asistanlarının okuyabileceği şekilde kurulur. Harita sonuçları için ayrıca Google İşletme Profili ve müşteri yorumları gerekir; sıralama için söz veremeyiz.' },
     ],
   },
 };
@@ -201,6 +247,50 @@ const en = {
       { q: 'Do you work outside Kaş?', a: 'Yes. The whole process is remote; we work across Türkiye and abroad.' },
     ],
   },
+  film: {
+    nav: 'AI ad films',
+    cta: 'Ask about my film', calc: 'See the packages', calcTo: '/ai-video#paketler',
+    title: 'AI Ad Film: Cost, Timeline and Process | ErpolArt',
+    desc: 'What does an AI-generated ad film cost and how long does it take? Prices and contents of the 15, 30 and 60-second packages, plus client work.',
+    h1: 'Ad films made with AI',
+    answer: 'At ErpolArt an AI-generated 15-second ad film costs {$f15}, a 30-second film {$f30} and a 60-second film {$f60}, delivered in 3 to 7 working days. No camera, crew or shoot day is needed, and the people in the film are not real.',
+    blocks: [
+      { h: 'Packages and prices', p: ['The price is per film and paid once. Every package includes script and storyboard, voice-over, licensed music, subtitles, vertical, square and horizontal formats, and commercial usage rights.'], table: 'films', more: { to: '/ai-video#paketler', label: 'See what each package includes' } },
+      { h: 'What changes with length?', cmp: { head: ['Package', 'Scenes, delivery and revisions'], rows: [['15 seconds', '3–4 scenes · 3 working days · 1 revision round'], ['30 seconds', '6–8 scenes · 5 working days · 2 revision rounds'], ['60 seconds', '12–15 scenes · 7 working days · 2 revision rounds']] } },
+      { h: 'How is the film made?', steps: ['We listen to your brand, product and audience; your logo and photos become the reference.', 'We write the script and a scene-by-scene storyboard for your approval.', 'We generate the scenes with AI, select the best takes and edit them.', 'We add voice-over, music and subtitles, and prepare vertical, square and horizontal versions.', 'We apply your revisions and deliver the files.'], after: 'We set the direction, make the selection and do the final check, and we tell you plainly what was generated with AI.' },
+      { h: 'How it differs from a classic shoot', cmp: { head: ['Topic', 'AI production'], rows: [['Camera, crew, location', 'Not needed'], ['Actors', 'None; the people shown are AI-generated'], ['Weather and season', 'No effect; a summer film can be made in winter'], ['Price', 'Known up front, fixed by length'], ['Real people or events', 'Not shown; that needs a classic shoot']] } },
+      { h: 'Client films you can watch', p: ['Watch the films we made for clients in villa rental, hospitality and education, with sound.'], list: ['Kalkan360: villa rental website, 30 seconds', 'Kuytu: hotel in Cappadocia, 47 seconds', 'Usre Schools: school, 38 seconds', 'VillaTarifi: villa rental brand, 60 seconds'], more: { to: '/ai-video', label: 'Watch the films' } },
+    ],
+    faq: [
+      { q: 'How much does an AI ad film cost?', a: 'A 15-second film costs ${f15}, a 30-second film ${f30} and a 60-second film ${f60}. The price is per film and fixed before work starts.' },
+      { q: 'How long does delivery take?', a: 'A 15-second film takes 3 working days, a 30-second film 5 and a 60-second film 7.' },
+      { q: 'Can I use the film in paid ads?', a: 'Yes. Every package includes commercial usage rights; you can use the film on social media, on your website and in ads.' },
+      { q: 'Are the people in the film real?', a: 'No. The people shown are generated with AI and are not real persons.' },
+      { q: 'Do I get separate files for Instagram and YouTube?', a: 'Yes. The film is delivered in vertical, square and horizontal formats.' },
+      { q: 'Do you also manage social media accounts?', a: 'Yes. Social media management costs ${soc} per month; ad spend is not included.' },
+    ],
+  },
+  antalya: {
+    nav: 'Web design in Antalya',
+    title: 'Web Design in Antalya: Fixed Prices, 48-Hour Design | ErpolArt',
+    desc: 'A web design studio based in Antalya, Türkiye. A one-page website costs ${p1}, VAT included. Free homepage design in 48 hours; visit the live sites.',
+    h1: 'Web design in Antalya',
+    answer: 'ErpolArt is a web design and software studio based in Antalya, Türkiye. A one-page website costs {$p1} and a five-page website {$p5}; the price is fixed in writing before work starts. Your homepage is designed for free within 48 hours.',
+    works: ['Elixir Hotel & Spa', 'Yılmaz Vero Villaları', 'Kalkan360', 'Kalkan Tadilat', 'Oğuz Oto Lastik'],
+    blocks: [
+      { h: 'Website prices in Antalya', p: ['Prices are one-off and include VAT. They are the same in every city and district.'], table: 'pages', more: { to: '/projects#fiyat', label: 'Calculate the price of your own site' } },
+      { h: 'How many languages does a site need in a tourism city?', p: ['A large share of the customers of hotels, villas, restaurants and tour businesses in Antalya come from abroad. Guests search in their own language, and Google shows them the page in that language. Automatic browser translation does not help your page appear in those searches.', 'We work in Turkish, English and German. Each extra language costs {$lang} and is published at its own address.'] },
+      { h: 'How does the process work?', steps: ['We listen to your business, by phone or video call.', 'We design your homepage for free within 48 hours. If you do not like it, you pay nothing.', 'We put the scope and the fixed price in writing.', 'Most sites are delivered in 5 to 14 working days.', 'We hand over the source code and all access details.'] },
+      { h: 'The main job of the site, by business', cmp: { head: ['Business', 'Main job of the site'], rows: [['Hotel or guesthouse', 'Take commission-free direct bookings'], ['Villa rental', 'Show availability and collect enquiries'], ['Restaurant', 'Show the menu and take table bookings'], ['Trades and services', 'Get a call in one tap, take requests on WhatsApp'], ['Shop', 'Sell the product online']] } },
+    ],
+    faq: [
+      { q: 'How much does a website cost in Antalya?', a: 'One page costs ${p1}, three pages ${p3} and five pages ${p5}, VAT included. A booking system adds ${res}.' },
+      { q: 'Do we need to meet in person?', a: 'No. The whole process runs by phone, video call and messages; we work across Antalya, the rest of Türkiye and abroad.' },
+      { q: 'How long does a site take?', a: 'The first design is ready within 48 hours. Most sites are delivered in 5 to 14 working days.' },
+      { q: 'Will I own the site?', a: 'Yes. The source code and access details are handed over to you; there is no licence fee.' },
+      { q: 'Will I appear in Google searches for Antalya?', a: 'The site is built so that Google and AI assistants can read it. Map results also need a Google Business Profile and customer reviews; we cannot promise a ranking.' },
+    ],
+  },
 };
 
 const de = {
@@ -292,6 +382,50 @@ const de = {
       { q: 'Arbeiten Sie auf Deutsch?', a: 'Ja. Wir arbeiten auf Türkisch, Englisch und Deutsch. Jede weitere Sprache Ihrer Website kostet {lang} US-Dollar.' },
       { q: 'Wie erscheine ich auf Google Maps?', a: 'Dafür brauchen Sie ein Google-Unternehmensprofil. Halten Sie Adresse, Telefon und Öffnungszeiten auf Profil und Website gleich, verknüpfen Sie beide und sammeln Sie regelmäßig Bewertungen.' },
       { q: 'Arbeiten Sie auch außerhalb von Kaş?', a: 'Ja. Der gesamte Ablauf funktioniert aus der Ferne; wir arbeiten in der ganzen Türkei und im Ausland.' },
+    ],
+  },
+  film: {
+    nav: 'KI-Werbefilm',
+    cta: 'Film anfragen', calc: 'Pakete ansehen', calcTo: '/ai-video#paketler',
+    title: 'KI-Werbefilm: Kosten, Dauer und Ablauf | ErpolArt',
+    desc: 'Was kostet ein mit KI erzeugter Werbefilm und wie lange dauert er? Preise und Inhalte der Pakete mit 15, 30 und 60 Sekunden, dazu Kundenprojekte.',
+    h1: 'Werbefilme mit KI',
+    answer: 'Bei ErpolArt kostet ein mit KI erzeugter Werbefilm mit 15 Sekunden {$f15}, mit 30 Sekunden {$f30} und mit 60 Sekunden {$f60}; geliefert wird in 3 bis 7 Arbeitstagen. Kamera, Team und Drehtag sind nicht nötig, die Personen im Film sind nicht real.',
+    blocks: [
+      { h: 'Pakete und Preise', p: ['Der Preis gilt pro Film und wird einmalig bezahlt. Jedes Paket enthält Drehbuch und Storyboard, Sprecherstimme, lizenzierte Musik, Untertitel, Hoch-, Quadrat- und Querformat sowie kommerzielle Nutzungsrechte.'], table: 'films', more: { to: '/ai-video#paketler', label: 'Inhalt der Pakete ansehen' } },
+      { h: 'Was ändert sich mit der Länge?', cmp: { head: ['Paket', 'Szenen, Lieferung und Korrekturen'], rows: [['15 Sekunden', '3–4 Szenen · 3 Arbeitstage · 1 Korrekturrunde'], ['30 Sekunden', '6–8 Szenen · 5 Arbeitstage · 2 Korrekturrunden'], ['60 Sekunden', '12–15 Szenen · 7 Arbeitstage · 2 Korrekturrunden']] } },
+      { h: 'Wie entsteht der Film?', steps: ['Wir hören uns Marke, Produkt und Zielgruppe an; Logo und Fotos dienen als Referenz.', 'Wir schreiben Drehbuch und Storyboard Szene für Szene und legen beides zur Freigabe vor.', 'Wir erzeugen die Szenen mit KI, wählen die besten aus und schneiden sie.', 'Wir ergänzen Sprecherstimme, Musik und Untertitel und erstellen Hoch-, Quadrat- und Querformat.', 'Wir setzen Ihre Korrekturen um und liefern die Dateien.'], after: 'Richtung, Auswahl und Endkontrolle liegen bei uns; wir sagen Ihnen offen, was mit KI erzeugt wurde.' },
+      { h: 'Unterschied zum klassischen Dreh', cmp: { head: ['Thema', 'Produktion mit KI'], rows: [['Kamera, Team, Drehort', 'Nicht nötig'], ['Darsteller', 'Keine; die gezeigten Personen sind KI-generiert'], ['Wetter und Saison', 'Ohne Einfluss; ein Sommerfilm entsteht auch im Winter'], ['Preis', 'Vorab bekannt, fest nach Länge'], ['Reale Personen oder Ereignisse', 'Werden nicht gezeigt; dafür braucht es einen klassischen Dreh']] } },
+      { h: 'Kundenfilme zum Ansehen', p: ['Sehen Sie sich die Filme an, die wir für Kunden aus Villenvermietung, Hotellerie und Bildung erstellt haben, mit Ton.'], list: ['Kalkan360: Website für Villenvermietung, 30 Sekunden', 'Kuytu: Hotel in Kappadokien, 47 Sekunden', 'Usre-Schulen: Schule, 38 Sekunden', 'VillaTarifi: Marke für Villenvermietung, 60 Sekunden'], more: { to: '/ai-video', label: 'Filme ansehen' } },
+    ],
+    faq: [
+      { q: 'Was kostet ein KI-Werbefilm?', a: 'Ein Film mit 15 Sekunden kostet {f15}, mit 30 Sekunden {f30} und mit 60 Sekunden {f60} US-Dollar. Der Preis gilt pro Film und steht vor Beginn fest.' },
+      { q: 'Wie lange dauert die Lieferung?', a: 'Ein Film mit 15 Sekunden braucht 3 Arbeitstage, mit 30 Sekunden 5 und mit 60 Sekunden 7.' },
+      { q: 'Darf ich den Film für Werbung nutzen?', a: 'Ja. Jedes Paket enthält kommerzielle Nutzungsrechte; Sie können den Film in sozialen Medien, auf Ihrer Website und in Anzeigen einsetzen.' },
+      { q: 'Sind die Personen im Film echt?', a: 'Nein. Die gezeigten Personen werden mit KI erzeugt und sind keine realen Personen.' },
+      { q: 'Erhalte ich eigene Dateien für Instagram und YouTube?', a: 'Ja. Der Film wird im Hoch-, Quadrat- und Querformat geliefert.' },
+      { q: 'Betreuen Sie auch Social-Media-Konten?', a: 'Ja. Die Betreuung kostet {soc} US-Dollar pro Monat; das Werbebudget ist nicht enthalten.' },
+    ],
+  },
+  antalya: {
+    nav: 'Webdesign in Antalya',
+    title: 'Webdesign in Antalya: Festpreise, Entwurf in 48 h | ErpolArt',
+    desc: 'Studio für Webdesign in Antalya, Türkei. Eine einseitige Website kostet {p1} US-Dollar inklusive MwSt. Kostenloser Entwurf in 48 Stunden.',
+    h1: 'Webdesign in Antalya',
+    answer: 'ErpolArt ist ein Studio für Webdesign und Software in Antalya, Türkei. Eine einseitige Website kostet {$p1}, eine Website mit fünf Seiten {$p5}; der Preis steht vor Beginn schriftlich fest. Die Startseite entwerfen wir kostenlos innerhalb von 48 Stunden.',
+    works: ['Elixir Hotel & Spa', 'Yılmaz Vero Villaları', 'Kalkan360', 'Kalkan Tadilat', 'Oğuz Oto Lastik'],
+    blocks: [
+      { h: 'Website-Preise in Antalya', p: ['Die Preise sind einmalig und enthalten die Mehrwertsteuer. Sie gelten in jeder Stadt und jedem Bezirk gleich.'], table: 'pages', more: { to: '/projects#fiyat', label: 'Preis Ihrer eigenen Website berechnen' } },
+      { h: 'Wie viele Sprachen braucht eine Website in einer Urlaubsregion?', p: ['Ein großer Teil der Gäste von Hotels, Villen, Restaurants und Tourenanbietern in Antalya kommt aus dem Ausland. Gäste suchen in ihrer Sprache, und Google zeigt ihnen die Seite in dieser Sprache. Die automatische Übersetzung des Browsers hilft bei diesen Suchen nicht.', 'Wir arbeiten auf Türkisch, Englisch und Deutsch. Jede weitere Sprache kostet {$lang} und erscheint unter eigener Adresse.'] },
+      { h: 'Wie läuft es ab?', steps: ['Wir hören uns Ihr Unternehmen an, per Telefon oder Videogespräch.', 'Wir entwerfen Ihre Startseite kostenlos innerhalb von 48 Stunden. Gefällt sie Ihnen nicht, zahlen Sie nichts.', 'Wir halten Umfang und Festpreis schriftlich fest.', 'Die meisten Websites liefern wir in 5 bis 14 Arbeitstagen.', 'Sie erhalten den Quellcode und alle Zugangsdaten.'] },
+      { h: 'Hauptaufgabe der Website je Unternehmen', cmp: { head: ['Unternehmen', 'Hauptaufgabe der Website'], rows: [['Hotel und Pension', 'Direktbuchungen ohne Provision annehmen'], ['Villenvermietung', 'Verfügbarkeit zeigen und Anfragen sammeln'], ['Restaurant', 'Speisekarte zeigen und Tische reservieren lassen'], ['Handwerk und Service', 'Anruf mit einem Tipp, Anfragen per WhatsApp'], ['Geschäft', 'Produkte online verkaufen']] } },
+    ],
+    faq: [
+      { q: 'Was kostet eine Website in Antalya?', a: 'Eine Seite kostet {p1}, drei Seiten {p3} und fünf Seiten {p5} US-Dollar inklusive MwSt. Ein Buchungssystem kostet zusätzlich {res} US-Dollar.' },
+      { q: 'Müssen wir uns persönlich treffen?', a: 'Nein. Der gesamte Ablauf läuft per Telefon, Videogespräch und Nachrichten; wir arbeiten in ganz Antalya, in der übrigen Türkei und im Ausland.' },
+      { q: 'Wie lange dauert eine Website?', a: 'Der erste Entwurf ist innerhalb von 48 Stunden fertig. Die meisten Websites liefern wir in 5 bis 14 Arbeitstagen.' },
+      { q: 'Gehört die Website mir?', a: 'Ja. Quellcode und Zugangsdaten werden Ihnen übergeben; Lizenzgebühren gibt es nicht.' },
+      { q: 'Erscheine ich bei Google-Suchen nach Antalya?', a: 'Die Website wird so gebaut, dass Google und KI-Assistenten sie lesen können. Für Kartenergebnisse braucht es zusätzlich ein Google-Unternehmensprofil und Bewertungen; ein Ranking können wir nicht versprechen.' },
     ],
   },
 };

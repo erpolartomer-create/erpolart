@@ -17,7 +17,7 @@ import { absoluteUrl, LOCALES } from '../lib/locale';
 // İçerik src/data/guides.js, adresler src/lib/slugs.js. Yanıtların hepsi açık HTML'dir
 // (açılır kutuda saklanmaz), JavaScript çalıştırmayan tarayıcılar da okur.
 const BASE = 'https://erpolart.com';
-const SCENE_STILL = { price: '/deniz/elixir.webp', hotel: '/deniz/elixir.webp', villa: '/deniz/vero.webp', local: '/deniz/oguz.webp' };
+const SCENE_STILL = { price: '/deniz/elixir.webp', hotel: '/deniz/elixir.webp', villa: '/deniz/vero.webp', local: '/deniz/oguz.webp', antalya: '/deniz/vero.webp', film: '/deniz/ilk-film.webp' };
 
 // `wide`: üç sütunlu karşılaştırma. Telefonda her satır alt alta açılır, yana kaydırma gerekmez.
 const Table = ({ head, rows, wide }) => (
@@ -83,8 +83,8 @@ const GuidePage = ({ id }) => {
       },
       {
         '@type': 'Service', '@id': `${url}#service`, name: g.h1, description: money(g.answer), provider: { '@id': `${BASE}/#organization` },
-        areaServed: id === 'local' ? ['Kalkan', 'Kaş', 'Antalya'].map((name) => ({ '@type': 'Place', name })) : { '@type': 'Country', name: 'Türkiye' },
-        offers: { ...priceRangeOffer(locale), url: absoluteUrl('/projects', locale) },
+        areaServed: id === 'antalya' ? [{ '@type': 'City', name: 'Antalya' }] : id === 'local' ? ['Kalkan', 'Kaş', 'Antalya'].map((name) => ({ '@type': 'Place', name })) : { '@type': 'Country', name: 'Türkiye' },
+        ...(id === 'film' ? {} : { offers: { ...priceRangeOffer(locale), url: absoluteUrl('/projects', locale) } }),
       },
       { '@type': 'BreadcrumbList', '@id': `${url}#path`, itemListElement: [{ '@type': 'ListItem', position: 1, name: ui.home, item: absoluteUrl('/', locale) }, { '@type': 'ListItem', position: 2, name: g.nav, item: url }] },
       { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: g.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -109,8 +109,8 @@ const GuidePage = ({ id }) => {
           <h1>{g.h1}</h1>
           <p className="dz-lead">{money(g.answer)}</p>
           <div className="dz-row">
-            <Link to="/contact" className="dz-btn">{ui.cta} <ArrowRight size={19} aria-hidden /></Link>
-            <Link to="/projects#fiyat" className="dz-link">{ui.calc}</Link>
+            <Link to="/contact" className="dz-btn">{g.cta || ui.cta} <ArrowRight size={19} aria-hidden /></Link>
+            <Link to={g.calcTo || '/projects#fiyat'} className="dz-link">{g.calc || ui.calc}</Link>
           </div>
         </div>
         {mode === 'off' && <img className="dz-still" src={SCENE_STILL[id]} alt="" />}

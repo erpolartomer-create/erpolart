@@ -6,6 +6,8 @@ export const GUIDE_SLUGS = {
   hotel: { tr: 'otel-web-sitesi', en: 'hotel-website', de: 'hotel-webseite' },
   villa: { tr: 'villa-kiralama-sitesi', en: 'villa-rental-website', de: 'ferienhaus-webseite' },
   local: { tr: 'kalkan-kas-web-tasarim', en: 'web-design-kalkan-kas', de: 'webdesign-kalkan-kas' },
+  antalya: { tr: 'antalya-web-tasarim', en: 'web-design-antalya', de: 'webdesign-antalya' },
+  film: { tr: 'yapay-zeka-reklam-filmi', en: 'ai-ad-film', de: 'ki-werbefilm' },
 };
 export const GUIDE_IDS = Object.keys(GUIDE_SLUGS);
 

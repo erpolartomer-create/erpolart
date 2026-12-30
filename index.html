@@ -53,6 +53,38 @@
       if (made && made !== here) root.innerHTML = '';
     })();
   </script>
+  <!-- Ülkeye göre dil ve para birimi: Türkiye → Türkçe (₺), Almanya/Avusturya/İsviçre → Almanca ($),
+       diğer ülkeler → İngilizce ($). Yalnızca oturumun İLK sayfasında ve sayfanın o dilde karşılığı
+       (hreflang) varsa çalışır; ziyaretçinin dil menüsünden yaptığı seçim her zaman önce gelir.
+       Arama motoru ve yapay zekâ botları yönlendirilmez: her dil kendi adresinde taranır. -->
+  <script>
+    (function () {
+      try {
+        if (/bot|crawl|spider|slurp|lighthouse|headless|google-inspectiontool|googleother|mediapartners|facebookexternalhit|whatsapp|preview|prerender/i.test(navigator.userAgent)) return;
+        if (sessionStorage.getItem('erp-dil-oturum')) return;
+        var here = (/^\/(en|de)(?=\/|$)/.exec(location.pathname) || [])[1] || 'tr';
+        // Hesap, sipariş, ödeme dönüşü ve teklif sayfaları: bağlantı kişiye özeldir, dili değiştirilmez
+        if (/^\/(?:(?:en|de)\/)?(admin|auth|login|register|forgot-password|update-password|dashboard|account|order|checkout|payment-result|order-success|order-cancel|proposal|workspace|my-purchases)(?=\/|$)/.test(location.pathname)) {
+          sessionStorage.setItem('erp-dil-oturum', '1'); return;
+        }
+        var go = function (lang) {
+          sessionStorage.setItem('erp-dil-oturum', '1');
+          if (!/^(tr|en|de)$/.test(lang) || lang === here) return;
+          var link = document.querySelector('link[rel="alternate"][hreflang="' + lang + '"]');
+          if (!link) return;
+          var url = new URL(link.href);
+          location.replace(url.pathname + location.search + location.hash);
+        };
+        var chosen = localStorage.getItem('erp-dil');
+        if (chosen) return go(chosen);
+        fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+          var c = (/^loc=([A-Z]{2})$/m.exec(txt) || [])[1];
+          if (!c) return;
+          go(c === 'TR' ? 'tr' : /^(DE|AT|CH|LI)$/.test(c) ? 'de' : 'en');
+        }).catch(function () {});
+      } catch (e) { /* depolama kapalıysa sayfa olduğu dilde kalır */ }
+    })();
+  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

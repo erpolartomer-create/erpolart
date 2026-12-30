@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
-import { localizedPath } from '../lib/locale';
+import { localizedPath, rememberLocale } from '../lib/locale';
 import { Menu, X, Sun, Moon, Globe, ChevronDown, User, LogOut, LayoutDashboard, Settings, ShoppingBag, LogIn } from 'lucide-react';
 
 import { motion, AnimatePresence } from 'framer-motion';
@@ -118,6 +118,7 @@ const Navbar = () => {
   // Dil değiştirmek = aynı sayfanın o dildeki adresine gitmek (/en/…, /de/…)
   const changeLanguage = (lng) => {
     if (lng === i18n.language) return;
+    rememberLocale(lng);
     window.location.assign(localizedPath(`${location.pathname}${location.search}${location.hash}`, lng));
   };
 

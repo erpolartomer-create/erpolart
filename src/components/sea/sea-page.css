@@ -543,3 +543,9 @@ html.is-deniz .dz-page .dz-bar::before { opacity: 1; inset: 0 0 -60%; background
 .sp-crash .dz-row { margin-top: 1.8rem; }
 .sp-crash > p:last-child { margin-top: 2.4rem; line-height: 2; }
 .sp-crash > p:last-child a { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: rgb(255 255 255 / 0.45); }
+
+/* Sözleşme onay kutusu */
+.sp-agree { display: flex; align-items: flex-start; gap: 0.7rem; margin-top: 1.1rem; font-size: 1rem; line-height: 1.45; color: #1d2636; cursor: pointer; }
+.sp-agree input { flex: none; width: 1.35rem; height: 1.35rem; margin-top: 0.1em; accent-color: var(--night); }
+.sp-agree a { font-weight: 640; text-decoration: underline; text-underline-offset: 0.2em; }
+.sp-agree + .sp-stop { margin-top: 0.6rem; }

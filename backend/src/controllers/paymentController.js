@@ -100,6 +100,7 @@ export const createOrder = async (req, res) => {
     source,
     tier,
     company,
+    address,
     notes,
     extras = [],
     pages,
@@ -234,6 +235,10 @@ export const createOrder = async (req, res) => {
 
     // Şablon siparişinde de firma adını kaybetme.
     if (!orderDetails && firm) orderDetails = { source: 'template', company: firm };
+
+    // Fatura adresi: PayTR her ödemede müşterinin adresini ister (user_address). Sipariş ayrıntısında saklanır.
+    const addr = text(address, 400);
+    if (addr) orderDetails = { ...(orderDetails || { source: 'template', company: firm }), address: addr };
 
     // Tutarı 0 veya geçersiz olan sipariş açılmaz (ör. fiyatı boş şablon/teklif).
     if (!(Number.isFinite(totalAmount) && totalAmount > 0)) {
@@ -743,7 +748,9 @@ export const paymentSuccessRedirect = (req, res) => {
 
 // @route   GET|POST /api/payment/fail(/:lang)
 export const paymentFailRedirect = (req, res) => {
-  res.redirect(302, `${siteFor(req.params.lang)}/order-cancel`);
+  // PayTR başarısız ödemede nedeni fail_message alanında, müşteriye gösterilecek biçimde gönderir
+  const why = text(req.body?.fail_message, 200);
+  res.redirect(302, `${siteFor(req.params.lang)}/order-cancel${why ? `?neden=${encodeURIComponent(why)}` : ''}`);
 };
 
 // --- PayTR Direkt API Token ---
@@ -756,6 +763,7 @@ export const createPayTRDirectToken = async (req, res) => {
       orderId,
       userPhone,
       userName,
+      userAddress,
       installment_count = '0',
       currency: reqCurrency,
       cardType: reqCardType,
@@ -904,7 +912,8 @@ export const createPayTRDirectToken = async (req, res) => {
       merchant_ok_url:   merchantOkUrl,
       merchant_fail_url: merchantFailUrl,
       user_name:         userName || order.full_name || 'Guest',
-      user_address:      'Digital Delivery',
+      // Müşterinin ödeme sayfasında yazdığı adres; eski siparişlerde yoksa hizmetin teslim biçimi yazılır
+      user_address:      text(userAddress, 400) || text(order.order_details?.address, 400) || 'Digital Delivery',
       user_phone,
       user_basket,
       debug_on,

@@ -9,6 +9,7 @@ import API from '../services/api';
 import { TRY_PER_USD } from '../data/webPricing';
 import { LAST_CHECKOUT, PENDING_ORDER, keep, kept } from '../lib/keep';
 import account from '../locales/seaAccount';
+import PayMarks from '../components/PayMarks';
 
 // ─── Para birimi ───────────────────────────────────────────────────────
 const CURRENCY_SYMBOLS = { TL: '₺', USD: '$' };
@@ -73,7 +74,8 @@ const OrderPage = () => {
   const { user } = useAuthStore();
 
   // Billing form
-  const [billing, setBilling] = useState({ name: '', email: '', phone: '', company: '', notes: '' });
+  const [billing, setBilling] = useState({ name: '', email: '', phone: '', company: '', address: '', notes: '' });
+  const [agreed, setAgreed] = useState(false);
   // Card form
   const [card, setCard] = useState({ owner: '', number: '', expiry: '', cvv: '' });
   const [installment, setInstallment] = useState('0');
@@ -253,6 +255,8 @@ const OrderPage = () => {
     if (!billing.name.trim())  e.name  = t('checkout.vName');
     if (!billing.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = t('checkout.vEmail');
     if (!billing.phone.trim()) e.phone = t('checkout.vPhone');
+    if (billing.address.trim().length < 10) e.address = t('checkout.vAddress');
+    if (!agreed) e.agree = t('checkout.vAgree');
     if (!card.owner.trim())    e.cardOwner = t('checkout.vCardOwner');
     const rawCard = card.number.replace(/\s/g, '');
     if (rawCard.length < 15 || rawCard.length > 16) e.cardNumber = t('checkout.vCardNumber');
@@ -277,10 +281,10 @@ const OrderPage = () => {
     try {
       // 1. Create order
       const orderPayload = isProposal
-        ? { proposalId: id, isProposal: true, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, notes: billing.notes || null }
+        ? { proposalId: id, isProposal: true, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, address: billing.address.trim(), notes: billing.notes || null }
         : id
-          ? { templateId: id, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, notes: billing.notes || null }
-          : { tier, source, extras, pages: orderData.pages, langCount: orderData.langCount, maintenance: wantsMaintenance, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, notes: billing.notes || null };
+          ? { templateId: id, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, address: billing.address.trim(), notes: billing.notes || null }
+          : { tier, source, extras, pages: orderData.pages, langCount: orderData.langCount, maintenance: wantsMaintenance, lang, email: billing.email, full_name: billing.name, phone: billing.phone, company: billing.company || null, address: billing.address.trim(), notes: billing.notes || null };
 
       // 2. PayTR Direkt API token
       // Dönüş (ok/fail) adresleri sunucuda sabittir; istemciden gönderilmez.
@@ -288,6 +292,7 @@ const OrderPage = () => {
         orderId,
         userPhone:        billing.phone,
         userName:         billing.name,
+        userAddress:      billing.address.trim(),
         installment_count: installment,
         currency,
         cardType:          binInfo?.brand || '',
@@ -405,12 +410,14 @@ const OrderPage = () => {
                 <Field label={t('checkout.email')} type="email" autoComplete="email" value={billing.email} onChange={e => setBilling({ ...billing, email: e.target.value })} error={errors.email} />
                 <Field label={t('checkout.phone')} type="tel" autoComplete="tel" value={billing.phone} onChange={e => setBilling({ ...billing, phone: e.target.value })} error={errors.phone} />
                 <Field label={t('checkout.company')} autoComplete="organization" value={billing.company} onChange={e => setBilling({ ...billing, company: e.target.value })} />
+                <Field className="sp-full" label={t('checkout.address')} autoComplete="street-address" maxLength={400} value={billing.address} onChange={e => setBilling({ ...billing, address: e.target.value })} error={errors.address} />
                 <label className="sp-field sp-full">{t('checkout.notes')}<textarea rows={2} placeholder={t('checkout.notesPlaceholder')} value={billing.notes} onChange={e => setBilling({ ...billing, notes: e.target.value })} /></label>
               </div>
             </section>
 
             <section>
               <h2>{t('checkout.cardTitle')}</h2>
+              <PayMarks locale={(i18n.language || 'tr').slice(0, 2)} />
               <div className="sp-form">
                 <Field className="sp-full" label={t('checkout.cardNumber')} autoComplete="cc-number" placeholder="0000 0000 0000 0000" value={card.number} onChange={e => setCard({ ...card, number: formatCardNumber(e.target.value) })} maxLength={19} inputMode="numeric" error={errors.cardNumber} />
                 <Field className="sp-full" label={t('checkout.cardOwner')} autoComplete="cc-name" value={card.owner} onChange={e => setCard({ ...card, owner: e.target.value.toUpperCase() })} error={errors.cardOwner} />
@@ -461,15 +468,20 @@ const OrderPage = () => {
               {!isTr && currency === 'TL' && <span>{fmtUsd(payTotal)}</span>}
             </div>
             {!isTr && currency === 'TL' && <small>{t('checkout.chargedInTry')}</small>}
+            {/* Sözleşme onayı: kutu işaretlenmeden ödeme başlamaz (Mesafeli Sözleşmeler Yönetmeliği, PayTR mağaza koşulu) */}
+            <label className="sp-agree">
+              <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} aria-invalid={errors.agree ? true : undefined} />
+              <span>
+                {t('checkout.agree1')}<Link to="/mesafeli-satis-sozlesmesi" target="_blank">{t('checkout.distance')}</Link>{t('checkout.agree2')}<Link to="/iptal-ve-iade-kosullari" target="_blank">{t('checkout.refund')}</Link>{t('checkout.agree3')}<Link to="/gizlilik-politikasi" target="_blank">{t('checkout.privacy')}</Link>{t('checkout.agree4')}
+              </span>
+            </label>
+            {errors.agree && <p className="sp-stop" role="alert">{errors.agree}</p>}
             {errors._global && <p className="sp-stop" role="alert">{errors._global}</p>}
             <button type="submit" disabled={submitting} className="dz-btn">
               {submitting
                 ? <><Loader2 size={18} className="animate-spin" aria-hidden />{t('checkout.preparing')}</>
                 : <><Lock size={17} aria-hidden />{fmt(selectedInstTotalUsd ?? payTotal)} {t('checkout.payCta')}</>}
             </button>
-            <small>
-              {t('checkout.legal1')} <Link to="/gizlilik-politikasi" target="_blank">{t('checkout.privacy')}</Link> {t('checkout.and')} <Link to="/mesafeli-satis-sozlesmesi" target="_blank">{t('checkout.distance')}</Link>{t('checkout.legal2')}
-            </small>
             <ul>
               {[!isProposal && 'trustCodes', 'trustEmail', !isProposal && 'trustLaunch', 'secSsl', 'secNoStore', 'sec3d'].filter(Boolean).map(k => <li key={k}><Check size={17} aria-hidden />{t(`checkout.${k}`)}</li>)}
             </ul>

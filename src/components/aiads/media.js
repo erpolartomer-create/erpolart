@@ -12,7 +12,8 @@ export const FILM = {
 // Filmler (1280×720, sesli). İlk dördü müşteri işidir; son üçü kurgusal işletmeler için gösterim filmidir.
 // Sayfadaki not bunu açıkça söyler (locales/aiAds.js → sectors.note).
 // Sıra: [kimlik, saniye, üretim tarihi, dikey sürüm var mı]. Dikey çekilen filmlerin yatay dosyasında
-// kenarlar bulanık doldurulur; telefonda tam ekran dikey dosyayı (‑tall) açar.
+// film koyu bir sahnenin ortasında, telefon çerçevesi içinde durur; telefonda tam ekran dikey dosyayı (‑tall) açar.
+const THUMBS = ['usre', 'villatarifi', 'elixir', 'usul'];
 export const SECTOR_FILMS = [
   ['kalkan360', 30, '2026-12-26', true], ['kuytu', 47, '2026-12-27'], ['usre', 38, '2026-12-27', true], ['villatarifi', 60, '2026-12-27', true], ['elixir', 59, '2026-12-28', true], ['usul', 56, '2026-12-28', true],
   ['villa-evening', 30, '2026-12-23'], ['villa-morning', 28, '2026-12-23'], ['supplement', 22, '2026-12-23'],
@@ -23,9 +24,11 @@ export const SECTOR_FILMS = [
   src: `/ai-ads/sector/${id}.mp4`,
   tall: tall ? `/ai-ads/sector/${id}-tall.mp4` : null,
   poster: `/ai-ads/sector/${id}-poster.webp`,
+  // Listedeki küçük görsel: dikey filmlerde telefon çerçeveli kare küçük kalır, filmden yatay bir kesit kullanılır
+  thumb: THUMBS.includes(id) ? `/ai-ads/sector/${id}-thumb.webp` : `/ai-ads/sector/${id}-poster.webp`,
 }));
 
-// Açılış kesitleri: villa ve ürün filmlerinden sessiz döngüler.
+// Açılış kesitleri: müşteri filmlerinden (Kalkan360, Kuytu, Elixir, Usul, VillaTarifi) sessiz döngüler.
 //   REEL       yatay 1280×720, AI reklam sayfasının perdesi
 //   REEL_TALL  dikey 432×768, anasayfa açılışındaki telefon
 export const REEL = { src: '/ai-ads/sector/reel-wide.mp4', poster: '/ai-ads/sector/reel-wide-poster.webp' };

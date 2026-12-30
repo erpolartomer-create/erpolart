@@ -293,7 +293,7 @@ const HomePage = () => {
   };
 
   const toggleSound = () => {
-    sea.current?.film(sound ? null : '/ai-ads/sector/villa-evening.mp4');
+    sea.current?.film(sound ? null : '/ai-ads/sector/kuytu.mp4');
     setSound(!sound);
   };
 
@@ -349,7 +349,7 @@ const HomePage = () => {
               {mode === 'off' && <Link to="/contact" className="dz-btn">{c.final.cta} <ArrowRight size={19} aria-hidden /></Link>}
             </div>
             <p className="dz-note">{note('site')}</p>
-            {mode === 'off' && <img className="dz-still" src="/deniz/elixir.webp" alt={c.hero.still} />}
+            {mode === 'off' && <img className="dz-still" src="/deniz/kalkan360.webp" alt={c.hero.still} />}
           </div>
         </section>
 
@@ -394,7 +394,7 @@ const HomePage = () => {
                 </div>
               </div>
             </div>
-            {mode === 'off' && <img className="dz-still" src="/ai-ads/sector/villa-evening-poster.webp" alt={c.film.still} loading="lazy" />}
+            {mode === 'off' && <img className="dz-still" src="/ai-ads/sector/kuytu-poster.webp" alt={c.film.still} loading="lazy" />}
           </div>
         </section>
 

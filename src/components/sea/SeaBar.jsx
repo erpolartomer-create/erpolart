@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Check, ChevronDown, Globe, Menu, MessageSquare, X } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import useChatStore from '../../store/chatStore';
-import { LOCALES, localizedPath } from '../../lib/locale';
+import { LOCALES, localizedPath, rememberLocale } from '../../lib/locale';
 import { GUIDE_SLUGS } from '../../lib/slugs';
 import { PHONE, PHONE_HREF } from '../../data/contact';
 
@@ -19,7 +19,7 @@ export const Languages = ({ locale, label }) => {
   return (
     <ul className="dz-langs" aria-label={label}>
       {LOCALES.map((l) => (
-        <li key={l}><a href={localizedPath(`${pathname}${search}${hash}`, l)} hrefLang={l} lang={l} aria-current={l === locale ? 'true' : undefined}>{NAMES[l]}{l === locale && <Check size={18} aria-hidden />}</a></li>
+        <li key={l}><a href={localizedPath(`${pathname}${search}${hash}`, l)} hrefLang={l} lang={l} onClick={() => rememberLocale(l)} aria-current={l === locale ? 'true' : undefined}>{NAMES[l]}{l === locale && <Check size={18} aria-hidden />}</a></li>
       ))}
     </ul>
   );

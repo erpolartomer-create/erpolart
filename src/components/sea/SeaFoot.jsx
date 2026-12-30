@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import GuideLinks from '../GuideLinks';
 import { Languages } from './SeaBar';
 import { PHONE, PHONE_HREF, EMAIL } from '../../data/contact';
+import PayMarks from '../PayMarks';
 
 /* eslint-disable react/prop-types */
 
@@ -33,6 +34,7 @@ const SeaFoot = ({ c, bar, locale, t }) => (
       </div>
       <div><h2>{c.guides}</h2><GuideLinks linkClass="" /></div>
     </div>
+    <PayMarks locale={locale} />
     <div className="dz-foot-end">
       <p>© {new Date().getFullYear()} ErpolArt</p>
       <ul>{LEGAL.map((to, i) => <li key={to}><Link to={to}>{c.legal[i]}</Link></li>)}</ul>

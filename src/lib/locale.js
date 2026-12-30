@@ -52,3 +52,9 @@ export const ogImage = (locale = DEFAULT_LOCALE) => `${SITE_URL}/og-image${local
 
 // Open Graph yerel kodları
 export const OG_LOCALE = { tr: 'tr_TR', en: 'en_US', de: 'de_DE' };
+
+// Ziyaretçinin dil menüsünden yaptığı seçim. index.html'deki ülke yönlendirmesi bunu ülkeden önce sayar:
+// Almanya'dan girip Türkçeyi seçen kişi sonraki gelişinde de Türkçe sayfada kalır.
+export const rememberLocale = (locale) => {
+  try { localStorage.setItem('erp-dil', locale); sessionStorage.setItem('erp-dil-oturum', '1'); } catch { /* depolama kapalı */ }
+};
