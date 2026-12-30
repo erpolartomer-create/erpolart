@@ -94,7 +94,7 @@ const GuidePage = ({ id }) => {
   return (
     <article>
       <Seo title={g.title} desc={g.desc} type="article" schema={[schema]} />
-      <SeaStage id={id}>
+      <SeaStage id={`rehber:${id}`}>
       {({ mode }) => (<>
       <header data-act="ust" className="dz-act dz-hero sp-guide" style={{ '--len': 1.3 }}>
         <div className="dz-pin">

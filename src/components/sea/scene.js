@@ -160,7 +160,8 @@ const guideStage = (id, tr) => {
 };
 export const stage = (id, locale) => {
   const tr = locale === 'tr';
-  if (GUIDES[id]) return guideStage(id, tr);
+  // Rehberler 'rehber:' önekiyle gelir: rehber adı bir sayfa sahnesiyle (ör. film) çakışmasın
+  if (id.startsWith('rehber:')) return guideStage(id.slice(7), tr);
   return {
     projects: { poster: 'projeler', need: { skies: [1, 2, 3, 4, 5], works: true, sector: 'otel', fleet: true, draws: ['wire', 'board', 'site', 'grid', 'booking', 'shop', 'panel'] }, ...both(projects, [side, { h: 1.15, ty: 1.6, vw: 11.6, vh: 7.3, sx: 0.02, sy: 0.12 }, fleetW, calm], [sideM, { h: 1.3, ty: 1.5, vw: 5.7, vh: 9 }, fleetM, calmM]) },
     film: {
