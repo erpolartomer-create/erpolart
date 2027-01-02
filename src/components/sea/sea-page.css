@@ -365,6 +365,12 @@ html.is-deniz .dz-page .dz-bar::before { opacity: 1; inset: 0 0 -60%; background
 .sp-reel li [aria-pressed='true'] img { box-shadow: 0 0 0 3px #fff; }
 .sp-reel li span { display: block; margin-top: 0.45rem; font-size: 1rem; font-weight: 560; line-height: 1.25; color: var(--soft); overflow-wrap: break-word; hyphens: auto; }
 .sp-reel li [aria-pressed='true'] span { color: #fff; font-weight: 680; }
+/* Dikey film: yazılar solda alt alta, dikey ekran sağda boydan boya */
+@media (min-width: 900px) and (min-aspect-ratio: 95/100) {
+  .dz-stage .sp-reel[data-tall] .dz-copy { grid-template-columns: minmax(0, 1fr); }
+  .sp-reel[data-tall] .dz-copy > div { max-width: min(44vw, 38rem); }
+  .dz-stage .sp-reel[data-tall] .dz-beats { padding: 0; }
+}
 
 /* Film paketleri: seçilen süre denizde yükselir */
 .sp-deal > ul { border-top: 2px solid #fff; }
@@ -488,6 +494,11 @@ html.is-deniz .dz-page .dz-bar::before { opacity: 1; inset: 0 0 -60%; background
   .sp-reel .dz-copy > ul li { flex: 0 0 7.4rem; }
   .dz-stage .sp-reel .dz-copy h2 + p { display: none; }
   .sp-reel .dz-pin { padding-bottom: 1.2rem; }
+  /* Dikey film telefonda ekranın çoğunu kaplar: yalnızca filmin adı, düğmeler ve liste kalır */
+  .sp-reel[data-tall] .dz-copy > div:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dz-stage .sp-reel[data-tall] .dz-copy { gap: 0.7rem; }
+  .dz-stage .sp-reel[data-tall] .dz-beats h3 { font-size: 1.125rem; line-height: 1.25; }
+  .dz-stage .sp-reel[data-tall] .dz-beats p { display: none; }
   .sp-deal dl { grid-template-columns: 1fr; gap: 0.2rem; }
   .sp-deal dl div { display: flex; justify-content: space-between; gap: 1rem; }
   .sp-deal li[data-on='true'] dl { height: 6.4rem; }

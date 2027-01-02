@@ -3,12 +3,13 @@ import { MotionConfig } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Check, Maximize, Volume2, VolumeX } from 'lucide-react';
 import SeaStage from '../components/sea/SeaStage';
+import { frameUp } from '../components/sea/scene';
 import { Seo, Head, Ask, Steps, Beats, faqSchema } from '../components/sea/SeaParts';
 import BrandFilm from '../components/aiads/BrandFilm';
 import CompareSlider from '../components/aiads/CompareSlider';
 import SectorFilms from '../components/aiads/SectorFilms';
 import Versus from '../components/aiads/Versus';
-import { FILM, SECTOR_FILMS } from '../components/aiads/media';
+import { FILM, REEL, REEL_UP, SECTOR_FILMS, cut } from '../components/aiads/media';
 import copy from '../locales/seaPages';
 import { START_USD } from '../data/contact';
 import { usePriceFormatter } from '../hooks/useTemplates';
@@ -23,6 +24,7 @@ import API from '../services/api';
 const SITE = 'https://erpolart.com';
 const PACKAGES = [{ id: 's15', seconds: 15 }, { id: 's30', seconds: 30, popular: true }, { id: 's60', seconds: 60 }];
 const STAGES = ['brief', 'identity', 'packaging', 'campaign', 'formats', 'delivery'];
+const WIDE = SECTOR_FILMS.find((f) => f.id === 'kuytu');
 const SURFACES = ['hero', 'poster', 'table', 'shelf']; // scene.js → film.need.trio ile aynı sıra
 const DECISIONS = ['wordmark', 'emblem', 'palette', 'material'];
 
@@ -98,17 +100,41 @@ const AiVideoPage = () => {
   const item = (id, k) => t(`aiAds.sectors.items.${id}.${k}`);
 
   const engine = useCallback((e) => { sea.current = e; setReady(!!e); if (e) e.onFilmEnd = () => setSound(false); }, []);
-  const toggleSound = () => { sea.current?.film(sound ? null : film.src); setSound(!sound); };
+  // Telefon düzeni (SeaStage → isNarrow ile aynı sınır)
+  const [slim, setSlim] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia('(max-width: 899px), (max-aspect-ratio: 95/100)'); const on = () => setSlim(m.matches);
+    on(); m.addEventListener('change', on); return () => m.removeEventListener('change', on);
+  }, []);
+  const now = cut(film, slim);
+  // Film bölümünün yeri ve yazıların kapladığı yükseklik: dikey ekran aradaki boşluğu doldurur
+  const reel = useRef(null); const room = useRef({ end: Infinity, hero: 0, copy: 0, list: 0 }); const [, setFit] = useState('');
+  useEffect(() => {
+    const el = reel.current; if (!el) return undefined;
+    const copyEl = el.querySelector('.dz-copy'); const pin = el.querySelector('.dz-pin');
+    const size = () => {
+      const pad = parseFloat(getComputedStyle(pin).paddingBottom) || 0;
+      const first = document.querySelector('#film .dz-pin');
+      const hero = first.querySelector('.dz-copy').offsetHeight + (parseFloat(getComputedStyle(first).paddingBottom) || 0);
+      room.current = { hero, end: el.getBoundingClientRect().bottom + window.scrollY, copy: copyEl.offsetHeight + pad, list: copyEl.querySelector('ul').offsetHeight + pad };
+      setFit(Object.values(room.current).map(Math.round).join()); // ölçü değişince sahne kaydırma beklemeden yeniden kadrajlanır
+    };
+    const ro = new ResizeObserver(size); ro.observe(copyEl); ro.observe(document.body); size();
+    return () => ro.disconnect();
+  }, [ready]);
+
+  const toggleSound = () => { sea.current?.film(sound ? null : (sea.current.up ? film.tall || SECTOR_FILMS[0].tall : film.src)); setSound(!sound); };
   const show = (i) => {
     const f = SECTOR_FILMS[i]; setAt(i);
-    sea.current?.cast(f.src, f.poster);
-    if (sound) { sea.current?.film(f.src); }
+    const c2 = cut(f, slim);
+    sea.current?.cast(c2.src, c2.poster, c2.up);
+    if (sound) { sea.current?.film(c2.src); }
   };
   // Tam ekran: tarayıcının kendi oynatıcısı, sesli ve ileri sarılabilir
   const openFull = () => {
     const v = whole.current; if (!v) return;
     sea.current?.film(null); setSound(false);
-    v.src = (film.tall && window.matchMedia('(max-width: 899px)').matches) ? film.tall : film.src; v.controls = true; v.play().catch(() => {});
+    v.src = now.src; v.controls = true; v.play().catch(() => {});
     if (v.requestFullscreen) v.requestFullscreen().catch(() => v.pause()); else v.webkitEnterFullscreen?.();
   };
   useEffect(() => {
@@ -119,9 +145,18 @@ const AiVideoPage = () => {
   }, []);
 
   // Denizdeki rakam, seçilen paketin süresidir
-  // Film seçme bölümüne gelince açılış kesitinin yerini listedeki ilk film alır
-  const live = (out, engine, slim, y) => {
-    if (engine?.shown && !sound && y > window.innerHeight * 0.5) engine.cast(film.src, film.poster);
+  // Film seçme bölümüne gelince açılış kesitinin yerini listedeki film alır; dikey filmde dikey ekran yükselir.
+  // Açılışta telefonda dikey, geniş ekranda yatay kurgu döner; sayfa sonundaki formda perde hep yataydır
+  // (dikey film orada küçücük kalırdı, yerine yatay film gelir).
+  const live = (out, engine, narrow, y) => {
+    const H = window.innerHeight; const { end, hero, copy: copyH, list: listH } = room.current;
+    if (engine?.shown) {
+      const past = y > end + H * 0.5 || (y > end && engine.now.film < 0.05);
+      const want = y <= H * 0.5 ? (narrow ? REEL_UP : REEL) : past ? cut(film.upright ? WIDE : film, false) : cut(film, narrow);
+      if (sound && want.up !== engine.up) { engine.film(null); setSound(false); }
+      if (!sound || want.up !== engine.up) engine.cast(want.src, want.poster, want.up);
+    }
+    if (engine?.up) frameUp(out, narrow, y <= H * 0.5 ? hero : narrow ? copyH : listH);
     if (out.n) out.n = Math.max(1, PACKAGES.findIndex((p) => p.id === selected) + 1);
   };
 
@@ -170,7 +205,7 @@ const AiVideoPage = () => {
                 <p className="sp-fine">{t('aiAds.sectors.note')}</p>
               </section>
             ) : (
-              <section data-act="filmler" data-veil="low" id="sektorler" className="dz-act sp-base sp-reel" style={{ '--len': 1.7 }}>
+              <section ref={reel} data-tall={now.up || undefined} data-act="filmler" data-veil="low" id="sektorler" className="dz-act sp-base sp-reel" style={{ '--len': 1.7 }}>
                 <div className="dz-pin">
                   <div className="dz-copy">
                     <div>

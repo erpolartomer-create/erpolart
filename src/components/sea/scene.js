@@ -83,6 +83,16 @@ export const SCENES = {
 // 'in' / 'out' metin bölümünün ekrana yerleştiği ve ekrandan çıkmaya başladığı an.
 // n: `need.words` içindeki kaçıncı yazı (1'den başlar) · pg: filodaki ekran sayısı · tri/sf: üç format ve kampanya
 // ─────────────────────────────────────────────────────────────────────────────
+// Dikey film ekranı (5,9 × 10,3 birim, alt kenarı suyun 0,3 üstünde) üst çubukla yazıların arasındaki boşluğu doldurur.
+// taken: yazıların alttan kapladığı yükseklik (piksel)
+export const frameUp = (out, slim, taken) => {
+  const W = window.innerWidth; const H = window.innerHeight;
+  const top = slim ? 74 : 92; const low = H - taken - (slim ? 14 : 26);
+  const px = Math.max(20, Math.min((low - top) / 10.4, (W * (slim ? 0.94 : 0.4)) / 6.1));
+  const base = slim ? low - Math.max(0, (low - top - px * 10.4) / 2) : low;
+  const cam = { h: 1.25, ty: 1.25, vw: W / px, vh: H / px, sx: slim ? 0 : 0.21, sy: 0.5 - (base - 0.95 * px) / H };
+  Object.keys(cam).forEach((k) => { out[k] += (cam[k] - out[k]) * out.film; });
+};
 const rest = { site: 0, phone: 0, wr: 0, film: 0, n: 0, pg: 0, tri: 0, po: 0 };
 const hold = (id) => [id, 'out', {}];
 const calm = { ...rest, ya: 0, h: 2.2, ty: 1.4, vw: 12, vh: 7.2, sx: 0, sy: 0.05 };
@@ -165,7 +175,7 @@ export const stage = (id, locale) => {
   return {
     projects: { poster: 'projeler', need: { skies: [1, 2, 3, 4, 5], works: true, sector: 'otel', fleet: true, draws: ['wire', 'board', 'site', 'grid', 'booking', 'shop', 'panel'] }, ...both(projects, [side, { h: 1.15, ty: 1.6, vw: 11.6, vh: 7.3, sx: 0.02, sy: 0.12 }, fleetW, calm], [sideM, { h: 1.3, ty: 1.5, vw: 5.7, vh: 9 }, fleetM, calmM]) },
     film: {
-      poster: 'film', need: { skies: [3, 4, 5], film: true, words: ['15', '30', '60'], trio: ['hero', 'poster', 'table', 'shelf'] },
+      poster: 'film', need: { skies: [3, 4, 5], film: true, tall: true, words: ['15', '30', '60'], trio: ['hero', 'poster', 'table', 'shelf'] },
       ...both(film, [side, wideFilm, { vw: 18.4, vh: 12.6, sy: 0.035 }, { h: 1.3, ty: 1.5, vw: 12.2, vh: 7.6, sx: -0.05, sy: 0.06 }, calm, { h: 1.4, ty: 2, vw: 24, vh: 14, sx: 0.24, sy: 0.02, ya: 0.06 }], [sideM, wideFilmM, { vw: 10.5, vh: 16, sy: 0.2 }, { h: 1.3, ty: 1.5, vw: 11.4, vh: 13, sx: -0.09, sy: 0.17 }, calmM, { h: 1.4, ty: 2, vw: 11.4, vh: 16, sy: 0.26 }]),
     },
     about: { poster: 'studyo', need: { skies: [5, 4, 3, 2, 1], sector: 'otel', draws: ['site'], words: ['mark', tr ? '₺7.500' : '$150', '48', null, 'AI', null] }, ...both(about, [side, { h: 1.05, ty: 1.35, vw: 11.6, vh: 7.5, sy: 0.09, sx: 0.01, ya: 0.04 }, { sy: -0.012 }], [sideM, { h: 1.1, ty: 1.4, vw: 10.2, vh: 10, sy: 0.12, sx: 0, ya: 0.04 }, { vw: 5.3, sy: 0.164 }]) },

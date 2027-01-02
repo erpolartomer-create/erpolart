@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Volume2, VolumeX, Phone } from 'lucide-react';
-import { REST, SHORT, VEIL, narrow, wide } from '../components/sea/scene';
+import { REST, SHORT, VEIL, frameUp, narrow, wide } from '../components/sea/scene';
+import { REEL, REEL_UP } from '../components/aiads/media';
 import { SECTORS, realOf } from '../components/sea/preview';
 import SeaBar from '../components/sea/SeaBar';
 import SeaFoot from '../components/sea/SeaFoot';
@@ -176,6 +177,8 @@ const HomePage = () => {
         const r = s.getBoundingClientRect();
         box[s.dataset.act] = { top: r.top + window.scrollY, h: r.height, run: Math.max(0, r.height - vh), el: s };
       });
+      const pin = box.film.el.querySelector('.dz-pin');
+      box.film.taken = pin.querySelector('.dz-copy').offsetHeight + (parseFloat(getComputedStyle(pin).paddingBottom) || 0);
       let state = { ...REST };
       track = (isNarrow() ? narrow : wide).map(([id, at, v]) => {
         state = { ...state, ...v };
@@ -193,6 +196,9 @@ const HomePage = () => {
       const out = {};
       Object.keys(REST).forEach((k) => { out[k] = a.state[k] + (b.state[k] - a.state[k]) * t; });
       if (vh <= 760 && isNarrow()) { out.vw *= SHORT.vw; out.vh *= SHORT.vh; out.sy += SHORT.sy; }
+      // Telefonda film bölümünün ekranı dikeydir; pencere genişleyince yataya döner
+      if (engine?.shown && !engine.own) { const r = isNarrow() ? REEL_UP : REEL; engine.cast(r.src, r.poster, r.up); }
+      if (engine?.up && out.film) frameUp(out, isNarrow(), box.film.taken);
       engine?.setTarget(out);
       const v = Math.min(4, Math.floor(out.sky)); const m = out.sky - v;
       const rgb = VEIL[v].map((c, j) => Math.round(c + (VEIL[v + 1][j] - c) * m)).join(' ');
@@ -260,7 +266,7 @@ const HomePage = () => {
     import('../components/sea/SeaWorld').then(({ SeaWorld }) => {
       if (gone) return;
       engine = new SeaWorld(canvas.current, {
-        copy: c.preview, calm, small: isNarrow() || (navigator.hardwareConcurrency || 8) <= 4,
+        reel: isNarrow() ? REEL_UP : undefined, copy: c.preview, calm, small: isNarrow() || (navigator.hardwareConcurrency || 8) <= 4,
         hosts: WORK_HOSTS, onReady: () => setMode('on'), onLost: () => setMode('wait'),
       });
       engine.onFilmEnd = () => setSound(false);
@@ -293,7 +299,7 @@ const HomePage = () => {
   };
 
   const toggleSound = () => {
-    sea.current?.film(sound ? null : '/ai-ads/sector/kuytu.mp4');
+    sea.current?.film(sound ? null : sea.current.up ? '/ai-ads/sector/kalkan360-tall.mp4' : '/ai-ads/sector/kuytu.mp4');
     setSound(!sound);
   };
 

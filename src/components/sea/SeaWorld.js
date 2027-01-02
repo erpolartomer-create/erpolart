@@ -69,10 +69,10 @@ const roundRect = (w, h, r) => {
 };
 
 export class SeaWorld {
-  constructor(canvas, { small = false, calm = false, hosts = [], copy, start, need, onReady, onLost } = {}) {
+  constructor(canvas, { small = false, calm = false, hosts = [], copy, start, need, reel, onReady, onLost } = {}) {
     // start: sahnenin ilk hâli · need: iç sayfalarda yalnızca gereken dosyalar iner ({ skies, works, film, sector, draws, words, fleet, trio, portrait })
     this.copy = copy; this.need = need;
-    this.canvas = canvas; this.small = small; this.hosts = hosts; this.calm = calm; this.onReady = onReady;
+    this.canvas = canvas; this.small = small; this.opening = reel; this.hosts = hosts; this.calm = calm; this.onReady = onReady;
     this.now = { ...REST, ...start, site: 0, phone: 0, wr: 0, film: 0, n: 0, pg: 0, tri: 0, po: 0 }; this.target = start || { ...REST };
     this.alive = true; this.time = 0; this.shown = false; this.junk = [];
     this.pointer = { x: 0, y: 0, at: -9 }; this.px = 0; this.py = 0; this.drops = [];
@@ -295,10 +295,13 @@ export class SeaWorld {
     this.works = (this.need && !this.need.works ? [] : WORK_SHOTS).map((_, i) => this.screen(4.95, 2.75, { bar: bar(4.95, this.hosts[i] || '') }));
     this.cinema = this.screen(9.6, 5.4, { r: 0.06, deep: 0.16, bezel: 0.1, rim: 0.05 });
     this.cinema.userData.u.uGloss.value = 0.25;
+    // Dikey filmlerin ekranı (anasayfa ve reklam filmleri sayfası): yatay perde batar, bu yükselir
+    if (!this.need || this.need.tall) { this.tower = this.screen(5.625, 10, { r: 0.3, deep: 0.16, bezel: 0.09, rim: 0.05 }); this.tower.userData.u.uGloss.value = 0.2; }
+    this.up = !!(this.opening?.up && this.tower); this.vert = Number(this.up); this.still = this.up ? this.opening.poster : '/ai-ads/sector/reel-wide-poster.webp';
     const v = document.createElement('video');
     Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' });
     v.onended = () => { if (this.own) { this.film(null); this.onFilmEnd?.(); } };
-    this.video = v; this.videoTex = new THREE.VideoTexture(v); this.reel = '/ai-ads/sector/reel-wide.mp4';
+    this.video = v; this.videoTex = new THREE.VideoTexture(v); this.reel = this.up ? this.opening.src : '/ai-ads/sector/reel-wide.mp4';
   }
 
   buildNumbers() {
@@ -409,10 +412,11 @@ export class SeaWorld {
   }
 
   // Perdede sessiz dönen filmi değiştirir
-  async cast(src, poster) {
-    if (this.reel === src) return; this.reel = src; this.own = null; this.dim = 0;
+  async cast(src, poster, up = false) {
+    if (this.reel === src) return; this.reel = src; this.own = null; this.dim = 0; this.up = up && !!this.tower;
     const t = await this.get(poster); if (!this.alive || this.reel !== src) return;
-    this.poster = t; const v = this.video; v.pause(); v.src = src; v.loop = true; v.muted = true; this.playing = false; this.drop(0, 0.6, 2, 0.25);
+    this.poster = t; if (this.own) return; // kapak gelirken sesli film başladıysa ona dokunulmaz
+    const v = this.video; v.pause(); v.src = src; v.loop = true; v.muted = true; this.playing = false; this.drop(0, 0.6, 2, 0.25);
   }
 
   load() {
@@ -444,7 +448,7 @@ export class SeaWorld {
       const need = this.need; const [one, ...more] = need?.skies || [0, 1, 2, 3, 4, 5];
       const first = get(`/deniz/gok/${one}${s}.webp`, true).then((t) => { this.skies[one] = t; });
       const work = async (i) => { this.works[i].userData.u.uTex.value = await get(WORK_SHOTS[i]); };
-      const film = async () => { this.poster = await get('/ai-ads/sector/reel-wide-poster.webp'); };
+      const film = async () => { const src = this.reel; const t = await get(this.still); if (this.reel === src) this.poster = t; };
       const front = Math.round(this.now.w);
       // Bir dosya beklenmedik biçimde açılamazsa sahne yine de eldekilerle görünür (yoksa sayfa ilk görselde kalırdı)
       await Promise.all([wave, first, (!need || need.sector) && this.setSite(need?.sector || 'otel', this.name || ''), need?.works && work(front), need?.film && film()]).catch((err) => console.warn('Sahne dosyası açılamadı:', err));
@@ -550,7 +554,10 @@ export class SeaWorld {
       const d = k - n.w; const b = Math.max(0, d); const v = n.wr * (d < 0 ? clamp(1 + d * 1.5) : clamp(4.2 - d));
       this.put(o, v, { x: b * 2.3, z: -b * 3.8, ry: -0.16 + tilt, lift: 0.34 + b * 0.28, light: 1 - 0.25 * clamp(b) });
     });
-    this.dim = damp(this.dim ?? 1, 1, 3, dt); this.put(this.cinema, n.film, { ry: tilt * 0.4, lift: 0.4, light: this.dim });
+    this.dim = damp(this.dim ?? 1, 1, 3, dt);
+    this.vert = this.calm ? Number(this.up) : damp(this.vert, this.up ? 1 : 0, 4.2, dt);
+    this.put(this.cinema, n.film * clamp(1 - this.vert * 1.9), { ry: tilt * 0.4, lift: 0.4, light: this.up ? 1 : this.dim });
+    if (this.tower) this.put(this.tower, n.film * clamp(this.vert * 1.9 - 0.9), { ry: tilt * 0.4, lift: 0.4, light: this.up ? this.dim : 1 });
     // İç sayfalarda yazılar aradakilere uğramadan değişir: biri batar, öteki yükselir
     this.numbers.forEach((o, k) => o && this.put(o, this.need ? (o.userData.v = damp(o.userData.v || 0, this.shown && Math.round(t.n) === k + 1 ? 1 : 0, this.calm ? 99 : 3.4, dt)) : clamp(1.6 - Math.abs(n.n - k - 1) * 2.2), { ry: o.userData.ry + tilt * 2 + (this.calm ? 0 : Math.sin(this.time * 0.35) * 0.08), lift: 0.12 }));
 
@@ -570,12 +577,14 @@ export class SeaWorld {
     }
 
     // Film yalnızca perde yukarıdayken oynar
-    const v = this.video; const c = this.cinema.userData.u;
+    const v = this.video; const c = (this.up ? this.tower : this.cinema).userData.u; const idle = (this.up ? this.cinema : this.tower)?.userData.u;
     if (!this.need && n.wr > 0.5 && n.w > 2.5 && !v.src && !this.calm) { v.src = this.reel; v.preload = 'auto'; v.load(); }
     if (n.film > 0.15 && !this.playing && !this.calm) { if (!v.src) v.src = this.reel; this.playing = true; v.play().catch(() => {}); }
     if (n.film < 0.1 && this.playing) { v.pause(); this.playing = false; if (this.own) { this.film(null); this.onFilmEnd?.(); } }
     const live = this.playing && v.readyState >= 2 && (v.currentTime > 0.6 || !this.need);
     c.uTex.value = live ? this.videoTex : this.poster || this.blank; c.uVid.value = live ? 1 : 0;
+    // Batan ekran öteki yöndeki filmi basık göstermesin
+    if (idle?.uVid.value) { idle.uTex.value = this.blank; idle.uVid.value = 0; }
 
     // Kamera
     this.px = damp(this.px, this.calm ? 0 : this.pointer.x, 2.2, dt); this.py = damp(this.py, this.calm ? 0 : this.pointer.y, 2.2, dt);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { REST, SHORT, VEIL, stage } from './scene';
+import { REEL_UP } from '../aiads/media';
 import { WORK_HOSTS } from './works';
 import copy from '../../locales/homeSea';
 import { LOCALES } from '../../lib/locale';
@@ -139,7 +140,7 @@ const SeaStage = ({ id, portrait, live, onEngine, children }) => {
     import('./SeaWorld').then(({ SeaWorld }) => {
       if (gone) return;
       engine = new SeaWorld(canvas.current, {
-        copy: copy[locale].preview, calm, small: isNarrow() || (navigator.hardwareConcurrency || 8) <= 4,
+        reel: isNarrow() && scene.need?.tall ? REEL_UP : undefined, copy: copy[locale].preview, calm, small: isNarrow() || (navigator.hardwareConcurrency || 8) <= 4,
         hosts: WORK_HOSTS, start: { ...REST, ...track[0].state }, need: { ...scene.need, portrait }, onReady: () => { setMode('on'); page.dataset.mode = 'on'; },
         onLost: () => { page.dataset.mode = 'wait'; },
       });

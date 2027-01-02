@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play, Pause, Volume2, VolumeX, Maximize, RotateCcw, SkipForward, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { SECTOR_FILMS } from './media';
+import { SECTOR_FILMS, cut } from './media';
 
 // Sektör filmleri: villa, otel, restoran, klinik, güzellik merkezi ve ürün markaları için
 // reklam filmleri (22–60 saniye).
@@ -29,6 +29,7 @@ const SectorFilms = ({ ctaTo = '#brief' }) => {
   const at = Math.max(0, SECTOR_FILMS.findIndex((f) => f.id === active));
   const film = SECTOR_FILMS[at];
   const next = SECTOR_FILMS[(at + 1) % SECTOR_FILMS.length];
+  const show = cut(film, typeof window !== 'undefined' && window.innerWidth < 900);
   const started = playing || time > 0;
   const item = (id, field) => t(`aiAds.sectors.items.${id}.${field}`);
 
@@ -105,14 +106,14 @@ const SectorFilms = ({ ctaTo = '#brief' }) => {
   return (
     <div>
       {/* Perde */}
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-pure-black lg:aspect-[2/1]">
+      <div className={`relative overflow-hidden rounded-xl bg-pure-black ${show.up ? 'mx-auto aspect-[9/16] max-h-[82svh]' : 'aspect-video lg:aspect-[2/1]'}`}>
         <video
           key={film.id}
           ref={ref}
           className="absolute inset-0 h-full w-full cursor-pointer object-cover"
-          poster={film.poster}
-          width={1280}
-          height={720}
+          poster={show.poster}
+          width={show.up ? 720 : 1280}
+          height={show.up ? 1280 : 720}
           playsInline
           preload="none"
           aria-label={item(film.id, 'label')}
@@ -123,7 +124,7 @@ const SectorFilms = ({ ctaTo = '#brief' }) => {
           onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
           onClick={toggle}
         >
-          <source src={film.src} type="video/mp4" />
+          <source src={show.src} type="video/mp4" />
         </video>
 
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 md:h-40 bg-gradient-to-t from-black/75 to-transparent" />
@@ -191,7 +192,7 @@ const SectorFilms = ({ ctaTo = '#brief' }) => {
             <li key={f.id} data-film={f.id} className="w-[8.5rem] shrink-0 snap-start sm:w-40 lg:w-auto">
               <button type="button" onClick={() => choose(f.id)} aria-pressed={on} className={`group block w-full rounded-xl text-left ${focus}`}>
                 <span className={`relative block aspect-video overflow-hidden rounded-xl bg-pure-black ring-2 ring-offset-2 ring-offset-deep-black transition-shadow ${on ? 'ring-violet' : 'ring-transparent'}`}>
-                  <img src={f.poster} alt="" width="320" height="180" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 group-hover:scale-105 group-hover:opacity-100 motion-reduce:transition-none ${on ? '' : 'opacity-70'}`} />
+                  <img src={f.thumb} alt="" width="320" height="180" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 group-hover:scale-105 group-hover:opacity-100 motion-reduce:transition-none ${on ? '' : 'opacity-70'}`} />
                   {on && <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 origin-left bg-violet" style={{ transform: `scaleX(${Math.min(1, time / film.seconds)})` }} />}
                 </span>
                 <span className={`mt-2.5 block text-base font-semibold leading-snug hyphens-auto wrap-break-word transition-colors ${on ? 'text-white' : 'text-muted-text group-hover:text-white'}`}>{item(f.id, 'sector')}</span>
